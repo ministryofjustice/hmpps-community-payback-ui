@@ -21,6 +21,7 @@ const paths = {
   error: path('/error'),
   data: {
     teams: path('/data/regions/:provider/teams'),
+    projects: path('/data/:providerCode/:teamCode/:projectTypeGroup/projects'),
   },
   projects: {
     index: projectsIndividualPlacementsPath,

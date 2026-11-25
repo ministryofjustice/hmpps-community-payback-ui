@@ -5,19 +5,21 @@ import DataController from './dataController'
 import ProviderService from '../services/providerService'
 import { GovUkSelectOption } from '../@types/user-defined'
 import getTeams from './shared/getTeams'
+import ProjectService from '../services/projectService'
 
 jest.mock('./shared/getTeams')
 
 describe('DataController', () => {
   const next: DeepMocked<NextFunction> = createMock<NextFunction>({})
   const providerService = createMock<ProviderService>()
+  const projectService = createMock<ProjectService>()
   const getTeamsMock: jest.Mock = getTeams as unknown as jest.Mock<Promise<Array<GovUkSelectOption>>>
 
   let dataController: DataController
 
   beforeEach(() => {
     jest.resetAllMocks()
-    dataController = new DataController(providerService)
+    dataController = new DataController(providerService, projectService)
   })
 
   describe('teams', () => {
