@@ -29,3 +29,4 @@ generic-service:
     OTHER_ETE_ENABLED: 'true'
     DOCUMENT_UPLOAD_ENABLED: 'true'
     CREDIT_EXCESS_HOURS_ENABLED: 'false'
+    INCENTIVES_SCHEME_ENABLED: 'false'

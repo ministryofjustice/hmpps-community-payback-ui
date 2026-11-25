@@ -18,3 +18,4 @@ generic-service:
     ENVIRONMENT_NAME: DEV
     AUDIT_ENABLED: 'true'
     COURSE_COMPLETIONS_ENABLED: 'true'
+    INCENTIVES_SCHEME_ENABLED: 'false'
