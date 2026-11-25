@@ -1,9 +1,15 @@
 import type { Request, RequestHandler, Response } from 'express'
 import ProviderService from '../services/providerService'
+import ProjectService from '../services/projectService'
 import getTeams from './shared/getTeams'
+import GovUkSelectInput from '../forms/GovUkSelectInput'
+import { ProjectTypeDto } from '../@types/shared'
 
 export default class DataController {
-  constructor(private readonly providerService: ProviderService) {}
+  constructor(
+    private readonly providerService: ProviderService,
+    private readonly projectService: ProjectService,
+  ) {}
 
   teams(): RequestHandler {
     return async (_req: Request, res: Response) => {
@@ -14,6 +20,34 @@ export default class DataController {
         response: res,
       })
       res.send({ teams })
+    }
+  }
+
+  projects(): RequestHandler {
+    return async (_req: Request, res: Response) => {
+      const { providerCode, teamCode, projectCode, projectTypeGroup } = _req.params
+
+      if (!teamCode) {
+        return res.send({ options: [{ value: '', text: 'Choose project' }] })
+      }
+
+      const projects = await this.projectService.getProjects({
+        projectTypeGroup: projectTypeGroup as ProjectTypeDto['group'],
+        username: res.locals.user.username,
+        providerCode,
+        teamCode,
+        size: 500,
+      })
+
+      const options = GovUkSelectInput.getOptions(
+        projects.content,
+        'projectName',
+        'projectCode',
+        'Choose project',
+        projectCode,
+      )
+
+      return res.send({ options })
     }
   }
 }
