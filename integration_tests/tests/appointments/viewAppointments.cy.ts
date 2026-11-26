@@ -11,6 +11,8 @@ import pagedModelAppointmentSummaryFactory from '../../../server/testutils/facto
 import projectFactory from '../../../server/testutils/factories/projectFactory'
 import providerSummaryFactory from '../../../server/testutils/factories/providerSummaryFactory'
 import unpaidWorkDetailsFactory from '../../../server/testutils/factories/unpaidWorkDetailsFactory'
+import incentivesSchemeDetailsFactory from '../../../server/testutils/factories/incentivesSchemeDetailsFactory'
+import incentivesSchemeMetadataFactory from '../../../server/testutils/factories/incentivesSchemeMetadataFactory'
 import DateTimeFormats from '../../../server/utils/dateTimeUtils'
 import CheckAppointmentDetailsPage from '../../pages/appointments/checkAppointmentDetailsPage'
 import ChooseAppointmentTypePage from '../../pages/appointments/chooseAppointmentTypePage'
@@ -82,6 +84,10 @@ import RestrictedPersonPage from '../../pages/restrictedPersonPage'
 //   When I click add appointment
 //   Then I should see the choose appointment type page
 
+// Scenario: rendering Incentives Scheme data
+//   Given I am on the view appointments page
+//   Then I should see the Incentives Scheme data
+
 context('View appointments page', () => {
   const crn = 'X11111'
 
@@ -128,6 +134,12 @@ context('View appointments page', () => {
 
     cy.task('stubGetAppointments', { request, pagedAppointments })
     cy.task('stubGetAppointments', { request: noOutcomeRequest, pagedAppointments })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn,
+      deliusEventNumber: '1',
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     // Given I am on the view appointments page
 
@@ -165,6 +177,12 @@ context('View appointments page', () => {
 
     cy.task('stubGetAppointments', { request, pagedAppointments })
     cy.task('stubGetAppointments', { request: noOutcomeRequest, pagedAppointments })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn,
+      deliusEventNumber: '1',
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     // Given I am on the view appointments page
     // And the offender has two requirements
@@ -199,6 +217,12 @@ context('View appointments page', () => {
 
     cy.task('stubGetAppointments', { request, pagedAppointments })
     cy.task('stubGetAppointments', { request: noOutcomeRequest, pagedAppointments })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn,
+      deliusEventNumber: '1',
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     // Given I am on the view appointments page
     // And the offender has more than two requirements
@@ -242,6 +266,12 @@ context('View appointments page', () => {
 
     cy.task('stubGetAppointments', { request: req, pagedAppointments })
     cy.task('stubGetAppointments', { request: noOutcomeReq, pagedAppointments })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn,
+      deliusEventNumber: '2',
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     // Given I am on the view appointments page
     // And the offender has missing outcomes
@@ -271,6 +301,12 @@ context('View appointments page', () => {
 
     cy.task('stubGetAppointments', { request, pagedAppointments })
     cy.task('stubGetAppointments', { request: noOutcomeRequest, pagedAppointments })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn,
+      deliusEventNumber: '1',
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     // Given I am on the view appointments page
     // And the offender has no appointments in that tab section
@@ -298,6 +334,12 @@ context('View appointments page', () => {
 
     cy.task('stubGetAppointments', { request, pagedAppointments })
     cy.task('stubGetAppointments', { request: noOutcomeRequest, pagedAppointments })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn,
+      deliusEventNumber: '1',
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     // Given I am on the view appointments page
     const page = ViewAppointmentsPage.visit(offender, '1', 'upcoming')
@@ -343,6 +385,12 @@ context('View appointments page', () => {
 
     cy.task('stubGetAppointments', { request, pagedAppointments })
     cy.task('stubGetAppointments', { request: noOutcomeRequest, pagedAppointments })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn,
+      deliusEventNumber: '1',
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     // Given I am on the view appointments page
     const page = ViewAppointmentsPage.visit(offender, '1', 'upcoming')
@@ -397,6 +445,12 @@ context('View appointments page', () => {
 
     cy.task('stubGetAppointments', { request, pagedAppointments })
     cy.task('stubGetAppointments', { request: noOutcomeRequest, pagedAppointments })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn,
+      deliusEventNumber: '1',
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     // Given I am on the view appointments page
     const page = ViewAppointmentsPage.visit(offender, '1', 'upcoming')
@@ -472,6 +526,12 @@ context('View appointments page', () => {
 
     cy.task('stubGetAppointments', { request, pagedAppointments })
     cy.task('stubGetAppointments', { request: noOutcomeRequest, pagedAppointments })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn,
+      deliusEventNumber: '1',
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     // Given I am on the view appointments page
 
@@ -495,5 +555,26 @@ context('View appointments page', () => {
     page.clickAddAppointment()
 
     Page.verifyOnPage(ChooseAppointmentTypePage, offender)
+  })
+
+  // Scenario: rendering Incentives Scheme data
+  it('renders the Incentives Scheme data', () => {
+    // These two are just to get the page to load
+    cy.task('stubGetOffenderSummary', { caseDetailsSummary: caseDetailsSummaryFactory.build({ offender }) })
+    cy.task('stubGetAppointments', { request: {}, pagedAppointments: pagedModelAppointmentSummaryFactory.build() })
+
+    const incentivesSchemeDetails = incentivesSchemeDetailsFactory.build()
+    const incentivesSchemeMetadata = incentivesSchemeMetadataFactory.build()
+
+    cy.task('stubGetIncentivesSchemeDetails', { details: incentivesSchemeDetails, crn, deliusEventNumber: '1' })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadata })
+
+    // Given I am on the view appointments page
+
+    const page = ViewAppointmentsPage.visit(offender, '1', 'upcoming')
+
+    // Then I should see the Incentives Scheme data
+
+    page.shouldShowIncentivesSchemeData(incentivesSchemeDetails, incentivesSchemeMetadata)
   })
 })

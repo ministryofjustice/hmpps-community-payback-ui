@@ -19,6 +19,8 @@ import ViewAppointmentsPage from '../../pages/appointments/viewAppointmentsPage'
 import Offender from '../../../server/models/offender'
 import pagedModelAppointmentSummaryFactory from '../../../server/testutils/factories/pagedModelAppointmentSummaryFactory'
 import appointmentFactory from '../../../server/testutils/factories/appointmentFactory'
+import incentivesSchemeDetailsFactory from '../../../server/testutils/factories/incentivesSchemeDetailsFactory'
+import incentivesSchemeMetadataFactory from '../../../server/testutils/factories/incentivesSchemeMetadataFactory'
 import Utils from '../../utils'
 
 context('view a session', () => {
@@ -63,6 +65,12 @@ context('view a session', () => {
     })
     cy.task('stubGetAppointments', { request, pagedAppointments })
     cy.task('stubFindAppointment', { appointment })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn: offender.crn,
+      deliusEventNumber: appointment.deliusEventNumber.toString(),
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     // When I click an offender's name link
     sessionDetailsPage.clickNameLink(offender)

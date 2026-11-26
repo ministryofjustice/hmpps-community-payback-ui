@@ -135,6 +135,8 @@ import paths from '../../../server/paths'
 import { pathWithQuery } from '../../../server/utils/utils'
 import unpaidWorkDetailsFactory from '../../../server/testutils/factories/unpaidWorkDetailsFactory'
 import pagedModelSessionSummaryFactory from '../../../server/testutils/factories/pagedModelSessionSummaryFactory'
+import incentivesSchemeDetailsFactory from '../../../server/testutils/factories/incentivesSchemeDetailsFactory'
+import incentivesSchemeMetadataFactory from '../../../server/testutils/factories/incentivesSchemeMetadataFactory'
 
 context('Session details', () => {
   beforeEach(() => {
@@ -465,6 +467,12 @@ context('Session details', () => {
         request: { crn: offender.crn, outcomeCodes: ['NO_OUTCOME'], eventNumber: '1' },
         pagedAppointments,
       })
+      cy.task('stubGetIncentivesSchemeDetails', {
+        details: incentivesSchemeDetailsFactory.build(),
+        crn: offender.crn,
+        deliusEventNumber: unpaidWorkDetail.eventNumber.toString(),
+      })
+      cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
       page.clickBack()
 
       // Then I see the person's appointments page

@@ -57,6 +57,8 @@ import ViewAppointmentsPage from '../../pages/appointments/viewAppointmentsPage'
 import appointmentFactory from '../../../server/testutils/factories/appointmentFactory'
 import DateTimeFormats from '../../../server/utils/dateTimeUtils'
 import pagedModelAdjustmentFactory from '../../../server/testutils/factories/pagedModelAdjustmentFactory'
+import incentivesSchemeDetailsFactory from '../../../server/testutils/factories/incentivesSchemeDetailsFactory'
+import incentivesSchemeMetadataFactory from '../../../server/testutils/factories/incentivesSchemeMetadataFactory'
 
 context('Adjust Hours', () => {
   const deliusEventNumber = '1'
@@ -113,6 +115,12 @@ context('Adjust Hours', () => {
 
     cy.task('stubGetAppointments', { request, pagedAppointments })
     cy.task('stubGetAppointments', { request: noOutcomeRequest, pagedAppointments })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn: offender.crn,
+      deliusEventNumber,
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     cy.signIn()
   })
