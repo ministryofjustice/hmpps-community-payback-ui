@@ -45,6 +45,8 @@ import appointmentFactory from '../../../server/testutils/factories/appointmentF
 import Utils from '../../utils'
 import providerSummaryFactory from '../../../server/testutils/factories/providerSummaryFactory'
 import providerTeamSummaryFactory from '../../../server/testutils/factories/providerTeamSummaryFactory'
+import incentivesSchemeDetailsFactory from '../../../server/testutils/factories/incentivesSchemeDetailsFactory'
+import incentivesSchemeMetadataFactory from '../../../server/testutils/factories/incentivesSchemeMetadataFactory'
 import FindAPersonPage from '../../pages/findAPersonPage'
 import ViewAppointmentsPage from '../../pages/appointments/viewAppointmentsPage'
 import Offender from '../../../server/models/offender'
@@ -117,6 +119,12 @@ context('Project page', () => {
 
     cy.task('stubGetAppointments', { request, pagedAppointments })
     cy.task('stubFindAppointment', { appointment })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn: appointment.offender.crn,
+      deliusEventNumber: appointment.deliusEventNumber.toString(),
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     const { offender: stubbedOffender } = Utils.stubOffenderFromAppointment(appointment)
 

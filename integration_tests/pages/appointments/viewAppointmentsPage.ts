@@ -1,4 +1,10 @@
-import { AdjustmentDto, AppointmentSummaryDto, OffenderFullDto } from '../../../server/@types/shared'
+import {
+  AdjustmentDto,
+  AppointmentSummaryDto,
+  IncentivesSchemeDetails,
+  IncentivesSchemeMetadata,
+  OffenderFullDto,
+} from '../../../server/@types/shared'
 import Offender from '../../../server/models/offender'
 import paths from '../../../server/paths'
 import DateTimeFormats from '../../../server/utils/dateTimeUtils'
@@ -15,8 +21,12 @@ export default class ViewAppointmentsPage extends Page {
 
   constructor(offender: Offender) {
     super(offender.name)
-    this.appointmentsList = new DataTableComponent()
-    this.adjustmentsList = new DataTableComponent()
+
+    // This page has two tables: the incentives scheme list, and either the appointments list or the adjustments list
+    // (depending on the tab). Disambiguate the former from the latter by picking text unique to one of the latter.
+    this.appointmentsList = new DataTableComponent('Attendance')
+    this.adjustmentsList = new DataTableComponent('Reason')
+
     this.unpaidWorkHoursCards = new UnpaidWorkHoursCardsComponent()
   }
 
@@ -97,6 +107,29 @@ export default class ViewAppointmentsPage extends Page {
     })
 
     this.adjustmentsList.shouldHaveRowsWithContent(expectedRowValues)
+  }
+
+  shouldShowIncentivesSchemeData(details: IncentivesSchemeDetails, metadata: IncentivesSchemeMetadata) {
+    const expectedRowValues = [
+      ['Current discount', DateTimeFormats.isoDurationToHumanReadable(details.currentDiscount)],
+      ['Projected discount', DateTimeFormats.isoDurationToHumanReadable(details.projectedDiscount)],
+      ['Qualifying threshold', DateTimeFormats.isoDurationToHumanReadable(details.qualifyingThreshold)],
+      ['Qualifying time worked', DateTimeFormats.isoDurationToHumanReadable(details.qualifyingTimeWorked)],
+      ['Status', details.status],
+      ['Total requirement', DateTimeFormats.isoDurationToHumanReadable(details.totalRequirement)],
+      ['Total time worked', DateTimeFormats.isoDurationToHumanReadable(details.totalTimeWorked)],
+      ['Discount percentage', metadata.discountPercentage],
+      ['Maximum discount percentage', metadata.maximumDiscountPercentage],
+      ['Qualifying threshold percentage', metadata.qualifyingThresholdPercentage],
+    ]
+
+    cy.contains('Incentives scheme details')
+      .parents('table')
+      .within(() => {
+        expectedRowValues.forEach(([header, value]) => {
+          cy.contains('th', header).siblings('td').should('have.text', value)
+        })
+      })
   }
 
   shouldHaveChangeLink() {

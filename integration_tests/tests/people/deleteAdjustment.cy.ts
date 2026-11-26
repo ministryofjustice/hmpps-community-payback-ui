@@ -33,6 +33,8 @@ import offenderFullFactory from '../../../server/testutils/factories/offenderFul
 import pagedModelAdjustmentFactory from '../../../server/testutils/factories/pagedModelAdjustmentFactory'
 import pagedModelAppointmentSummaryFactory from '../../../server/testutils/factories/pagedModelAppointmentSummaryFactory'
 import unpaidWorkDetailsFactory from '../../../server/testutils/factories/unpaidWorkDetailsFactory'
+import incentivesSchemeDetailsFactory from '../../../server/testutils/factories/incentivesSchemeDetailsFactory'
+import incentivesSchemeMetadataFactory from '../../../server/testutils/factories/incentivesSchemeMetadataFactory'
 import Page from '../../pages/page'
 import ViewAppointmentsPage from '../../pages/appointments/viewAppointmentsPage'
 import DeleteAdjustmentPage from '../../pages/people/deleteAdjustmentPage'
@@ -67,6 +69,12 @@ context('Delete adjustment', () => {
       request: { crn: offender.crn, outcomeCodes: ['NO_OUTCOME'], eventNumber: deliusEventNumber },
       pagedAppointments: pagedModelAppointmentSummaryFactory.build(),
     })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn: offender.crn,
+      deliusEventNumber,
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     cy.signIn()
   })
