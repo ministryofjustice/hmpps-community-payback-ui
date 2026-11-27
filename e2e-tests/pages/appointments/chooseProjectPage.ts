@@ -7,6 +7,6 @@ export default class ChooseProjectPage extends AppointmentFormPage {
 
   constructor(page: Page) {
     super(page, 'Add project details')
-    this.form = new ProjectQuestionsComponent(page, 'Choose project team')
+    this.form = new ProjectQuestionsComponent(page, 'dynamic', 'Choose project team')
   }
 }

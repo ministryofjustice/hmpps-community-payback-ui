@@ -51,7 +51,7 @@ export default class CourseCompletionFormPage extends BasePage {
     this.search = new SearchPersonComponent(page)
     this.people = new PersonTableComponent(page)
     this.requirementRadioGroupLocator = page.getByRole('group', { name: 'Existing requirements' })
-    this.projectQuestions = new ProjectQuestionsComponent(page)
+    this.projectQuestions = new ProjectQuestionsComponent(page, 'static')
     this.existingAppointmentsRadioGroupLocator = page.getByRole('group', { name: 'Existing appointments' })
     this.submitButtonLocator = page.getByRole('button', { name: 'Submit' })
     this.createNewAppointmentButton = page.getByRole('button', { name: 'Create an appointment' })
