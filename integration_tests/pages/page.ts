@@ -32,6 +32,8 @@ export default abstract class Page {
       rules: [
         // Ignore the "All page content should be contained by landmarks", which conflicts with GOV.UK guidance (https://design-system.service.gov.uk/components/back-link/#how-it-works)
         { id: 'region', reviewOnFail: true, selector: '.govuk-back-link' },
+        // Exclude the GOV.UK file upload button, which labels itself with the field label plus its own text (https://design-system.service.gov.uk/components/file-upload/)
+        { id: 'label-content-name-mismatch', selector: ':not(.govuk-file-upload-button)' },
       ],
     })
     cy.checkA11y(undefined, undefined, AccessibilityViolationsLogger.log)
