@@ -18,6 +18,7 @@ import HtmlUtils from '../../utils/htmlUtils'
 import { AppointmentOutcomeForm } from '../../services/forms/appointmentFormService'
 import adjustmentFactory from '../../testutils/factories/adjustmentFactory'
 import config from '../../config'
+import projectTypeFactory from '../../testutils/factories/projectTypeFactory'
 
 describe('CheckAppointmentDetailsPage', () => {
   const pathWithQuery = '/path?'
@@ -161,6 +162,32 @@ describe('CheckAppointmentDetailsPage', () => {
         { key: { text: 'End time' }, value: { text: endTime } },
         { key: { text: 'Supervising team' }, value: { text: appointmentWithoutPickUp.supervisingTeam } },
         { key: { text: 'Supervising officer' }, value: { text: appointmentWithoutPickUp.supervisorOfficerName } },
+      ])
+    })
+
+    it('should exclude items if projectTypeGroup is ETE', () => {
+      const projectDto = projectFactory.build({ projectType: projectTypeFactory.build({ group: 'ETE' }) })
+      const date = '1 January 2025'
+      const location = '1001, 14B Office Street, City, Shireshire, ZY98XW'
+
+      jest.spyOn(DateTimeFormats, 'isoDateToUIDate').mockReturnValue(date)
+
+      jest.spyOn(LocationUtils, 'locationToString').mockReturnValue(location)
+
+      const result = page.viewData({
+        appointment,
+        project: projectDto,
+        form,
+        originalPath,
+      })
+
+      expect(result.projectItems).toEqual([
+        { key: { text: 'Region' }, value: { text: projectDto.providerName } },
+        { key: { text: 'Team' }, value: { text: projectDto.teamName } },
+        { key: { text: 'Project' }, value: { text: projectDto.projectName } },
+        { key: { text: 'Project type' }, value: { text: projectDto.projectType.name } },
+        { key: { text: 'Location' }, value: { text: location } },
+        { key: { text: 'Date' }, value: { text: date } },
       ])
     })
 

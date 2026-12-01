@@ -1,4 +1,10 @@
-import { AppointmentDocumentDto, AppointmentDto, ContactOutcomeDto, ProjectDto } from '../../@types/shared'
+import {
+  AppointmentDocumentDto,
+  AppointmentDto,
+  ContactOutcomeDto,
+  ProjectDto,
+  ProjectTypeDto,
+} from '../../@types/shared'
 import {
   AppointmentOrSessionParams,
   GovUKActionItem,
@@ -77,7 +83,7 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
     const uploadFilePath = this.uploadFilePath(appointment, form)
 
     return {
-      projectItems: this.buildProjectDetails(project, appointment),
+      projectItems: this.buildProjectDetails(project, appointment, project.projectType.group),
       appointmentItems: this.buildAppointmentDetails(appointment),
       complianceItems: this.buildComplianceDetails(appointment),
       timeItems: this.buildTimeDetails(appointment, originalPath),
@@ -288,35 +294,47 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
     return []
   }
 
-  private buildProjectDetails(project: ProjectDto, appointment: AppointmentDto): Array<GovUkSummaryListItem> {
+  private buildProjectDetails(
+    project: ProjectDto,
+    appointment: AppointmentDto,
+    projectTypeGroup: ProjectTypeDto['group'],
+  ): Array<GovUkSummaryListItem> {
     const items = [
       { label: 'Region', content: project.providerName },
       { label: 'Team', content: project.teamName },
       { label: 'Project', content: project.projectName },
       { label: 'Project type', content: project.projectType.name },
+      // TODO: Check on location for ETE appointments
       { label: 'Location', content: LocationUtils.locationToString(project.location, { withLineBreaks: false }) },
       { label: 'Date', content: DateTimeFormats.isoDateToUIDate(appointment.date) },
-      {
-        label: 'Start time',
-        content: `${DateTimeFormats.stripTime(appointment.startTime)}`,
-      },
-      {
-        label: 'End time',
-        content: `${DateTimeFormats.stripTime(appointment.endTime)}`,
-      },
-      {
-        label: 'Pick up place',
-        content: appointment.pickUpData?.pickupLocation
-          ? LocationUtils.locationToString(appointment.pickUpData?.pickupLocation, { withLineBreaks: false })
-          : undefined,
-      },
-      {
-        label: 'Pick up time',
-        content: appointment.pickUpData?.time ? DateTimeFormats.stripTime(appointment.pickUpData?.time) : undefined,
-      },
-      { label: 'Supervising team', content: appointment.supervisingTeam },
-      { label: 'Supervising officer', content: appointment.supervisorOfficerName },
     ]
+
+    if (projectTypeGroup !== 'ETE') {
+      items.push(
+        ...[
+          {
+            label: 'Start time',
+            content: `${DateTimeFormats.stripTime(appointment.startTime)}`,
+          },
+          {
+            label: 'End time',
+            content: `${DateTimeFormats.stripTime(appointment.endTime)}`,
+          },
+          {
+            label: 'Pick up place',
+            content: appointment.pickUpData?.pickupLocation
+              ? LocationUtils.locationToString(appointment.pickUpData?.pickupLocation, { withLineBreaks: false })
+              : undefined,
+          },
+          {
+            label: 'Pick up time',
+            content: appointment.pickUpData?.time ? DateTimeFormats.stripTime(appointment.pickUpData?.time) : undefined,
+          },
+          { label: 'Supervising team', content: appointment.supervisingTeam },
+          { label: 'Supervising officer', content: appointment.supervisorOfficerName },
+        ],
+      )
+    }
 
     return GovUKComponentUtils.buildSummaryListItems(items, true)
   }
