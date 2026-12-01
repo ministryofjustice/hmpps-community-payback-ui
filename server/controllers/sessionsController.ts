@@ -18,6 +18,36 @@ import ReferenceDataService from '../services/referenceDataService'
 
 export const sessionsSortFields = ['date', 'projectName', 'allocatedCount', 'outcomeCount'] as const
 
+type SessionSearchGroup = Extract<ProjectTypeDto['group'], 'GROUP' | 'INDUCTION' | 'OTHER_ETE'>
+
+const sessionSearchPath = (group?: ProjectTypeDto['group']) => {
+  switch (group) {
+    case 'INDUCTION':
+      return paths.sessions.inductions({})
+    case 'OTHER_ETE':
+      return paths.sessions.otherEte({})
+    default:
+      return paths.sessions.search({})
+  }
+}
+
+const sessionSearchTabs = (activeGroup: SessionSearchGroup, query: GroupSessionIndexPageInput) => {
+  const tabs: Array<{ text: string; group: SessionSearchGroup }> = [
+    { text: 'Group sessions', group: 'GROUP' },
+    { text: 'Inductions', group: 'INDUCTION' },
+  ]
+
+  if (config.featureFlags.otherEteTabEnabled) {
+    tabs.push({ text: 'ETE outside Community Campus', group: 'OTHER_ETE' })
+  }
+
+  return tabs.map(({ text, group }) => ({
+    text,
+    href: pathWithQuery(sessionSearchPath(group), { ...query, page: '0' }),
+    active: activeGroup === group,
+  }))
+}
+
 export default class SessionsController {
   constructor(
     private readonly auditService: AuditService,
@@ -42,7 +72,7 @@ export default class SessionsController {
     }
   }
 
-  search(projectTypeGroup: Extract<ProjectTypeDto['group'], 'GROUP' | 'INDUCTION'>): RequestHandler {
+  search(projectTypeGroup: SessionSearchGroup): RequestHandler {
     return async (_req: Request, res: Response) => {
       // Assigning the query object to a standard object prototype to resolve TypeError: Cannot convert object to primitive value
       const query = { ..._req.query } as GroupSessionIndexPageInput
@@ -70,25 +100,14 @@ export default class SessionsController {
           errors: validationErrors,
           form: { teamItems, providerItems, ...indexPage.items(), provider },
           sessionRows: [],
-          searchPath: projectTypeGroup === 'INDUCTION' ? paths.sessions.inductions({}) : paths.sessions.search({}),
-          subnavigationItems: [
-            {
-              text: 'Group sessions',
-              href: pathWithQuery(paths.sessions.search({}), { ...query, page: '0' }),
-              active: projectTypeGroup === 'GROUP',
-            },
-            {
-              text: 'Inductions',
-              href: pathWithQuery(paths.sessions.inductions({}), { ...query, page: '0' }),
-              active: projectTypeGroup === 'INDUCTION',
-            },
-          ],
+          searchPath: sessionSearchPath(projectTypeGroup),
+          subnavigationItems: sessionSearchTabs(projectTypeGroup, query),
         })
       }
 
       const { page, hrefPrefix, sortBy, sortDirection, size, sort } = getPaginationRequestParams<SessionsSortField>(
         _req,
-        projectTypeGroup === 'INDUCTION' ? paths.sessions.inductions({}) : paths.sessions.search({}),
+        sessionSearchPath(projectTypeGroup),
         { by: 'date' },
         sessionsSortFields,
       )
@@ -121,19 +140,8 @@ export default class SessionsController {
         totalElements: sessions.page.totalElements,
         pageSize: sessions.page.size,
         hrefPrefix,
-        searchPath: projectTypeGroup === 'INDUCTION' ? paths.sessions.inductions({}) : paths.sessions.search({}),
-        subnavigationItems: [
-          {
-            text: 'Group sessions',
-            href: pathWithQuery(paths.sessions.search({}), { ...query, page: '0' }),
-            active: projectTypeGroup === 'GROUP',
-          },
-          {
-            text: 'Inductions',
-            href: pathWithQuery(paths.sessions.inductions({}), { ...query, page: '0' }),
-            active: projectTypeGroup === 'INDUCTION',
-          },
-        ],
+        searchPath: sessionSearchPath(projectTypeGroup),
+        subnavigationItems: sessionSearchTabs(projectTypeGroup, query),
       })
     }
   }
