@@ -201,14 +201,33 @@ export class ViewAppointmentsPage {
   }
 
   static incentivesSchemeStatusTag(status: IncentivesSchemeDetails['status']): string {
+    /*
+     * TODO: I think that ELIGIBLE and QUALIFYING could be a bit more clearly named; QUALIFYING in particular sounds
+     * like "working towards the qualification point" but the actual meaning is "they've passed the qualification point
+     * and are earning discounts". So give these two our own wording and check with Dan.
+     *
+     * From API commit 412379b:
+     *
+     * > `IncentiveSchemeStatus` represents an individual's classification within the
+     * > Incentive Scheme. It has four valid values:
+     * > - `INELIGIBLE`: This person cannot participate in the Incentive Scheme because
+     * >   their sentence does not meet the requirements.
+     * > - `ELIGIBLE`: This person is able to participate but has not yet met the
+     * >   threshold for the number of hours worked to participate.
+     * > - `QUALIFYING`: This person has met the threshold for hours worked and is
+     * >   actively earning discounts.
+     * > - `DISQUALIFIED`: This person has been removed from the Incentive Scheme for
+     * >   behavioural reasons.
+     */
     const tags: Record<IncentivesSchemeDetails['status'], { label: string; colour: GovUkStatusTagColour }> = {
       INELIGIBLE: { label: 'Ineligible', colour: 'grey' },
-      ELIGIBLE: { label: 'Eligible', colour: 'yellow' },
-      QUALIFYING: { label: 'Qualifying', colour: 'green' },
+      ELIGIBLE: { label: 'Completing qualifying hours', colour: 'yellow' },
+      QUALIFYING: { label: 'Earning discount', colour: 'green' },
       DISQUALIFIED: { label: 'Disqualified', colour: 'red' },
     }
     const { label, colour } = tags[status]
-    return HtmlUtils.getStatusTag(label, colour)
+    // "Completing qualifying hours" wraps so unset the max width (let's wait for actual designs on this)
+    return HtmlUtils.getStatusTag(label, colour, true)
   }
 
   /**
@@ -217,13 +236,13 @@ export class ViewAppointmentsPage {
    * Example of what it shows for each status (for a 100-hour requirement, with a 25% qualifying threshold and a 50%
    * discount rate):
    *
-   * | Row                          | Ineligible | Eligible   | Qualifying         | Disqualified       |
-   * |------------------------------|------------|------------|--------------------|--------------------|
-   * | Status                       | Ineligible | Eligible   | Qualifying         | Disqualified       |
-   * | Current discount (at 50%)    |            |            | 5 hours 30 minutes | 5 hours 30 minutes |
-   * | Projected discount (at 50%)  |            | 25 hours   | 25 hours           |                    |
-   * | Qualifying threshold (25%)   |            | 25 hours   |                    |                    |
-   * | Qualifying time worked       |            | 10 hours   | 36 hours           | 36 hours           |
+   * | Row                         | INELIGIBLE | ELIGIBLE                    | QUALIFYING         | DISQUALIFIED       |
+   * |-----------------------------|------------|-----------------------------|--------------------|--------------------|
+   * | Status                      | Ineligible | Completing qualifying hours | Earning discount   | Disqualified       |
+   * | Current discount (at 50%)   |            |                             | 5 hours 30 minutes | 5 hours 30 minutes |
+   * | Projected discount (at 50%) |            | 25 hours                    | 25 hours           |                    |
+   * | Qualifying threshold (25%)  |            | 25 hours                    |                    |                    |
+   * | Qualifying time worked      |            | 10 hours                    | 36 hours           | 36 hours           |
    *
    * Note that this does not check the `incentivesSchemeEnabled` feature flag; doing so is the responsibility of
    * callers.
