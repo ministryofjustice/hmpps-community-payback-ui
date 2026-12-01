@@ -46,7 +46,7 @@ export default function courseCompletionRoutes(controllers: Controllers, router:
       const page = req.params.page as CourseCompletionPage
 
       if (page === 'crn') {
-        return services.personSearchService.post.apply(this, [req, res, next])
+        return services.personSearchService.post(req, res, next)
       }
       const handler = processCourseCompletionsControllers[page].submit()
 
@@ -57,7 +57,7 @@ export default function courseCompletionRoutes(controllers: Controllers, router:
   get(paths.courseCompletions.process.pattern, [
     (req, res, next) => {
       if (req.params.page === 'crn') {
-        return services.personSearchService.get.apply(this, [req, res, next])
+        return services.personSearchService.get(req, res, next)
       }
 
       return next()
@@ -79,11 +79,7 @@ export default function courseCompletionRoutes(controllers: Controllers, router:
           encode: true,
         },
       )
-      return limitedOffenderMiddleware({ offenderService: services.offenderService, backPath }).apply(this, [
-        req,
-        res,
-        next,
-      ])
+      return limitedOffenderMiddleware({ offenderService: services.offenderService, backPath })(req, res, next)
     },
     requirementMiddleware(services.offenderService, paths.courseCompletions.process, {
       mode: 'checkHasMinimumOneRequirement',
