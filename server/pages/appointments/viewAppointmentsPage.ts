@@ -214,6 +214,17 @@ export class ViewAppointmentsPage {
   /**
    * The arguments to pass to the govukTable Nunjucks macro for the "Incentives Scheme details" table.
    *
+   * Example of what it shows for each status (for a 100-hour requirement, with a 25% qualifying threshold and a 50%
+   * discount rate):
+   *
+   * | Row                          | Ineligible | Eligible   | Qualifying         | Disqualified       |
+   * |------------------------------|------------|------------|--------------------|--------------------|
+   * | Status                       | Ineligible | Eligible   | Qualifying         | Disqualified       |
+   * | Current discount (at 50%)    |            |            | 5 hours 30 minutes | 5 hours 30 minutes |
+   * | Projected discount (at 50%)  |            | 25 hours   | 25 hours           |                    |
+   * | Qualifying threshold (25%)   |            | 25 hours   |                    |                    |
+   * | Qualifying time worked       |            | 10 hours   | 36 hours           | 36 hours           |
+   *
    * Note that this does not check the `incentivesSchemeEnabled` feature flag; doing so is the responsibility of
    * callers.
    */
