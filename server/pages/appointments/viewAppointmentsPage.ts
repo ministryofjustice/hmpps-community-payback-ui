@@ -234,7 +234,7 @@ export class ViewAppointmentsPage {
    * The arguments to pass to the govukTable Nunjucks macro for the "Incentives Scheme details" table.
    *
    * Example of what it shows for each status (for a 100-hour requirement, with a 25% qualifying threshold and a 50%
-   * discount rate):
+   * discount rate). A blank cell means that the row is not included in the table at all for that status:
    *
    * | Row                         | INELIGIBLE | ELIGIBLE                    | QUALIFYING         | DISQUALIFIED       |
    * |-----------------------------|------------|-----------------------------|--------------------|--------------------|
