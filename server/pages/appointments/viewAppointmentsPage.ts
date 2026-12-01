@@ -295,6 +295,7 @@ export class ViewAppointmentsPage {
     }
     const shows = (row: Row) => rowsShownForStatus[details.status].includes(row)
 
+    // TODO: Should the API give us this value instead of us working it out?
     const qualifyingTimeWorkedSinceReachingThreshold = qualifyingTimeWorked.subtract(qualifyingThreshold)
     DateTimeFormats.assertDurationIsHoursAndBelow(qualifyingTimeWorkedSinceReachingThreshold)
 
