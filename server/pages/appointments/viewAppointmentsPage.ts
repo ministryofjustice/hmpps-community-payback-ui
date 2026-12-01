@@ -218,12 +218,18 @@ export class ViewAppointmentsPage {
      * >   actively earning discounts.
      * > - `DISQUALIFIED`: This person has been removed from the Incentive Scheme for
      * >   behavioural reasons.
+     *
+     * TODO: I think that DISQUALIFIED is also a bit unclear because elsewhere we use "qualified" to mean "completed the
+     * qualification period", and we use "compliance" to talk about whether they were removed from the scheme for
+     * behavioural reasons, e.g.
+     * https://dsdmoj.atlassian.net/wiki/spaces/CP1/pages/6379110401/Assess+Incentives+Scheme+compliance. So we'll call
+     * it "non-compliant" instead and check with the team.
      */
     const tags: Record<IncentivesSchemeDetails['status'], { label: string; colour: GovUkStatusTagColour }> = {
       INELIGIBLE: { label: 'Ineligible', colour: 'grey' },
       ELIGIBLE: { label: 'Completing qualifying hours', colour: 'yellow' },
       QUALIFYING: { label: 'Earning discount', colour: 'green' },
-      DISQUALIFIED: { label: 'Disqualified', colour: 'red' },
+      DISQUALIFIED: { label: 'Non-compliant', colour: 'red' },
     }
     const { label, colour } = tags[status]
     // "Completing qualifying hours" wraps so unset the max width (let's wait for actual designs on this)
@@ -238,7 +244,7 @@ export class ViewAppointmentsPage {
    *
    * | Row                         | INELIGIBLE | ELIGIBLE                    | QUALIFYING         | DISQUALIFIED       |
    * |-----------------------------|------------|-----------------------------|--------------------|--------------------|
-   * | Status                      | Ineligible | Completing qualifying hours | Earning discount   | Disqualified       |
+   * | Status                      | Ineligible | Completing qualifying hours | Earning discount   | Non-compliant      |
    * | Qualifying time worked      |            | 10 hours                    | 36 hours           | 36 hours           |
    * | Qualifying threshold (25%)  |            | 25 hours                    |                    |                    |
    * | Current discount (at 50%)*  |            |                             | 5 hours 30 minutes | 5 hours 30 minutes |
