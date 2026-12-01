@@ -22,6 +22,9 @@
 //    And I click on the inductions tab
 //    I see a list of inductions
 //    The filters I've selected persist
+//    And I click on the ETE outside Community Campus tab
+//    I see a list of ETE outside Community Campus sessions
+//    The filters I've selected persist
 //    And I click back on groups
 //    I see a list of group sessions
 //    The filters I've selected persist
@@ -156,7 +159,7 @@ context('Home', () => {
   })
 
   // Scenario: Changing tabs
-  it('shows group and induction tabs and allows swapping between the lists', function test() {
+  it('shows group, induction and other ETE tabs and allows swapping between the lists', function test() {
     const [team] = teams
 
     cy.signIn()
@@ -176,6 +179,7 @@ context('Home', () => {
 
     const groupSessionSummary = sessionSummaryFactory.build({ date })
     const inductionSessionSummary = sessionSummaryFactory.build({ date })
+    const otherEteSessionSummary = sessionSummaryFactory.build({ date })
 
     const groupProjectType = projectTypeFactory.build({
       group: 'GROUP',
@@ -215,6 +219,28 @@ context('Home', () => {
       sessions: pagedModelSessionSummaryFactory.build({ content: [inductionSessionSummary] }),
     })
 
+    const otherEteProjectType = projectTypeFactory.build({
+      group: 'OTHER_ETE',
+    })
+    cy.task('stubGetProjectTypes', {
+      projectTypes: { projectTypes: [otherEteProjectType] },
+      request: { group: 'OTHER_ETE' },
+    })
+
+    cy.task('stubGetSessions', {
+      request: {
+        providerCode: provider.code,
+        teamCode: team.code,
+        startDate: '2025-09-18',
+        endDate: '2025-09-18',
+        username: 'some-name',
+        projectType: [otherEteProjectType.code],
+      },
+      sessions: {
+        content: [otherEteSessionSummary],
+      },
+    })
+
     // And I click submit
     page.submitForm()
 
@@ -230,6 +256,16 @@ context('Home', () => {
 
     // I see a list of inductions
     page.shouldShowSearchResults(inductionSessionSummary)
+
+    // The filters I've selected persist
+    page.shouldShowSelectedRegion(provider.code)
+    page.shouldShowSelectedTeam(team.code)
+
+    // And I click on the ETE outside Community Campus tab
+    page.clickOtherEteTab()
+
+    // I see a list of ETE outside Community Campus sessions
+    page.shouldShowSearchResults(otherEteSessionSummary)
 
     // The filters I've selected persist
     page.shouldShowSelectedRegion(provider.code)
