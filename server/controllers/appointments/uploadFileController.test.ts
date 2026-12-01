@@ -129,7 +129,7 @@ describe('UploadFileController', () => {
 
     it('calls catchApiValidationErrorOrPropagate when the upload fails', async () => {
       jest.spyOn(ErrorUtils, 'catchApiValidationErrorOrPropagate')
-      const error: SanitisedError = {
+      const error = Object.assign(new SanitisedError(), {
         name: 'SanitisedError',
         message: 'API error',
         responseStatus: 400,
@@ -138,7 +138,7 @@ describe('UploadFileController', () => {
           developerMessage: 'Developer message',
           status: 400,
         },
-      }
+      })
       documentService.uploadDocument.mockRejectedValue(error)
 
       const request = buildRequest({ file })
@@ -152,7 +152,7 @@ describe('UploadFileController', () => {
 
     it('keeps the original path when redirecting back after an API error', async () => {
       jest.spyOn(ErrorUtils, 'catchApiValidationErrorOrPropagate')
-      const error: SanitisedError = {
+      const error = Object.assign(new SanitisedError(), {
         name: 'SanitisedError',
         message: 'API error',
         responseStatus: 400,
@@ -161,7 +161,7 @@ describe('UploadFileController', () => {
           developerMessage: 'Developer message',
           status: 400,
         },
-      }
+      })
       documentService.uploadDocument.mockRejectedValue(error)
 
       const request = buildRequest({ file, query: { originalPath } })

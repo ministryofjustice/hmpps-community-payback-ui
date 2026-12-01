@@ -447,7 +447,7 @@ describe('ConfirmController', () => {
 
     it('calls catchApiValidationErrorOrPropagate when createAppointment throws a SanitisedError', async () => {
       jest.spyOn(ErrorUtils, 'catchApiValidationErrorOrPropagate')
-      const error: SanitisedError = {
+      const error = Object.assign(new SanitisedError(), {
         name: 'SanitisedError',
         message: 'API error',
         responseStatus: 400,
@@ -456,7 +456,7 @@ describe('ConfirmController', () => {
           developerMessage: 'Developer message',
           status: 400,
         },
-      }
+      })
 
       jest.spyOn(AlertPractitionerQuestion, 'isAlertSelected').mockReturnValue(true)
       mockPageInstance.updatePath.mockReturnValue('/update/path')
@@ -961,7 +961,7 @@ describe('ConfirmController', () => {
 
       it('calls catchApiValidationErrorOrPropagate when saveAppointment throws a SanitisedError', async () => {
         jest.spyOn(ErrorUtils, 'catchApiValidationErrorOrPropagate')
-        const error: SanitisedError = {
+        const error = Object.assign(new SanitisedError(), {
           name: 'SanitisedError',
           message: 'API error',
           responseStatus: 400,
@@ -970,7 +970,7 @@ describe('ConfirmController', () => {
             developerMessage: 'Developer message',
             status: 400,
           },
-        }
+        })
 
         jest.spyOn(AlertPractitionerQuestion, 'isAlertSelected').mockReturnValue(true)
         mockPageInstance.updatePath.mockReturnValue('/update/path')
@@ -1654,7 +1654,7 @@ describe('ConfirmController', () => {
 
         it('calls catchApiValidationErrorOrPropagate when saveAppointment throws a SanitisedError', async () => {
           jest.spyOn(ErrorUtils, 'catchApiValidationErrorOrPropagate')
-          const error: SanitisedError = {
+          const error = Object.assign(new SanitisedError(), {
             name: 'SanitisedError',
             message: 'API error',
             responseStatus: 400,
@@ -1663,7 +1663,7 @@ describe('ConfirmController', () => {
               developerMessage: 'Developer message',
               status: 400,
             },
-          }
+          })
 
           jest.spyOn(AlertPractitionerQuestion, 'isAlertSelected').mockReturnValue(true)
           mockPageInstance.updatePath.mockReturnValue('/update/path')

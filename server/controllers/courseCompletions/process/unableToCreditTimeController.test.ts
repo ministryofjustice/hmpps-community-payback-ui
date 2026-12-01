@@ -206,7 +206,7 @@ describe('UnableToCreditTimeController', () => {
     it('calls catchApiValidationErrorOrPropagate when saveResolution throws a SanitisedError', async () => {
       jest.spyOn(ErrorUtils, 'catchApiValidationErrorOrPropagate')
       const resolution = courseCompletionResolutionFactory.build()
-      const error: SanitisedError = {
+      const error = Object.assign(new SanitisedError(), {
         name: 'SanitisedError',
         message: 'API error',
         responseStatus: 400,
@@ -215,7 +215,7 @@ describe('UnableToCreditTimeController', () => {
           developerMessage: 'Developer message',
           status: 400,
         },
-      }
+      })
 
       page.requestBody.mockReturnValue(resolution)
       const path = '/path'

@@ -135,7 +135,7 @@ describe('DeleteAdjustmentController', () => {
 
     it('calls catchApiValidationErrorOrPropagate when the deletion fails', async () => {
       jest.spyOn(ErrorUtils, 'catchApiValidationErrorOrPropagate')
-      const error: SanitisedError = {
+      const error = Object.assign(new SanitisedError(), {
         name: 'SanitisedError',
         message: 'API error',
         responseStatus: 400,
@@ -144,7 +144,7 @@ describe('DeleteAdjustmentController', () => {
           developerMessage: 'Developer message',
           status: 400,
         },
-      }
+      })
       adjustmentService.deleteAdjustment.mockRejectedValue(error)
 
       const request = createMock<Request>({ params, query: {}, flash: jest.fn() })
