@@ -1364,6 +1364,25 @@ describe('CheckAppointmentDetailsPage', () => {
         expect(result.showActionsAsMenu).toBe(false)
       })
     })
+
+    describe('given the appointment type is ETE', () => {
+      it('returns no actions', () => {
+        jest.replaceProperty(config, 'featureFlags', {
+          ...config.featureFlags,
+          documentUploadEnabled: true,
+          travelTimeNewEnabled: true,
+        })
+
+        const result = page.viewData({
+          appointment: appointmentFactory.build({ contactOutcomeCode: 'some-code' }),
+          project: projectFactory.build({ projectType: projectTypeFactory.build({ group: 'ETE' }) }),
+          form,
+          originalPath,
+        })
+
+        expect(result.headerActionsMenuItems).toEqual([])
+      })
+    })
   })
 
   describe('commonViewData', () => {

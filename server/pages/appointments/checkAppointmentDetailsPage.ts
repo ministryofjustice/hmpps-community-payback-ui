@@ -45,6 +45,8 @@ interface ViewData {
   showActionsAsMenu: boolean
 }
 
+const HOURS_ACTIONS_DISABLED_GROUPS: ProjectTypeDto['group'] = 'ETE'
+
 export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePage {
   protected page: AppointmentPage = 'appointment-details'
 
@@ -81,6 +83,7 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
     const { documentUploadEnabled } = config.featureFlags
     const showActionsAsMenu = documentUploadEnabled
     const uploadFilePath = this.uploadFilePath(appointment, form)
+    const hoursActionsEnabled = !HOURS_ACTIONS_DISABLED_GROUPS.includes(project.projectType.group)
 
     return {
       projectItems: this.buildProjectDetails(project, appointment, project.projectType.group),
@@ -105,6 +108,7 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
         processTravelTimePath,
         uploadFilePath,
         showActionsAsMenu,
+        hoursActionsEnabled,
       ),
       showActionsAsMenu,
     }
@@ -115,7 +119,12 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
     processTravelTimePath: string,
     uploadFilePath: string,
     showActionsAsMenu: boolean,
+    hoursActionsEnabled: boolean,
   ): GovUKActionItem[] {
+    if (!hoursActionsEnabled) {
+      return []
+    }
+
     const actions: Array<GovUKActionItem> = [
       {
         text: 'Update appointment',
@@ -126,7 +135,7 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
     const arrayMethod = showActionsAsMenu ? 'push' : 'unshift'
     const buttonClass = showActionsAsMenu ? undefined : 'govuk-button--secondary'
 
-    if (processTravelTimePath) {
+    if (processTravelTimePath && hoursActionsEnabled) {
       actions[arrayMethod]({
         text: 'Process travel time',
         href: processTravelTimePath,
