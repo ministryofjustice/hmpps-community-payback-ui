@@ -7,6 +7,7 @@ import {
 import {
   AdjustmentsSortField,
   AppointmentsSortField,
+  GovUkStatusTagColour,
   GovUkTab,
   SortDirection,
   TableCell,
@@ -199,6 +200,17 @@ export class ViewAppointmentsPage {
     ]
   }
 
+  static incentivesSchemeStatusTag(status: IncentivesSchemeDetails['status']): string {
+    const tags: Record<IncentivesSchemeDetails['status'], { label: string; colour: GovUkStatusTagColour }> = {
+      INELIGIBLE: { label: 'Ineligible', colour: 'grey' },
+      ELIGIBLE: { label: 'Eligible', colour: 'yellow' },
+      QUALIFYING: { label: 'Qualifying', colour: 'green' },
+      DISQUALIFIED: { label: 'Disqualified', colour: 'red' },
+    }
+    const { label, colour } = tags[status]
+    return HtmlUtils.getStatusTag(label, colour)
+  }
+
   /**
    * The arguments to pass to the govukTable Nunjucks macro for the "Incentives Scheme details" table.
    *
@@ -219,7 +231,7 @@ export class ViewAppointmentsPage {
             text: 'Status',
           },
           {
-            text: details.status,
+            html: ViewAppointmentsPage.incentivesSchemeStatusTag(details.status),
           },
         ],
         [
