@@ -239,10 +239,10 @@ export class ViewAppointmentsPage {
    * | Row                         | INELIGIBLE | ELIGIBLE                    | QUALIFYING         | DISQUALIFIED       |
    * |-----------------------------|------------|-----------------------------|--------------------|--------------------|
    * | Status                      | Ineligible | Completing qualifying hours | Earning discount   | Disqualified       |
+   * | Qualifying time worked      |            | 10 hours                    | 36 hours           | 36 hours           |
+   * | Qualifying threshold (25%)  |            | 25 hours                    |                    |                    |
    * | Current discount (at 50%)   |            |                             | 5 hours 30 minutes | 5 hours 30 minutes |
    * | Projected discount (at 50%) |            | 25 hours                    | 25 hours           |                    |
-   * | Qualifying threshold (25%)  |            | 25 hours                    |                    |                    |
-   * | Qualifying time worked      |            | 10 hours                    | 36 hours           | 36 hours           |
    *
    * Note that this does not check the `incentivesSchemeEnabled` feature flag; doing so is the responsibility of
    * callers.
@@ -273,6 +273,30 @@ export class ViewAppointmentsPage {
             html: ViewAppointmentsPage.incentivesSchemeStatusTag(details.status),
           },
         ],
+        ...(shows('qualifyingTimeWorked')
+          ? [
+              [
+                {
+                  text: 'Qualifying time worked',
+                },
+                {
+                  text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingTimeWorked),
+                },
+              ],
+            ]
+          : []),
+        ...(shows('qualifyingThreshold')
+          ? [
+              [
+                {
+                  text: `Qualifying threshold (${metadata.qualifyingThresholdPercentage})`,
+                },
+                {
+                  text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingThreshold),
+                },
+              ],
+            ]
+          : []),
         ...(shows('currentDiscount')
           ? [
               [
@@ -293,30 +317,6 @@ export class ViewAppointmentsPage {
                 },
                 {
                   text: DateTimeFormats.isoDurationToHumanReadable(details.projectedDiscount),
-                },
-              ],
-            ]
-          : []),
-        ...(shows('qualifyingThreshold')
-          ? [
-              [
-                {
-                  text: `Qualifying threshold (${metadata.qualifyingThresholdPercentage})`,
-                },
-                {
-                  text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingThreshold),
-                },
-              ],
-            ]
-          : []),
-        ...(shows('qualifyingTimeWorked')
-          ? [
-              [
-                {
-                  text: 'Qualifying time worked',
-                },
-                {
-                  text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingTimeWorked),
                 },
               ],
             ]
