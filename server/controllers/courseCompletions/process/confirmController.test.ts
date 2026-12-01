@@ -258,7 +258,7 @@ describe('ConfirmController', () => {
     it('calls catchApiValidationErrorOrPropagate when saveResolution throws a SanitisedError', async () => {
       jest.spyOn(ErrorUtils, 'catchApiValidationErrorOrPropagate')
       const resolution = courseCompletionResolutionFactory.build()
-      const error: SanitisedError = {
+      const error = Object.assign(new SanitisedError(), {
         name: 'SanitisedError',
         message: 'API error',
         responseStatus: 400,
@@ -267,7 +267,7 @@ describe('ConfirmController', () => {
           developerMessage: 'Developer message',
           status: 400,
         },
-      }
+      })
 
       page.requestBody.mockReturnValue(resolution)
       page.validationErrors.mockReturnValue({ hasErrors: false, errors: {}, errorSummary: [] })

@@ -1,4 +1,5 @@
 import { DeepMocked, createMock } from '@golevelup/ts-jest'
+import { SanitisedError } from '@ministryofjustice/hmpps-rest-client'
 import type { NextFunction, Request, Response } from 'express'
 import ConfirmController from './confirmController'
 import ConfirmPage from '../../../pages/appointments/otherEte/confirmPage'
@@ -169,10 +170,10 @@ describe('ConfirmController', () => {
       })
       formService.getForm.mockResolvedValue(form)
 
-      const apiError = {
+      const apiError = Object.assign(new SanitisedError(), {
         responseStatus: 400,
         data: { errors: [{ field: '', code: 'BAD_REQUEST', data: { message: 'Some validation error' } }] },
-      }
+      })
       appointmentService.createAppointment.mockRejectedValue(apiError)
 
       const request = createMock<Request>({

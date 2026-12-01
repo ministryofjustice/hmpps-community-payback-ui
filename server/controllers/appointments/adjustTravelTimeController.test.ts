@@ -314,7 +314,7 @@ describe('AdjustTravelTimeController', () => {
       it('calls catchApiValidationErrorOrPropagate when saveResolution throws a SanitisedError', async () => {
         page.validationErrors.mockReturnValue({ hasErrors: false, errors: {}, errorSummary: [] })
         jest.spyOn(ErrorUtils, 'catchApiValidationErrorOrPropagate')
-        const error: SanitisedError = {
+        const error = Object.assign(new SanitisedError(), {
           name: 'SanitisedError',
           message: 'API error',
           responseStatus: 400,
@@ -323,7 +323,7 @@ describe('AdjustTravelTimeController', () => {
             developerMessage: 'Developer message',
             status: 400,
           },
-        }
+        })
 
         page.requestBody.mockReturnValue({ appointmentId: '1', minutes: 1 })
         const path = '/path'
@@ -367,7 +367,7 @@ describe('AdjustTravelTimeController', () => {
 
     describe('isTask', () => {
       const paramsWithoutTaskId = { appointmentId, projectCode }
-      const error: SanitisedError = {
+      const error = Object.assign(new SanitisedError(), {
         name: 'SanitisedError',
         message: 'API error',
         responseStatus: 400,
@@ -376,7 +376,7 @@ describe('AdjustTravelTimeController', () => {
           developerMessage: 'Developer message',
           status: 400,
         },
-      }
+      })
 
       describe('given taskId in params', () => {
         it('passes isTask as true to page.viewData when there are validation errors', async () => {
@@ -568,7 +568,7 @@ describe('AdjustTravelTimeController', () => {
       const query = { provider: '1' }
 
       jest.spyOn(ErrorUtils, 'catchApiValidationErrorOrPropagate')
-      const error: SanitisedError = {
+      const error = Object.assign(new SanitisedError(), {
         name: 'SanitisedError',
         message: 'API error',
         responseStatus: 400,
@@ -577,7 +577,7 @@ describe('AdjustTravelTimeController', () => {
           developerMessage: 'Developer message',
           status: 400,
         },
-      }
+      })
 
       const appointment = appointmentFactory.build()
       appointmentService.getAppointment.mockResolvedValue(appointment)
@@ -742,7 +742,7 @@ describe('AdjustTravelTimeController', () => {
       const travelTimeAmount = AdjustmentUtils.intervals['PT-1H'].duration
 
       jest.spyOn(ErrorUtils, 'catchApiValidationErrorOrPropagate')
-      const error: SanitisedError = {
+      const error = Object.assign(new SanitisedError(), {
         name: 'SanitisedError',
         message: 'API error',
         responseStatus: 400,
@@ -751,7 +751,7 @@ describe('AdjustTravelTimeController', () => {
           developerMessage: 'Developer message',
           status: 400,
         },
-      }
+      })
 
       jest.spyOn(paths.appointments.travelTime, 'delete').mockReturnValue('/delete')
       jest.spyOn(Utils, 'pathWithOriginalPath').mockReturnValue('/delete-encoded')
