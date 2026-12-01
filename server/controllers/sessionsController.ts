@@ -176,10 +176,7 @@ export default class SessionsController {
       })
 
       const backPath = GroupSessionIndexPage.objectContainsSearchProperty(query)
-        ? pathWithQuery(
-            projectTypeGroup === 'INDUCTION' ? paths.sessions.inductions({}) : paths.sessions.search({}),
-            query,
-          )
+        ? pathWithQuery(sessionSearchPath(projectTypeGroup), query)
         : paths.sessions.index({})
 
       const availableAppointments = session.appointmentSummaries.filter(
