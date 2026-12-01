@@ -216,7 +216,7 @@ export class ViewAppointmentsPage {
       rows: [
         [
           {
-            text: 'Current discount',
+            text: `Current discount (at ${metadata.discountPercentage})`,
           },
           {
             text: DateTimeFormats.isoDurationToHumanReadable(details.currentDiscount),
@@ -224,7 +224,7 @@ export class ViewAppointmentsPage {
         ],
         [
           {
-            text: 'Projected discount',
+            text: `Projected discount (at ${metadata.discountPercentage})`,
           },
           {
             text: DateTimeFormats.isoDurationToHumanReadable(details.projectedDiscount),
@@ -232,7 +232,7 @@ export class ViewAppointmentsPage {
         ],
         [
           {
-            text: 'Qualifying threshold',
+            text: `Qualifying threshold (${metadata.qualifyingThresholdPercentage})`,
           },
           {
             text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingThreshold),
@@ -270,6 +270,8 @@ export class ViewAppointmentsPage {
             text: DateTimeFormats.isoDurationToHumanReadable(details.totalTimeWorked),
           },
         ],
+        /*
+         * Incorporated into the current & projected discount rows
         [
           {
             text: 'Discount percentage',
@@ -278,6 +280,9 @@ export class ViewAppointmentsPage {
             text: metadata.discountPercentage,
           },
         ],
+        */
+        /*
+        * I don't know if this is useful information to show, let's not for now
         [
           {
             text: 'Maximum discount percentage',
@@ -286,6 +291,9 @@ export class ViewAppointmentsPage {
             text: metadata.maximumDiscountPercentage,
           },
         ],
+        */
+        /*
+         * Incorporated into the qualifying threshold row
         [
           {
             text: 'Qualifying threshold percentage',
@@ -294,6 +302,7 @@ export class ViewAppointmentsPage {
             text: metadata.qualifyingThresholdPercentage,
           },
         ],
+        */
       ],
     }
   }
