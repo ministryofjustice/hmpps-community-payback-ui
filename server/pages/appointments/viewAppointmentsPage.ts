@@ -240,15 +240,18 @@ export class ViewAppointmentsPage {
    * The arguments to pass to the govukTable Nunjucks macro for the "Incentives Scheme details" table.
    *
    * Example of what it shows for each status (for a 100-hour requirement, with a 25% qualifying threshold and a 50%
-   * discount rate). A blank cell means that the row is not included in the table at all for that status:
+   * discount rate). DISQUALIFIED is split by whether they had reached the qualifying threshold before becoming
+   * non-compliant. A blank cell means that the row is not included in the table at all for that status:
    *
-   * | Row                         | INELIGIBLE | ELIGIBLE                    | QUALIFYING         | DISQUALIFIED       |
-   * |-----------------------------|------------|-----------------------------|--------------------|--------------------|
-   * | Status                      | Ineligible | Completing qualifying hours | Earning discount   | Non-compliant      |
-   * | Qualifying time worked      |            | 10 hours                    | 36 hours           | 36 hours           |
-   * | Qualifying threshold (25%)  |            | 25 hours                    |                    |                    |
-   * | Current discount (at 50%)*  |            |                             | 5 hours 30 minutes | 5 hours 30 minutes |
-   * | Projected discount (at 50%) |            | 25 hours                    | 25 hours           |                    |
+   * | Row                                                        | INELIGIBLE | ELIGIBLE                    | QUALIFYING         | DISQUALIFIED (reached) | DISQUALIFIED (not reached) |
+   * |------------------------------------------------------------|------------|-----------------------------|--------------------|------------------------|----------------------------|
+   * | Status                                                     | Ineligible | Completing qualifying hours | Earning discount   | Non-compliant          | Non-compliant              |
+   * | Qualifying time worked                                     |            | 10 hours                    | 36 hours           | 36 hours               | 10 hours                   |
+   * | Qualifying threshold (25%)                                 |            | 25 hours                    |                    |                        | 25 hours                   |
+   * | Reached qualifying threshold                               |            |                             |                    | Yes                    | No                         |
+   * | Qualifying time worked since reaching qualifying threshold |            |                             | 11 hours           | 11 hours               |                            |
+   * | Current discount (at 50%)*                                 |            |                             | 5 hours 30 minutes | 5 hours 30 minutes     |                            |
+   * | Projected discount (at 50%)                                |            | 25 hours                    | 25 hours           |                        |                            |
    *
    * * Labelled "Final discount (at 50%)" when the status is DISQUALIFIED, since they can no longer earn any more.
    *
@@ -259,14 +262,41 @@ export class ViewAppointmentsPage {
     details: IncentivesSchemeDetails,
     metadata: IncentivesSchemeMetadata,
   ): Record<string, unknown> | undefined {
-    type Row = 'currentDiscount' | 'projectedDiscount' | 'qualifyingThreshold' | 'qualifyingTimeWorked'
+    const qualifyingTimeWorked = Temporal.Duration.from(details.qualifyingTimeWorked)
+    const qualifyingThreshold = Temporal.Duration.from(details.qualifyingThreshold)
+
+    // TODO: Should the API split DISQUALIFIED into "non-compliance before qualifying" and "non-compliance whilst
+    // earning" cases instead of us working it out?
+    const reachedQualifyingThreshold = Temporal.Duration.compare(qualifyingTimeWorked, qualifyingThreshold) >= 0
+
+    type Row =
+      | 'currentDiscount'
+      | 'projectedDiscount'
+      | 'qualifyingThreshold'
+      | 'qualifyingTimeWorked'
+      | 'reachedQualifyingThreshold'
+      | 'qualifyingTimeWorkedSinceReachingThreshold'
     const rowsShownForStatus: Record<IncentivesSchemeDetails['status'], Array<Row>> = {
       INELIGIBLE: [],
       ELIGIBLE: ['projectedDiscount', 'qualifyingThreshold', 'qualifyingTimeWorked'],
-      QUALIFYING: ['currentDiscount', 'projectedDiscount', 'qualifyingTimeWorked'],
-      DISQUALIFIED: ['currentDiscount', 'qualifyingTimeWorked'],
+      QUALIFYING: [
+        'currentDiscount',
+        'projectedDiscount',
+        'qualifyingTimeWorked',
+        'qualifyingTimeWorkedSinceReachingThreshold',
+      ],
+      DISQUALIFIED: [
+        'qualifyingTimeWorked',
+        'reachedQualifyingThreshold',
+        ...(reachedQualifyingThreshold
+          ? (['qualifyingTimeWorkedSinceReachingThreshold', 'currentDiscount'] as const)
+          : (['qualifyingThreshold'] as const)),
+      ],
     }
     const shows = (row: Row) => rowsShownForStatus[details.status].includes(row)
+
+    const qualifyingTimeWorkedSinceReachingThreshold = qualifyingTimeWorked.subtract(qualifyingThreshold)
+    DateTimeFormats.assertDurationIsHoursAndBelow(qualifyingTimeWorkedSinceReachingThreshold)
 
     return {
       caption: 'Incentives scheme details',
@@ -301,6 +331,30 @@ export class ViewAppointmentsPage {
                 },
                 {
                   text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingThreshold),
+                },
+              ],
+            ]
+          : []),
+        ...(shows('reachedQualifyingThreshold')
+          ? [
+              [
+                {
+                  text: 'Reached qualifying threshold',
+                },
+                {
+                  text: reachedQualifyingThreshold ? 'Yes' : 'No',
+                },
+              ],
+            ]
+          : []),
+        ...(shows('qualifyingTimeWorkedSinceReachingThreshold')
+          ? [
+              [
+                {
+                  text: 'Qualifying time worked since reaching qualifying threshold',
+                },
+                {
+                  text: DateTimeFormats.durationToHumanReadable(qualifyingTimeWorkedSinceReachingThreshold),
                 },
               ],
             ]
