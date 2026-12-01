@@ -40,12 +40,17 @@ interface ViewData {
     tagClass: string
   }
   nextPath: string
-  showProcessTravelTimeAlert: boolean
+  alert: string
   headerActionsMenuItems: Array<GovUKActionItem>
   showActionsAsMenu: boolean
 }
 
 const HOURS_ACTIONS_DISABLED_GROUPS: ProjectTypeDto['group'] = 'ETE'
+
+export const APPOINTMENT_ALERT_MESSAGES: Record<'appointment' | 'travelTime', string> = {
+  appointment: 'This appointment must be updated in nDelius.',
+  travelTime: 'Travel time for this appointment must be added in nDelius.',
+}
 
 export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePage {
   protected page: AppointmentPage = 'appointment-details'
@@ -96,7 +101,7 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
       showMissingOutcomeMessage: this.isMissingOutcome(appointment),
       showMissingEvidenceMessage: documentUploadEnabled && this.isMissingEvidence(project, documents),
       uploadFilePath,
-      showProcessTravelTimeAlert: this.showProcessTravelTimeAlert(appointment),
+      alert: this.buildAlertMessage(appointment, hoursActionsEnabled),
       nextPath,
       backLink: this.exitForm(
         { projectCode: appointment.projectCode, appointmentId: appointment.id.toString(), date: appointment.date },
@@ -112,6 +117,18 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
       ),
       showActionsAsMenu,
     }
+  }
+
+  buildAlertMessage(appointment: AppointmentDto, hoursActionsEnabled: boolean): string | undefined {
+    if (appointment.contactOutcomeCode && !hoursActionsEnabled) {
+      return APPOINTMENT_ALERT_MESSAGES.appointment
+    }
+
+    if (this.showProcessTravelTimeAlert(appointment)) {
+      return APPOINTMENT_ALERT_MESSAGES.travelTime
+    }
+
+    return undefined
   }
 
   buildHeaderActions(

@@ -3,7 +3,7 @@ import paths from '../../paths'
 import appointmentFactory from '../../testutils/factories/appointmentFactory'
 import DateTimeFormats from '../../utils/dateTimeUtils'
 import SessionUtils from '../../utils/sessionUtils'
-import CheckAppointmentDetailsPage from './checkAppointmentDetailsPage'
+import CheckAppointmentDetailsPage, { APPOINTMENT_ALERT_MESSAGES } from './checkAppointmentDetailsPage'
 import * as Utils from '../../utils/utils'
 import appointmentOutcomeFormFactory from '../../testutils/factories/appointmentOutcomeFormFactory'
 import projectFactory from '../../testutils/factories/projectFactory'
@@ -141,7 +141,7 @@ describe('CheckAppointmentDetailsPage', () => {
         if (timeVal === appointmentWithoutPickUp.startTime) {
           return startTime
         }
-        return ''
+        return undefined
       })
 
       const result = page.viewData({
@@ -337,7 +337,7 @@ describe('CheckAppointmentDetailsPage', () => {
           if (minutes === 240) return '4 hours'
           if (minutes === 60) return '1 hour'
           if (minutes === 300) return '5 hours'
-          return ''
+          return undefined
         })
 
         const result = page.viewData({
@@ -362,7 +362,7 @@ describe('CheckAppointmentDetailsPage', () => {
 
         jest.spyOn(DateTimeFormats, 'totalMinutesToHumanReadableHoursAndMinutes').mockImplementation(minutes => {
           if (minutes === 240) return '4 hours'
-          return ''
+          return undefined
         })
 
         const result = page.viewData({
@@ -386,7 +386,7 @@ describe('CheckAppointmentDetailsPage', () => {
 
         jest.spyOn(DateTimeFormats, 'totalMinutesToHumanReadableHoursAndMinutes').mockImplementation(minutes => {
           if (minutes === 120) return '2 hours'
-          return ''
+          return undefined
         })
 
         const result = page.viewData({
@@ -426,7 +426,7 @@ describe('CheckAppointmentDetailsPage', () => {
 
         jest.spyOn(DateTimeFormats, 'totalMinutesToHumanReadableHoursAndMinutes').mockImplementation(minutes => {
           if (minutes === 180) return '3 hours'
-          return ''
+          return undefined
         })
 
         const result = page.viewData({
@@ -734,7 +734,7 @@ describe('CheckAppointmentDetailsPage', () => {
         })
       })
 
-      it('should return true when appointment has outcome, but no communityPaybackId and no travel time adjustments', () => {
+      it('should return message when appointment has outcome, but no communityPaybackId and no travel time adjustments', () => {
         appointment = appointmentFactory.build({
           contactOutcomeCode: 'AAA',
           communityPaybackId: undefined,
@@ -750,7 +750,7 @@ describe('CheckAppointmentDetailsPage', () => {
           originalPath,
         })
 
-        expect(result.showProcessTravelTimeAlert).toBe(true)
+        expect(result.alert).toBe(APPOINTMENT_ALERT_MESSAGES.travelTime)
       })
 
       describe('when the feature flag is not enabled', () => {
@@ -761,7 +761,7 @@ describe('CheckAppointmentDetailsPage', () => {
           })
         })
 
-        it('should return false', () => {
+        it('should return undefined', () => {
           appointment = appointmentFactory.build({ contactOutcomeCode: undefined })
 
           const result = page.viewData({
@@ -771,13 +771,13 @@ describe('CheckAppointmentDetailsPage', () => {
             originalPath,
           })
 
-          expect(result.showProcessTravelTimeAlert).toBe(false)
+          expect(result.alert).toBe(undefined)
         })
       })
 
       describe('when the feature flag is enabled', () => {
         describe('when the appointment has no outcome', () => {
-          it('should return false', () => {
+          it('should return undefined', () => {
             appointment = appointmentFactory.build({ contactOutcomeCode: undefined })
 
             const result = page.viewData({
@@ -787,10 +787,10 @@ describe('CheckAppointmentDetailsPage', () => {
               originalPath,
             })
 
-            expect(result.showProcessTravelTimeAlert).toBe(false)
+            expect(result.alert).toBe(undefined)
           })
 
-          it('should return false when communityPaybackId is present', () => {
+          it('should return undefined when communityPaybackId is present', () => {
             appointment = appointmentFactory.build({ contactOutcomeCode: undefined, communityPaybackId: '1' })
 
             const result = page.viewData({
@@ -800,10 +800,10 @@ describe('CheckAppointmentDetailsPage', () => {
               originalPath,
             })
 
-            expect(result.showProcessTravelTimeAlert).toBe(false)
+            expect(result.alert).toBe(undefined)
           })
 
-          it('should return false when communityPaybackId and travel time adjustment are present', () => {
+          it('should return undefined when communityPaybackId and travel time adjustment are present', () => {
             const adjustment = adjustmentFactory.build({
               reasonCode: AdjustmentUtils.travelTimeReasonCode,
               amount: AdjustmentUtils.intervals['PT-1H'].duration,
@@ -821,12 +821,12 @@ describe('CheckAppointmentDetailsPage', () => {
               originalPath,
             })
 
-            expect(result.showProcessTravelTimeAlert).toBe(false)
+            expect(result.alert).toBe(undefined)
           })
         })
 
         describe('when the appointment has communityPaybackId present', () => {
-          it('should return false', () => {
+          it('should return undefined', () => {
             appointment = appointmentFactory.build({ communityPaybackId: '1' })
 
             const result = page.viewData({
@@ -836,10 +836,10 @@ describe('CheckAppointmentDetailsPage', () => {
               originalPath,
             })
 
-            expect(result.showProcessTravelTimeAlert).toBe(false)
+            expect(result.alert).toBe(undefined)
           })
 
-          it('should return false when outcome is present', () => {
+          it('should return undefined when outcome is present', () => {
             appointment = appointmentFactory.build({ communityPaybackId: '1', contactOutcomeCode: 'AAA' })
 
             const result = page.viewData({
@@ -849,10 +849,10 @@ describe('CheckAppointmentDetailsPage', () => {
               originalPath,
             })
 
-            expect(result.showProcessTravelTimeAlert).toBe(false)
+            expect(result.alert).toBe(undefined)
           })
 
-          it('should return false when outcome and travel time adjustment are present', () => {
+          it('should return undefined when outcome and travel time adjustment are present', () => {
             const adjustment = adjustmentFactory.build({
               reasonCode: AdjustmentUtils.travelTimeReasonCode,
               amount: AdjustmentUtils.intervals['PT-1H'].duration,
@@ -870,7 +870,7 @@ describe('CheckAppointmentDetailsPage', () => {
               originalPath,
             })
 
-            expect(result.showProcessTravelTimeAlert).toBe(false)
+            expect(result.alert).toBe(undefined)
           })
         })
 
@@ -889,10 +889,10 @@ describe('CheckAppointmentDetailsPage', () => {
               originalPath,
             })
 
-            expect(result.showProcessTravelTimeAlert).toBe(false)
+            expect(result.alert).toBe(undefined)
           })
 
-          it('should return false when outcome is present', () => {
+          it('should return undefined when outcome is present', () => {
             const adjustment = adjustmentFactory.build({
               reasonCode: AdjustmentUtils.travelTimeReasonCode,
               amount: AdjustmentUtils.intervals['PT-1H'].duration,
@@ -906,10 +906,10 @@ describe('CheckAppointmentDetailsPage', () => {
               originalPath,
             })
 
-            expect(result.showProcessTravelTimeAlert).toBe(false)
+            expect(result.alert).toBe(undefined)
           })
 
-          it('should return false when outcome and communityPaybackId are present', () => {
+          it('should return ampty when outcome and communityPaybackId are present', () => {
             const adjustment = adjustmentFactory.build({
               reasonCode: AdjustmentUtils.travelTimeReasonCode,
               amount: AdjustmentUtils.intervals['PT-1H'].duration,
@@ -927,7 +927,7 @@ describe('CheckAppointmentDetailsPage', () => {
               originalPath,
             })
 
-            expect(result.showProcessTravelTimeAlert).toBe(false)
+            expect(result.alert).toBe(undefined)
           })
         })
       })
