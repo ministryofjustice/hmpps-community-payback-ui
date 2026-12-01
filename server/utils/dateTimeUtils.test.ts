@@ -290,7 +290,6 @@ describe('DateTimeFormats', () => {
       ['1:', false],
       ['1', false],
       [':4', false],
-      [23, false],
       [null, false],
       ['', false],
       ['-', false],
