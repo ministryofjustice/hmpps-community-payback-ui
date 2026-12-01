@@ -241,8 +241,10 @@ export class ViewAppointmentsPage {
    * | Status                      | Ineligible | Completing qualifying hours | Earning discount   | Disqualified       |
    * | Qualifying time worked      |            | 10 hours                    | 36 hours           | 36 hours           |
    * | Qualifying threshold (25%)  |            | 25 hours                    |                    |                    |
-   * | Current discount (at 50%)   |            |                             | 5 hours 30 minutes | 5 hours 30 minutes |
+   * | Current discount (at 50%)*  |            |                             | 5 hours 30 minutes | 5 hours 30 minutes |
    * | Projected discount (at 50%) |            | 25 hours                    | 25 hours           |                    |
+   *
+   * * Labelled "Final discount (at 50%)" when the status is DISQUALIFIED, since they can no longer earn any more.
    *
    * Note that this does not check the `incentivesSchemeEnabled` feature flag; doing so is the responsibility of
    * callers.
@@ -301,7 +303,7 @@ export class ViewAppointmentsPage {
           ? [
               [
                 {
-                  text: `Current discount (at ${metadata.discountPercentage})`,
+                  text: `${details.status === 'DISQUALIFIED' ? 'Final' : 'Current'} discount (at ${metadata.discountPercentage})`,
                 },
                 {
                   text: DateTimeFormats.isoDurationToHumanReadable(details.currentDiscount),
