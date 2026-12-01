@@ -221,6 +221,15 @@ export class ViewAppointmentsPage {
     details: IncentivesSchemeDetails,
     metadata: IncentivesSchemeMetadata,
   ): Record<string, unknown> | undefined {
+    type Row = 'currentDiscount' | 'projectedDiscount' | 'qualifyingThreshold' | 'qualifyingTimeWorked'
+    const rowsShownForStatus: Record<IncentivesSchemeDetails['status'], Array<Row>> = {
+      INELIGIBLE: [],
+      ELIGIBLE: ['projectedDiscount', 'qualifyingThreshold', 'qualifyingTimeWorked'],
+      QUALIFYING: ['currentDiscount', 'projectedDiscount', 'qualifyingTimeWorked'],
+      DISQUALIFIED: ['currentDiscount', 'qualifyingTimeWorked'],
+    }
+    const shows = (row: Row) => rowsShownForStatus[details.status].includes(row)
+
     return {
       caption: 'Incentives scheme details',
       captionClasses: 'govuk-table__caption--m',
@@ -234,38 +243,54 @@ export class ViewAppointmentsPage {
             html: ViewAppointmentsPage.incentivesSchemeStatusTag(details.status),
           },
         ],
-        [
-          {
-            text: `Current discount (at ${metadata.discountPercentage})`,
-          },
-          {
-            text: DateTimeFormats.isoDurationToHumanReadable(details.currentDiscount),
-          },
-        ],
-        [
-          {
-            text: `Projected discount (at ${metadata.discountPercentage})`,
-          },
-          {
-            text: DateTimeFormats.isoDurationToHumanReadable(details.projectedDiscount),
-          },
-        ],
-        [
-          {
-            text: `Qualifying threshold (${metadata.qualifyingThresholdPercentage})`,
-          },
-          {
-            text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingThreshold),
-          },
-        ],
-        [
-          {
-            text: 'Qualifying time worked',
-          },
-          {
-            text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingTimeWorked),
-          },
-        ],
+        ...(shows('currentDiscount')
+          ? [
+              [
+                {
+                  text: `Current discount (at ${metadata.discountPercentage})`,
+                },
+                {
+                  text: DateTimeFormats.isoDurationToHumanReadable(details.currentDiscount),
+                },
+              ],
+            ]
+          : []),
+        ...(shows('projectedDiscount')
+          ? [
+              [
+                {
+                  text: `Projected discount (at ${metadata.discountPercentage})`,
+                },
+                {
+                  text: DateTimeFormats.isoDurationToHumanReadable(details.projectedDiscount),
+                },
+              ],
+            ]
+          : []),
+        ...(shows('qualifyingThreshold')
+          ? [
+              [
+                {
+                  text: `Qualifying threshold (${metadata.qualifyingThresholdPercentage})`,
+                },
+                {
+                  text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingThreshold),
+                },
+              ],
+            ]
+          : []),
+        ...(shows('qualifyingTimeWorked')
+          ? [
+              [
+                {
+                  text: 'Qualifying time worked',
+                },
+                {
+                  text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingTimeWorked),
+                },
+              ],
+            ]
+          : []),
         /*
          * I _think_ these two are redundant on this page, because at least in the example I looked at they match the existing “Hours ordered” and “Hours credited” panels. Awaiting confirmation in https://mojdt.slack.com/archives/C09A39RB3BN/p1796117896093479?thread_ts=1796065459.600199&cid=C09A39RB3BN
         [
