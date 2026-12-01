@@ -216,6 +216,14 @@ export class ViewAppointmentsPage {
       rows: [
         [
           {
+            text: 'Status',
+          },
+          {
+            text: details.status,
+          },
+        ],
+        [
+          {
             text: `Current discount (at ${metadata.discountPercentage})`,
           },
           {
@@ -244,14 +252,6 @@ export class ViewAppointmentsPage {
           },
           {
             text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingTimeWorked),
-          },
-        ],
-        [
-          {
-            text: 'Status',
-          },
-          {
-            text: details.status,
           },
         ],
         [
