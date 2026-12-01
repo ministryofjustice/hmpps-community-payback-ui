@@ -266,6 +266,8 @@ export class ViewAppointmentsPage {
             text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingTimeWorked),
           },
         ],
+        /*
+         * I _think_ these two are redundant on this page, because at least in the example I looked at they match the existing “Hours ordered” and “Hours credited” panels. Awaiting confirmation in https://mojdt.slack.com/archives/C09A39RB3BN/p1796117896093479?thread_ts=1796065459.600199&cid=C09A39RB3BN
         [
           {
             text: 'Total requirement',
@@ -282,6 +284,7 @@ export class ViewAppointmentsPage {
             text: DateTimeFormats.isoDurationToHumanReadable(details.totalTimeWorked),
           },
         ],
+        */
         /*
          * Incorporated into the current & projected discount rows
         [
