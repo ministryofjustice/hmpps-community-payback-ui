@@ -124,6 +124,8 @@ import ViewAppointmentsPage from '../../../pages/appointments/viewAppointmentsPa
 import createdAppointmentFactory from '../../../../server/testutils/factories/createdAppointmentFactory'
 import pagedModelProjectOutcomeSummaryFactory from '../../../../server/testutils/factories/pagedModelProjectOutcomeSummaryFactory'
 import projectOutcomeSummaryFactory from '../../../../server/testutils/factories/projectOutcomeSummaryFactory'
+import incentivesSchemeDetailsFactory from '../../../../server/testutils/factories/incentivesSchemeDetailsFactory'
+import incentivesSchemeMetadataFactory from '../../../../server/testutils/factories/incentivesSchemeMetadataFactory'
 
 context('Create appointment - Confirm details', () => {
   beforeEach(() => {
@@ -666,6 +668,12 @@ context('Create appointment - Confirm details', () => {
 
       cy.task('stubGetAppointments', { request, pagedAppointments })
       cy.task('stubGetAppointments', { request: noOutcomeRequest, pagedAppointments })
+      cy.task('stubGetIncentivesSchemeDetails', {
+        details: incentivesSchemeDetailsFactory.build(),
+        crn: this.offender.crn,
+        deliusEventNumber: '1',
+      })
+      cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
       // Given I am on the confirm page for a new appointment
       const page = ConfirmDetailsPage.visitForCreateAppointment(this.offender, form)

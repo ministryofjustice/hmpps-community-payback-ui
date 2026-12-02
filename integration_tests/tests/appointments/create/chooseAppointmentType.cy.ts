@@ -43,6 +43,8 @@ import projectOutcomeSummaryFactory from '../../../../server/testutils/factories
 import ProjectPage from '../../../pages/appointments/otherEte/projectPage'
 import unpaidWorkDetailsFactory from '../../../../server/testutils/factories/unpaidWorkDetailsFactory'
 import pagedModelProjectOutcomeSummaryFactory from '../../../../server/testutils/factories/pagedModelProjectOutcomeSummaryFactory'
+import incentivesSchemeDetailsFactory from '../../../../server/testutils/factories/incentivesSchemeDetailsFactory'
+import incentivesSchemeMetadataFactory from '../../../../server/testutils/factories/incentivesSchemeMetadataFactory'
 
 context('Create appointment - Choose appointment type', () => {
   const deliusEventNumber = '1'
@@ -181,6 +183,12 @@ context('Create appointment - Choose appointment type', () => {
 
     cy.task('stubGetAppointments', { request, pagedAppointments })
     cy.task('stubGetAppointments', { request: noOutcomeRequest, pagedAppointments })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn: this.offender.crn,
+      deliusEventNumber,
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
 
     // Given I am on the choose appointment type page
     const page = ChooseAppointmentTypePage.visit(this.offender, deliusEventNumber)
