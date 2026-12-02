@@ -3,7 +3,7 @@ import { GovUkSelectOption, ValidationErrors } from '../../@types/user-defined'
 import GovUkSelectInput from '../../forms/GovUkSelectInput'
 
 export type RegionQuestionBody = {
-  provider: string
+  provider?: string
 }
 
 export type RegionQuestionViewData = {
@@ -23,13 +23,21 @@ type RegionQuestionForm = {
 }
 
 export default class RegionQuestion {
-  static validate(query: RegionQuestionBody): ValidationErrors<RegionQuestionBody> {
+  static parse(
+    query: RegionQuestionBody,
+  ): { success: true; data: { provider: string } } | { success: false; error: ValidationErrors<RegionQuestionBody> } {
     if (!query.provider) {
       return {
-        provider: { text: 'Choose a region' },
+        success: false,
+        error: { provider: { text: 'Choose a region' } },
       }
     }
-    return {}
+    return { success: true, data: { provider: query.provider } }
+  }
+
+  static validate(query: RegionQuestionBody): ValidationErrors<RegionQuestionBody> {
+    const result = RegionQuestion.parse(query)
+    return result.success === false ? result.error : {}
   }
 
   static viewData(
