@@ -358,7 +358,7 @@ export default class AdjustTravelTimeController {
     }
   }
 
-  private async getProviders(res: Response, providerCode: string = undefined) {
+  private async getProviders(res: Response, providerCode?: string) {
     const providers = await this.providerService.getProviders(res.locals.user.username)
 
     if (providers.length === 1) {
