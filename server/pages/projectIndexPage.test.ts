@@ -71,7 +71,7 @@ describe('ProjectIndexPage', () => {
     })
   })
 
-  describe('validationErrors', () => {
+  describe('validate', () => {
     const errorSummary = [
       { text: 'Error 1', href: '#1', attributes: {} },
       { text: 'Error 2', href: '#2', attributes: { 'some-attr': 'value' } },
@@ -83,23 +83,16 @@ describe('ProjectIndexPage', () => {
         provider: { text: 'Choose a region' },
         team: { text: 'Choose a team' },
       }
-      const result = ProjectIndexPage.validationErrors({})
+      const result = ProjectIndexPage.validate({})
 
-      expect(result.hasErrors).toBe(true)
-      expect(result.errors).toEqual(expectedErrors)
-
-      expect(result.errorSummary).toEqual(errorSummary)
+      expect(result).toEqual({ hasErrors: true, errors: expectedErrors, errorSummary })
       expect(ErrorUtils.generateErrorSummary).toHaveBeenCalledWith(expectedErrors)
     })
 
-    it('has no errors if region and team are provided', () => {
-      jest.spyOn(ErrorUtils, 'generateErrorSummary').mockReturnValue([])
-      const result = ProjectIndexPage.validationErrors({ team: '1', provider: '2' })
+    it('returns the region and team if they are provided', () => {
+      const result = ProjectIndexPage.validate({ team: '1', provider: '2' })
 
-      expect(result.hasErrors).toBe(false)
-      expect(result.errors).toEqual({})
-      expect(result.errorSummary).toEqual([])
-      expect(ErrorUtils.generateErrorSummary).toHaveBeenCalledWith({})
+      expect(result).toEqual({ hasErrors: false, data: { provider: '2', team: '1' } })
     })
   })
 

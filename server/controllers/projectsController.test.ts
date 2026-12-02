@@ -209,7 +209,7 @@ describe('ProjectsController', () => {
 
       const errors = { team: { text: 'error' } }
       const errorSummary = [{ text: 'Error', href: '#2', attributes: { 'some-attr': 'value' } }]
-      jest.spyOn(ProjectIndexPage, 'validationErrors').mockReturnValue({ hasErrors: true, errors, errorSummary })
+      jest.spyOn(ProjectIndexPage, 'validate').mockReturnValue({ hasErrors: true, errors, errorSummary })
 
       const requestHandler = projectsController.filter()
       await requestHandler(request, response, next)
