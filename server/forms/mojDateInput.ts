@@ -2,42 +2,34 @@ import { format, isValid, parse } from 'date-fns'
 import InvalidDateStringError from '../errors/invalidDateStringError'
 
 export default class MojDateInput {
-  static validate(dateInput: string | undefined, label: string = 'date'): Record<'text', string> | undefined {
+  static parse(
+    dateInput: string | undefined,
+    label: string = 'date',
+  ): { success: true; data: { isoDate: string } } | { success: false; error: Record<'text', string> } {
     const trimmedDateInput = dateInput?.trim()
     if (!trimmedDateInput) {
-      return { text: `Enter or select a ${label}` }
-    }
-
-    if (!MojDateInput.isValid(trimmedDateInput)) {
-      return { text: `Enter a real ${label} in the correct format. For example, 17/5/2024` }
-    }
-
-    return undefined
-  }
-
-  static isValid(trimmedDateInput: string | undefined): boolean {
-    if (!trimmedDateInput) {
-      return false
-    }
-
-    if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(trimmedDateInput)) {
-      return false
+      return { success: false, error: { text: `Enter or select a ${label}` } }
     }
 
     const parsedDate = parse(trimmedDateInput, 'd/M/yyyy', new Date())
-    if (!isValid(parsedDate)) {
-      return false
+    if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(trimmedDateInput) || !isValid(parsedDate)) {
+      return { success: false, error: { text: `Enter a real ${label} in the correct format. For example, 17/5/2024` } }
     }
 
-    return true
+    return { success: true, data: { isoDate: format(parsedDate, 'yyyy-MM-dd') } }
+  }
+
+  static validate(dateInput: string | undefined, label: string = 'date'): Record<'text', string> | undefined {
+    const result = MojDateInput.parse(dateInput, label)
+    return result.success === false ? result.error : undefined
   }
 
   static toIsoDate(dateInput: string): string {
-    if (!MojDateInput.isValid(dateInput)) {
+    const result = MojDateInput.parse(dateInput)
+    if (!result.success) {
       throw new InvalidDateStringError(`Invalid Date: ${dateInput}`)
     }
 
-    const parsedDate = parse(dateInput.trim(), 'd/M/yyyy', new Date())
-    return format(parsedDate, 'yyyy-MM-dd')
+    return result.data.isoDate
   }
 }
