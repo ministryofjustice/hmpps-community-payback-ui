@@ -31,7 +31,8 @@ export default class GroupSessionIndexPage {
       validationErrors.team = { text: 'Choose a team' }
     }
 
-    const dateError = MojDateInput.validate(this.query.date)
+    const dateResult = MojDateInput.validate(this.query.date)
+    const dateError = dateResult.hasErrors === true ? dateResult.error : undefined
 
     if (dateError) {
       validationErrors.date = dateError
