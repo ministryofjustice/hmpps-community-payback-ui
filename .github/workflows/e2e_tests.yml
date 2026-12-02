@@ -81,7 +81,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Send Slack notification
-        uses: ministryofjustice/hmpps-community-payback-ui/.github/actions/slack_failure_notification@180553736b88faaefb80d549a077011a4c43f583 # main
+        uses: ministryofjustice/hmpps-community-payback-ui/.github/actions/slack_failure_notification@4df24249be0662bfd2250ec7ff2f1fc9b8ea1b71 # main
         with:
           title: 'Community Payback E2E Tests'
           job: 'e2e_test'
