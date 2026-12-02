@@ -1,6 +1,11 @@
 import { ValidationErrors } from '../@types/user-defined'
 import { ErrorViewData, generateErrorSummary } from '../utils/errorUtils'
 
+/**
+ * A page that validates its contents.
+ *
+ * @remarks **If writing new pages with validation, subclass PageWithValidatedData instead.**
+ */
 export default abstract class PageWithValidation<TBody, TContext = unknown> {
   static validate<TBody, TContext = unknown>(
     query: TBody,

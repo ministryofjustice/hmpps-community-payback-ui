@@ -1,10 +1,10 @@
 import { AppointmentSummaryDto, PagedModelAppointmentTaskSummaryDto } from '../../@types/shared'
-import { SortDirection, TableCell, TravelTimeSortField, ValidationErrors } from '../../@types/user-defined'
+import { SortDirection, TableCell, TravelTimeSortField } from '../../@types/user-defined'
 import Offender from '../../models/offender'
 import paths from '../../paths'
 import DateTimeFormats from '../../utils/dateTimeUtils'
 import HtmlUtils from '../../utils/htmlUtils'
-import PageWithValidation from '../pageWithValidation'
+import PageWithValidatedData, { ValidatedDataOrValidationErrors } from '../pageWithValidatedData'
 import sortHeader from '../../utils/sortHeader'
 import { pathWithQuery } from '../../utils/utils'
 
@@ -12,15 +12,18 @@ export type SearchTravelTimePageInput = {
   provider?: string
 }
 
-export default class SearchTravelTimePage extends PageWithValidation<SearchTravelTimePageInput> {
-  protected getValidationErrors(query: SearchTravelTimePageInput): ValidationErrors<SearchTravelTimePageInput> {
-    const validationErrors = {} as ValidationErrors<SearchTravelTimePageInput>
-
+export default class SearchTravelTimePage extends PageWithValidatedData<
+  SearchTravelTimePageInput,
+  { provider: string }
+> {
+  protected validateImpl(
+    query: SearchTravelTimePageInput,
+  ): ValidatedDataOrValidationErrors<SearchTravelTimePageInput, { provider: string }> {
     if (!query.provider) {
-      validationErrors.provider = { text: 'Choose a region' }
+      return { hasErrors: true, errors: { provider: { text: 'Choose a region' } } }
     }
 
-    return validationErrors
+    return { hasErrors: false, data: { provider: query.provider } }
   }
 
   static tableHeaders(

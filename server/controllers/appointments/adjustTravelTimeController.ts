@@ -172,19 +172,17 @@ export default class AdjustTravelTimeController {
   filter(): RequestHandler {
     return async (_req: Request, res: Response) => {
       const providerCode = _req.query.provider?.toString() || undefined
-      const { hasErrors, errorSummary, errors } = new SearchTravelTimePage().validationErrors({
-        provider: providerCode,
-      })
+      const validationResult = new SearchTravelTimePage().validate({ provider: providerCode })
 
       const form = await this.getProviders(res, providerCode)
 
-      if (hasErrors) {
+      if (validationResult.hasErrors === true) {
         return res.render('appointments/update/travelTime/index', {
           form,
           backLink: '/',
           rows: [],
-          errors,
-          errorSummary,
+          errors: validationResult.errors,
+          errorSummary: validationResult.errorSummary,
         })
       }
 
@@ -197,7 +195,7 @@ export default class AdjustTravelTimeController {
 
       const tasks = await this.appointmentService.getAppointmentTasks({
         username: res.locals.user.username,
-        providerCode,
+        providerCode: validationResult.data.provider,
         page,
         sort,
         size,
