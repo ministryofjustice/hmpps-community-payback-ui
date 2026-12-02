@@ -3,41 +3,69 @@ import MojDateInput from '../forms/mojDateInput'
 import GroupSessionIndexPage, { GroupSessionIndexPageInput } from './groupSessionIndexPage'
 
 describe('GroupSessionIndexPage', () => {
-  describe('validationErrors', () => {
+  describe('validate', () => {
     it('returns errors when fields are empty', () => {
-      const page = new GroupSessionIndexPage({} as GroupSessionIndexPageInput)
+      const page = new GroupSessionIndexPage()
       jest
         .spyOn(MojDateInput, 'validate')
         .mockReturnValue({ hasErrors: false, data: { date: '2025-11-13' as IsoDate } })
 
-      expect(page.validationErrors()).toEqual({
-        team: { text: 'Choose a team' },
-        provider: { text: 'Choose a region' },
+      expect(page.validate({} as GroupSessionIndexPageInput)).toEqual({
+        hasErrors: true,
+        errors: {
+          team: { text: 'Choose a team' },
+          provider: { text: 'Choose a region' },
+        },
       })
     })
 
     it('returns date error', () => {
       const dateError = { text: 'Date error' }
       jest.spyOn(MojDateInput, 'validate').mockReturnValue({ hasErrors: true, error: dateError })
-      const page = new GroupSessionIndexPage({
-        date: '11/13/2025',
-        provider: 'x',
-        team: 'y',
-      } as GroupSessionIndexPageInput)
+      const page = new GroupSessionIndexPage()
 
-      expect(page.validationErrors()).toEqual({
-        date: dateError,
+      expect(
+        page.validate({
+          date: '11/13/2025',
+          provider: 'x',
+          team: 'y',
+        } as GroupSessionIndexPageInput),
+      ).toEqual({
+        hasErrors: true,
+        errors: {
+          date: dateError,
+        },
+      })
+    })
+
+    it('returns the provider, team and date when valid', () => {
+      jest
+        .spyOn(MojDateInput, 'validate')
+        .mockReturnValue({ hasErrors: false, data: { date: '2024-07-07' as IsoDate } })
+      const page = new GroupSessionIndexPage()
+
+      expect(
+        page.validate({
+          date: '7/7/2024',
+          provider: 'x',
+          team: 'y',
+        } as GroupSessionIndexPageInput),
+      ).toEqual({
+        hasErrors: false,
+        data: { provider: 'x', team: 'y', date: '2024-07-07' },
       })
     })
   })
 
   describe('items', () => {
     it('returns date value for template', () => {
-      const page = new GroupSessionIndexPage({
-        date: '11/03/2025',
-      } as GroupSessionIndexPageInput)
+      const page = new GroupSessionIndexPage()
 
-      expect(page.items()).toEqual({
+      expect(
+        page.items({
+          date: '11/03/2025',
+        } as GroupSessionIndexPageInput),
+      ).toEqual({
         date: '11/03/2025',
       })
     })
@@ -45,12 +73,9 @@ describe('GroupSessionIndexPage', () => {
 
   describe('searchValues', () => {
     it('returns query items formatted for API request with same date for startDate and endDate', () => {
-      const page = new GroupSessionIndexPage({
-        team: 'XR123',
-        date: '7/7/2024',
-      })
+      const page = new GroupSessionIndexPage()
 
-      const result = page.searchValues()
+      const result = page.searchValues({ team: 'XR123', date: '2024-07-07' as IsoDate })
 
       expect(result).toEqual({
         startDate: '2024-07-07',
