@@ -119,7 +119,6 @@ export default {
   requiredRole: 'CP_RECORD_PROGRESS',
   individualPlacementsOverdueDays: Number(get('INDIVIDUAL_PLACEMENTS_OVERDUE_DAYS', 45)),
   featureFlags: {
-    inductionTabsEnabled: get('INDUCTIONS_TAB_ENABLED', 'false') === 'true',
     findAPersonEnabled: get('FIND_A_PERSON_ENABLED', 'false') === 'true',
     travelTimeEnabled: get('TRAVEL_TIME_ENABLED', 'false') === 'true',
     travelTimeNewEnabled: get('TRAVEL_TIME_NEW_ENABLED', 'false') === 'true',

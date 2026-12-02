@@ -52,12 +52,10 @@
         <p>There are no results that match your search. Try searching again using different search criteria.</p>
       {% endif %}
 
-        {% if inductionTabsEnabled %}
-          {{ mojSubNavigation({
-            label: "Session type",
-            items: subnavigationItems
-          }) }}
-        {% endif %}
+      {{ mojSubNavigation({
+        label: "Session type",
+        items: subnavigationItems
+      }) }}
 
       {% if sessionRows | length %}
         <div id="search-results">
