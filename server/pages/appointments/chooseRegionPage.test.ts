@@ -69,7 +69,7 @@ describe('ChooseRegionPage', () => {
     it('returns an error when no region is selected', () => {
       const errors = { provider: { text: 'Choose a region' } }
       const errorSummary = [{ text: 'Error summary', href: '#summary', attributes: {} }]
-      jest.spyOn(RegionQuestion, 'validate').mockReturnValue(errors)
+      jest.spyOn(RegionQuestion, 'validate').mockReturnValue({ hasErrors: true, errors })
       jest.spyOn(ErrorUtils, 'generateErrorSummary').mockReturnValue(errorSummary)
 
       const result = page.validationErrors({ provider: '' })
@@ -85,7 +85,7 @@ describe('ChooseRegionPage', () => {
     it('returns no errors when a region is selected', () => {
       const errors = {}
       const errorSummary: ErrorSummaryItem[] = []
-      jest.spyOn(RegionQuestion, 'validate').mockReturnValue(errors)
+      jest.spyOn(RegionQuestion, 'validate').mockReturnValue({ hasErrors: false, data: { provider: 'PROVIDER-1' } })
       jest.spyOn(ErrorUtils, 'generateErrorSummary').mockReturnValue(errorSummary)
 
       const result = page.validationErrors({ provider: 'PROVIDER-1' })
