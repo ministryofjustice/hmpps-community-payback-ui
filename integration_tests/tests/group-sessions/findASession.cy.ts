@@ -236,9 +236,7 @@ context('Home', () => {
         username: 'some-name',
         projectType: [otherEteProjectType.code],
       },
-      sessions: {
-        content: [otherEteSessionSummary],
-      },
+      sessions: pagedModelSessionSummaryFactory.build({ content: [otherEteSessionSummary] }),
     })
 
     // And I click submit
