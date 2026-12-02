@@ -1,9 +1,9 @@
 import { ProviderSummaryDto, ProviderTeamSummaryDto, SupervisorSummaryDto } from '../../@types/shared'
-import { GovUkSelectOption, ValidationErrors } from '../../@types/user-defined'
+import { GovUkSelectOption, ValidatedDataOrValidationErrors } from '../../@types/user-defined'
 import GovUkSelectInput from '../../forms/GovUkSelectInput'
 
 export type RegionQuestionBody = {
-  provider: string
+  provider?: string
 }
 
 export type RegionQuestionViewData = {
@@ -23,13 +23,16 @@ type RegionQuestionForm = {
 }
 
 export default class RegionQuestion {
-  static validate(query: RegionQuestionBody): ValidationErrors<RegionQuestionBody> {
+  static validate(
+    query: RegionQuestionBody,
+  ): ValidatedDataOrValidationErrors<RegionQuestionBody, { provider: string }> {
     if (!query.provider) {
       return {
-        provider: { text: 'Choose a region' },
+        hasErrors: true,
+        errors: { provider: { text: 'Choose a region' } },
       }
     }
-    return {}
+    return { hasErrors: false, data: { provider: query.provider } }
   }
 
   static viewData(
