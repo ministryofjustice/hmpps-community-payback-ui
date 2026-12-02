@@ -35,7 +35,8 @@ export default class RegionController extends BaseOtherEteController<RegionQuest
   }
 
   protected validate(query: RegionQuestionBody): ValidationErrors<RegionQuestionBody> {
-    return RegionQuestion.validate(query)
+    const result = RegionQuestion.validate(query)
+    return result.hasErrors === true ? result.errors : {}
   }
 
   protected async getStepViewData({

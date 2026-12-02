@@ -3,17 +3,17 @@ import providerSummaryFactory from '../../testutils/factories/providerSummaryFac
 import RegionQuestion from './regionQuestion'
 
 describe('regionQuestion', () => {
-  describe('validationErrors', () => {
+  describe('validate', () => {
     it('returns an error when no region is selected', () => {
       const result = RegionQuestion.validate({ provider: '' })
 
-      expect(result).toEqual({ provider: { text: 'Choose a region' } })
+      expect(result).toEqual({ hasErrors: true, errors: { provider: { text: 'Choose a region' } } })
     })
 
-    it('returns no errors when a region is selected', () => {
+    it('returns the provider when a region is selected', () => {
       const result = RegionQuestion.validate({ provider: 'PROVIDER-1' })
 
-      expect(result).toEqual({})
+      expect(result).toEqual({ hasErrors: false, data: { provider: 'PROVIDER-1' } })
     })
   })
 

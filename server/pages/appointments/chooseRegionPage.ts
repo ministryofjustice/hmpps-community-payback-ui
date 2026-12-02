@@ -31,6 +31,7 @@ export default class ChooseRegionPage extends BaseAppointmentUpdatePage<Query, R
   }
 
   protected getValidationErrors(query: Query, _additionalParams?: unknown): ValidationErrors<Query> {
-    return RegionQuestion.validate(query)
+    const result = RegionQuestion.validate(query)
+    return result.hasErrors === true ? result.errors : {}
   }
 }
