@@ -3,6 +3,20 @@
 //    As a case admin
 //    I want to view a project session
 
+//  Scenario: Accessing the update appointment form
+//    Given I am on a session details page
+//    When I click update next for a particular session
+//    Then I see the check appointment details page
+
+//  Scenario: Accessing the view appointment form
+//    Given I am on the view session page
+//    When I click view for a particular session
+//    Then I see the check appointment details page
+
+//  Scenario: Viewing a session with Limited Access Offenders
+//    Given I am viewing a session details page with limited access offenders
+//    Then I see limited offender details and no option to update
+
 //  Scenario: navigating through to the view appointments page
 //    Given I am viewing a project session
 //    When I click an offender's name link
@@ -20,15 +34,95 @@ import Offender from '../../../server/models/offender'
 import pagedModelAppointmentSummaryFactory from '../../../server/testutils/factories/pagedModelAppointmentSummaryFactory'
 import appointmentFactory from '../../../server/testutils/factories/appointmentFactory'
 import Utils from '../../utils'
+import CheckAppointmentDetailsPage from '../../pages/appointments/checkAppointmentDetailsPage'
+import providerSummaryFactory from '../../../server/testutils/factories/providerSummaryFactory'
+import { contactOutcomeFactory } from '../../../server/testutils/factories/contactOutcomeFactory'
+import locationFactory from '../../../server/testutils/factories/locationFactory'
+import projectFactory from '../../../server/testutils/factories/projectFactory'
+import supervisorSummaryFactory from '../../../server/testutils/factories/supervisorSummaryFactory'
 
 context('view a session', () => {
   const date = '2025-09-19'
   const projectCode = 'prj'
+  const project = projectFactory.build()
+
+  const supervisors = supervisorSummaryFactory.buildList(2)
 
   beforeEach(() => {
     cy.task('reset')
     cy.task('stubSignIn')
     cy.signIn()
+  })
+
+  //  Scenario: Accessing the view appointment form
+  it('shows an option to view an appointment on a session', () => {
+    const appointment = appointmentFactory.build({
+      projectCode: project.projectCode,
+      pickUpData: { time: '09:00:30', location: locationFactory.build() },
+    })
+
+    const appointmentSummaries = appointmentSummaryFactory.buildList(1, {
+      id: appointment.id,
+      contactOutcome: undefined,
+      projectCode: appointment.projectCode,
+    })
+
+    const session = sessionFactory.build({
+      ...project,
+      appointmentSummaries,
+      projectCode: project.projectCode,
+    })
+
+    const contactOutcomes = [
+      ...contactOutcomeFactory.buildList(2),
+      contactOutcomeFactory.build({ code: appointment.contactOutcomeCode }),
+    ]
+
+    const { unpaidWorkDetails } = Utils.stubOffenderFromAppointment(appointment)
+    const [unpaidWorkDetail] = unpaidWorkDetails
+
+    cy.task('stubFindSession', { session })
+    // Given I am on the view session page
+    const page = ViewSessionPage.visit(session)
+    page.shouldShowAppointmentsList()
+
+    // When I click view for a particular session
+    const provider = providerSummaryFactory.build({ code: appointment.providerCode })
+
+    cy.task('stubGetProviders', { providers: { providers: [provider] } })
+    cy.task('stubGetSupervisors', {
+      teamCode: appointment.supervisingTeamCode,
+      providerCode: appointment.providerCode,
+      supervisors,
+    })
+    cy.task('stubGetContactOutcomes', { contactOutcomes: { contactOutcomes } })
+    cy.task('stubFindAppointment', { appointment })
+
+    cy.task('stubSaveAppointmentForm')
+    page.clickViewAnAppointment()
+
+    // Then I see the check appointment details page
+    const checkAppointmentDetailsPage = Page.verifyOnPage(CheckAppointmentDetailsPage, appointment)
+    checkAppointmentDetailsPage.shouldContainProjectDetails(appointment, project)
+    checkAppointmentDetailsPage.shouldContainNotesDetails(appointment)
+    checkAppointmentDetailsPage.unpaidWorkHours.shouldShowFormattedHoursDetails(unpaidWorkDetail)
+  })
+
+  //  Scenario: Viewing a session with Limited Access Offenders
+  it('does not enable appointment update for a limited access offender', () => {
+    const session = sessionFactory.build({
+      appointmentSummaries: appointmentSummaryFactory.buildList(2, {
+        offender: offenderLimitedFactory.build(),
+      }),
+    })
+
+    // Given I am on the view session page
+    cy.task('stubFindSession', { session })
+    const page = ViewSessionPage.visit(session)
+
+    // Then I see limited information about offenders and cannot update
+    page.shouldShowOffendersWithNoNames()
+    page.shouldNotHaveUpdateLinksForOffenders()
   })
 
   // Scenario: navigating through to the view appointments page
@@ -63,6 +157,7 @@ context('view a session', () => {
     })
     cy.task('stubGetAppointments', { request, pagedAppointments })
     cy.task('stubFindAppointment', { appointment })
+    cy.task('stubSaveAppointmentForm')
 
     // When I click an offender's name link
     sessionDetailsPage.clickNameLink(offender)

@@ -3,20 +3,6 @@
 //    I want to update an individual appointment for an offender
 //    So that I can track progress for an unpaid work order
 
-//  Scenario: Accessing the update appointment form
-//    Given I am on a session details page
-//    When I click update next for a particular session
-//    Then I see the check appointment details page
-
-//  Scenario: Accessing the view appointment form
-//    Given I am on the view session page
-//    When I click view for a particular session
-//    Then I see the check appointment details page
-
-//  Scenario: Viewing a session with Limited Access Offenders
-//    Given I am viewing a session details page with limited access offenders
-//    Then I see limited offender details and no option to update
-
 //  Scenario: Navigating back => group session
 //    Scenario: Returning to a session page if group placement
 //      Given I am on an appointment 'check appointment details' page
@@ -101,14 +87,11 @@ import DeleteFilePage from '../../pages/appointments/deleteFilePage'
 import UploadFilePage from '../../pages/appointments/uploadFilePage'
 import appointmentFactory from '../../../server/testutils/factories/appointmentFactory'
 import appointmentDocumentFactory from '../../../server/testutils/factories/appointmentDocumentFactory'
-import supervisorSummaryFactory from '../../../server/testutils/factories/supervisorSummaryFactory'
 import {
   contactOutcomeFactory,
   contactOutcomesFactory,
 } from '../../../server/testutils/factories/contactOutcomeFactory'
 import sessionFactory from '../../../server/testutils/factories/sessionFactory'
-import appointmentSummaryFactory from '../../../server/testutils/factories/appointmentSummaryFactory'
-import offenderLimitedFactory from '../../../server/testutils/factories/offenderLimitedFactory'
 import offenderFullFactory from '../../../server/testutils/factories/offenderFullFactory'
 import caseDetailsSummaryFactory from '../../../server/testutils/factories/caseDetailsSummaryFactory'
 import ProjectPage from '../../pages/projects/projectPage'
@@ -117,7 +100,6 @@ import Offender from '../../../server/models/offender'
 import pagedModelAppointmentSummaryFactory from '../../../server/testutils/factories/pagedModelAppointmentSummaryFactory'
 import projectFactory from '../../../server/testutils/factories/projectFactory'
 import { baseProjectAppointmentRequest } from '../../mockApis/projects'
-import locationFactory from '../../../server/testutils/factories/locationFactory'
 import providerSummaryFactory from '../../../server/testutils/factories/providerSummaryFactory'
 import providerTeamSummaryFactory from '../../../server/testutils/factories/providerTeamSummaryFactory'
 import projectTypeFactory from '../../../server/testutils/factories/projectTypeFactory'
@@ -136,7 +118,7 @@ import { pathWithQuery } from '../../../server/utils/utils'
 import unpaidWorkDetailsFactory from '../../../server/testutils/factories/unpaidWorkDetailsFactory'
 import pagedModelSessionSummaryFactory from '../../../server/testutils/factories/pagedModelSessionSummaryFactory'
 
-context('Session details', () => {
+context('Appointment details', () => {
   beforeEach(() => {
     cy.task('reset')
     cy.task('stubSignIn')
@@ -144,8 +126,9 @@ context('Session details', () => {
 
     const project = projectFactory.build()
     cy.wrap(project).as('project')
+
     const time = '09:00:30'
-    const firstAppointment = appointmentFactory.build({
+    const appointment = appointmentFactory.build({
       id: 1001,
       projectCode: project.projectCode,
       providerCode: project.providerCode,
@@ -153,118 +136,18 @@ context('Session details', () => {
       contactOutcomeCode: undefined,
       attendanceData: undefined,
     })
-    cy.wrap(firstAppointment).as('appointment')
-
-    const secondAppointment = appointmentFactory.build({
-      id: 1002,
-      projectCode: project.projectCode,
-      contactOutcomeCode: undefined,
-    })
-
-    Utils.stubOffenderFromAppointment(firstAppointment)
-
-    const firstAppointmentSummary = appointmentSummaryFactory.build({
-      id: firstAppointment.id,
-      contactOutcome: undefined,
-    })
-    const secondAppointmentSummary = appointmentSummaryFactory.build({
-      id: secondAppointment.id,
-      contactOutcome: undefined,
-    })
+    cy.wrap(appointment).as('appointment')
+    Utils.stubOffenderFromAppointment(appointment)
 
     const session = sessionFactory.build({
       ...project,
-      date: firstAppointment.date,
-      appointmentSummaries: [firstAppointmentSummary, secondAppointmentSummary],
+      date: appointment.date,
     })
     cy.wrap(session).as('session')
 
-    const supervisors = supervisorSummaryFactory.buildList(2)
-    cy.wrap(supervisors).as('supervisors')
-
-    const provider = providerSummaryFactory.build({ code: firstAppointment.providerCode })
-    cy.wrap(provider).as('provider')
-
-    cy.task('stubGetProviders', { providers: { providers: [provider] } })
-  })
-
-  beforeEach(function test() {
-    cy.task('stubFindSession', { session: this.session })
-    cy.task('stubFindAppointment', { appointment: this.appointment })
-    cy.task('stubGetSupervisors', {
-      teamCode: this.appointment.supervisingTeamCode,
-      providerCode: this.appointment.providerCode,
-      supervisors: this.supervisors,
-    })
-    cy.task('stubSaveAppointmentForm')
-  })
-
-  //  Scenario: Accessing the view appointment form
-  it('shows an option to view an appointment on a session', function test() {
-    const appointment = appointmentFactory.build({
-      projectCode: this.project.projectCode,
-      pickUpData: { time: '09:00:30', location: locationFactory.build() },
-    })
-
-    const appointmentSummaries = appointmentSummaryFactory.buildList(1, {
-      id: appointment.id,
-      contactOutcome: undefined,
-      projectCode: appointment.projectCode,
-    })
-
-    const session = sessionFactory.build({
-      ...this.project,
-      appointmentSummaries,
-      projectCode: this.project.projectCode,
-    })
-
-    const contactOutcomes = [
-      ...contactOutcomeFactory.buildList(2),
-      contactOutcomeFactory.build({ code: appointment.contactOutcomeCode }),
-    ]
-
-    const { unpaidWorkDetails } = Utils.stubOffenderFromAppointment(appointment)
-    const [unpaidWorkDetail] = unpaidWorkDetails
-
     cy.task('stubFindSession', { session })
-    // Given I am on the view session page
-    const page = ViewSessionPage.visit(session)
-    page.shouldShowAppointmentsList()
-
-    // When I click view for a particular session
-    const provider = providerSummaryFactory.build({ code: appointment.providerCode })
     cy.task('stubFindAppointment', { appointment })
-    cy.task('stubGetProviders', { providers: { providers: [provider] } })
-    cy.task('stubGetSupervisors', {
-      teamCode: appointment.supervisingTeamCode,
-      providerCode: appointment.providerCode,
-      supervisors: this.supervisors,
-    })
-    cy.task('stubGetContactOutcomes', { contactOutcomes: { contactOutcomes } })
-    page.clickViewAnAppointment()
-
-    // Then I see the check appointment details page
-    const checkAppointmentDetailsPage = Page.verifyOnPage(CheckAppointmentDetailsPage, appointment)
-    checkAppointmentDetailsPage.shouldContainProjectDetails(appointment, this.project)
-    checkAppointmentDetailsPage.shouldContainNotesDetails(appointment)
-    checkAppointmentDetailsPage.unpaidWorkHours.shouldShowFormattedHoursDetails(unpaidWorkDetail)
-  })
-
-  //  Scenario: Viewing a session with Limited Access Offenders
-  it('does not enable appointment update for a limited access offender', function test() {
-    const session = sessionFactory.build({
-      appointmentSummaries: appointmentSummaryFactory.buildList(2, {
-        offender: offenderLimitedFactory.build(),
-      }),
-    })
-
-    // Given I am on the view session page
-    cy.task('stubFindSession', { session })
-    const page = ViewSessionPage.visit(session)
-
-    // Then I see limited information about offenders and cannot update
-    page.shouldShowOffendersWithNoNames()
-    page.shouldNotHaveUpdateLinksForOffenders()
+    cy.task('stubSaveAppointmentForm')
   })
 
   describe('navigating back => group session', () => {
@@ -417,6 +300,10 @@ context('Session details', () => {
         projects,
       })
       const projectPage = Page.verifyOnPage(ProjectPage, project)
+
+      const provider = providerSummaryFactory.build({ code: appointment.providerCode })
+      cy.task('stubGetProviders', { providers: { providers: [provider] } })
+
       projectPage.clickBack()
 
       // Then I see the original search results
