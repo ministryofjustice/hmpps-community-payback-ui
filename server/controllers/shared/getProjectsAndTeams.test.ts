@@ -15,6 +15,8 @@ describe('getProjectsAndTeams', () => {
     { value: '1', text: 'Team 1' },
     { value: '2', text: 'Team 2' },
   ]
+  const projectTypeGroup = 'GROUP'
+  const providerCode = 'P1'
   const getTeamsMock: jest.Mock = getTeams as unknown as jest.Mock<Promise<Array<GovUkSelectOption>>>
 
   beforeEach(() => {
@@ -37,15 +39,17 @@ describe('getProjectsAndTeams', () => {
     const result = await getProjectsAndTeams({
       projectService,
       providerService,
-      projectTypeGroup: 'GROUP',
-      providerCode: 'P1',
+      projectTypeGroup,
+      providerCode,
       response,
     })
 
-    expect(result).toEqual({ teamItems })
+    const projectItems = [{ value: '', text: 'Choose project' }]
+
+    expect(result).toEqual({ teamItems, projectItems, projectTypeGroup, providerCode })
     expect(getTeamsMock).toHaveBeenCalledWith({
       providerService,
-      providerCode: 'P1',
+      providerCode,
       response,
       teamCode: undefined,
     })
@@ -76,8 +80,8 @@ describe('getProjectsAndTeams', () => {
     const result = await getProjectsAndTeams({
       projectService,
       providerService,
-      projectTypeGroup: 'GROUP',
-      providerCode: 'P1',
+      projectTypeGroup,
+      providerCode,
       teamCode: 'T1',
       projectCode: 'B',
       response,
@@ -85,9 +89,9 @@ describe('getProjectsAndTeams', () => {
 
     const teamCode = 'T1'
     expect(projectService.getProjects).toHaveBeenCalledWith({
-      projectTypeGroup: 'GROUP',
+      projectTypeGroup,
       username: 'username',
-      providerCode: 'P1',
+      providerCode,
       teamCode,
       size: 500,
     })
@@ -98,7 +102,7 @@ describe('getProjectsAndTeams', () => {
       'Choose project',
       'B',
     )
-    expect(result).toEqual({ teamItems, projectItems, teamCode })
+    expect(result).toEqual({ teamItems, projectItems, teamCode, projectTypeGroup, providerCode })
   })
 
   it('appends the provided project when the selected project is missing from the options', async () => {
@@ -124,8 +128,8 @@ describe('getProjectsAndTeams', () => {
     const result = await getProjectsAndTeams({
       projectService,
       providerService,
-      projectTypeGroup: 'GROUP',
-      providerCode: 'P1',
+      projectTypeGroup,
+      providerCode,
       teamCode: 'T1',
       projectCode: project.projectCode,
       project,
@@ -139,6 +143,8 @@ describe('getProjectsAndTeams', () => {
         { value: project.projectCode, text: project.projectName, selected: true },
       ],
       teamCode: 'T1',
+      projectTypeGroup,
+      providerCode,
     })
   })
 })
