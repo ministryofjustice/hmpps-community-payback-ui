@@ -14,21 +14,19 @@ describe('SearchTravelTimePage', () => {
     jest.resetAllMocks()
   })
 
-  describe('validationErrors', () => {
-    it('returns no errors if valid query', () => {
-      const result = page.validationErrors({
+  describe('validate', () => {
+    it('returns the provider if valid query', () => {
+      const result = page.validate({
         provider: 'N123',
       })
-      expect(result.errors).toEqual({})
-      expect(result.hasErrors).toBe(false)
+      expect(result).toEqual({ hasErrors: false, data: { provider: 'N123' } })
     })
 
     it('returns an error if no provider code is supplied', () => {
-      const result = page.validationErrors({
+      const result = page.validate({
         provider: undefined,
       })
-      expect(result.errors).toEqual({ provider: { text: 'Choose a region' } })
-      expect(result.hasErrors).toBe(true)
+      expect(result).toMatchObject({ hasErrors: true, errors: { provider: { text: 'Choose a region' } } })
     })
   })
 
