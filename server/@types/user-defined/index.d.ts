@@ -277,3 +277,17 @@ export type UnpaidWorkDetailsDtoWithCount = {
   details: CommonUnpaidWorkDetailsDto
   count: number
 }
+
+declare const brand: unique symbol
+
+/**
+ * Helper to create a branded type.
+ */
+export type Brand<T, TBrand> = T & { readonly [brand]: TBrand }
+
+/**
+ * A string containing a date in the ISO 8601 format "YYYY-MM-DD".
+ *
+ * Long-term, we'd like to replace this with Temporal.PlainDate.
+ */
+export type IsoDate = Brand<string, 'IsoDate'>

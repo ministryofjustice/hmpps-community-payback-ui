@@ -36,10 +36,10 @@ export default class DatePage extends BaseAppointmentUpdatePage<DateBody> {
   protected getValidationErrors(body: DateBody): ValidationErrors<DateBody> {
     const errors: ValidationErrors<DateBody> = {}
 
-    const dateError = MojDateInput.validate(body.date)
+    const dateResult = MojDateInput.validate(body.date)
 
-    if (dateError) {
-      errors.date = dateError
+    if (dateResult.hasErrors === true) {
+      errors.date = dateResult.error
     }
 
     return errors
