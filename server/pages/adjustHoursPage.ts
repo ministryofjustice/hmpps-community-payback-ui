@@ -34,7 +34,8 @@ export default class AdjustHoursPage extends PageWithValidation<AdjustHoursBody>
   protected getValidationErrors(body: AdjustHoursBody): ValidationErrors<AdjustHoursBody> {
     const errors: ValidationErrors<AdjustHoursBody> = {}
 
-    const dateError = MojDateInput.validate(body.date)
+    const dateResult = MojDateInput.validate(body.date)
+    const dateError = dateResult.hasErrors === true ? dateResult.error : undefined
 
     if (dateError) {
       errors.date = dateError

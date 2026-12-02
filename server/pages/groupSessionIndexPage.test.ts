@@ -1,3 +1,4 @@
+import { IsoDate } from '../@types/user-defined'
 import MojDateInput from '../forms/mojDateInput'
 import GroupSessionIndexPage, { GroupSessionIndexPageInput } from './groupSessionIndexPage'
 
@@ -5,7 +6,9 @@ describe('GroupSessionIndexPage', () => {
   describe('validationErrors', () => {
     it('returns errors when fields are empty', () => {
       const page = new GroupSessionIndexPage({} as GroupSessionIndexPageInput)
-      jest.spyOn(MojDateInput, 'validate').mockReturnValue(undefined)
+      jest
+        .spyOn(MojDateInput, 'validate')
+        .mockReturnValue({ hasErrors: false, data: { date: '2025-11-13' as IsoDate } })
 
       expect(page.validationErrors()).toEqual({
         team: { text: 'Choose a team' },
@@ -15,7 +18,7 @@ describe('GroupSessionIndexPage', () => {
 
     it('returns date error', () => {
       const dateError = { text: 'Date error' }
-      jest.spyOn(MojDateInput, 'validate').mockReturnValue(dateError)
+      jest.spyOn(MojDateInput, 'validate').mockReturnValue({ hasErrors: true, error: dateError })
       const page = new GroupSessionIndexPage({
         date: '11/13/2025',
         provider: 'x',

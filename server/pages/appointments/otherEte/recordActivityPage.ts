@@ -23,7 +23,8 @@ export default class RecordActivityPage {
   static validate(query: RecordActivityBody): ValidationErrors<RecordActivityBody> {
     const errors: ValidationErrors<RecordActivityBody> = {}
 
-    const dateError = MojDateInput.validate(query.date)
+    const dateResult = MojDateInput.validate(query.date)
+    const dateError = dateResult.hasErrors === true ? dateResult.error : undefined
     if (dateError) {
       errors.date = dateError
     } else if (DateTimeFormats.dateIsInFuture(MojDateInput.toIsoDate(query.date))) {
