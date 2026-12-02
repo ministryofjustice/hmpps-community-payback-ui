@@ -40,6 +40,7 @@ describe('SessionsController', () => {
   const sessionService = createMock<SessionService>()
   const referenceDataService = createMock<ReferenceDataService>()
   const pageMock: jest.Mock = GroupSessionIndexPage as unknown as jest.Mock<GroupSessionIndexPage>
+  const mockValidate = jest.fn()
 
   const getPaginationRequestParamsMock: jest.Mock = getPaginationRequestParams as unknown as jest.Mock<
     ReturnType<typeof getPaginationRequestParams>
@@ -77,7 +78,7 @@ describe('SessionsController', () => {
     sessionsController = new SessionsController(auditService, providerService, sessionService, referenceDataService)
     pageMock.mockImplementation(() => {
       return {
-        validationErrors: () => ({}),
+        validate: mockValidate,
         items: () => ({
           date: [] as GovUkFrontendDateInputItem[],
         }),
@@ -123,12 +124,7 @@ describe('SessionsController', () => {
       const errors = {
         someError: { text: 'error message' },
       }
-      pageMock.mockImplementation(() => ({
-        validationErrors: () => errors,
-        items: () => ({
-          date: [] as GovUkFrontendDateInputItem[],
-        }),
-      }))
+      mockValidate.mockReturnValue({ hasErrors: true, errors })
       const requestHandler = sessionsController.search('GROUP')
 
       const req: DeepMocked<Request> = createMock<Request>({
@@ -196,8 +192,11 @@ describe('SessionsController', () => {
       const req: DeepMocked<Request> = createMock<Request>({
         query: {
           provider: 'X',
+          team: 'XR2',
+          date: '27/12/2025',
         },
       })
+      mockValidate.mockReturnValue({ hasErrors: false, data: { provider: 'X', team: 'XR2', date: '2025-12-27' } })
 
       const query = {
         ...(req.query as Record<string, string>),
@@ -259,10 +258,12 @@ describe('SessionsController', () => {
 
       const req: DeepMocked<Request> = createMock<Request>({
         query: {
+          provider: 'X',
           team: 'XR123',
           date: '07/07/2024',
         },
       })
+      mockValidate.mockReturnValue({ hasErrors: false, data: { provider: 'X', team: 'XR123', date: '2024-07-07' } })
 
       const requestHandler = sessionsController.search('GROUP')
       await requestHandler(req, response, next)
@@ -290,7 +291,14 @@ describe('SessionsController', () => {
       const response = createMock<Response>()
       sessionService.getSessions.mockResolvedValue(sessions)
 
-      const req: DeepMocked<Request> = createMock<Request>({})
+      const req: DeepMocked<Request> = createMock<Request>({
+        query: {
+          provider: 'X',
+          team: 'XR2',
+          date: '27/12/2025',
+        },
+      })
+      mockValidate.mockReturnValue({ hasErrors: false, data: { provider: 'X', team: 'XR2', date: '2025-12-27' } })
       const query = {
         ...(req.query as Record<string, string>),
         page: '0',
