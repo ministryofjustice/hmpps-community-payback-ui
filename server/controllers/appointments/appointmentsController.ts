@@ -340,7 +340,7 @@ export default class AppointmentsController {
         totalElements: items.page.totalElements,
         pageSize: items.page.size,
         hrefPrefix,
-        backPath: withChangeLink ? changeLink : originalPath,
+        backPath: withChangeLink && !req.query?.originalPath ? changeLink : originalPath,
         createAppointmentPath,
         createAppointmentButtonText,
         adjustHoursPath,
