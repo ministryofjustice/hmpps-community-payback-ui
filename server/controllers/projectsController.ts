@@ -58,13 +58,13 @@ export default class ProjectsController {
         teamCode,
       })
 
-      const validationErrors = ProjectIndexPage.validationErrors({ provider: providerCode, team: teamCode })
+      const validationResult = ProjectIndexPage.validate({ provider: providerCode, team: teamCode })
 
-      if (validationErrors.hasErrors) {
+      if (validationResult.hasErrors === true) {
         return res.render('projects/index', {
           form,
-          errors: validationErrors.errors,
-          errorSummary: validationErrors.errorSummary,
+          errors: validationResult.errors,
+          errorSummary: validationResult.errorSummary,
           backPath: '/',
         })
       }
@@ -77,8 +77,8 @@ export default class ProjectsController {
       )
 
       const individualPlacementProjects = await this.projectService.getIndividualPlacementProjects({
-        providerCode,
-        teamCode,
+        providerCode: validationResult.data.provider,
+        teamCode: validationResult.data.team,
         username: res.locals.user.username,
         page,
         sort,
