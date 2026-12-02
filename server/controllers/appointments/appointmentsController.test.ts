@@ -598,6 +598,43 @@ describe('AppointmentsController', () => {
           createAppointmentPath: undefined,
         })
       })
+
+      it('preserves the backPath if there is an originalPath specified in the query', async () => {
+        const caseDetailsSummary = caseDetailsSummaryFactory.build({
+          unpaidWorkDetails: [
+            unpaidWorkDetailsFactory.build({
+              eventNumber: parseInt(deliusEventNumber, 10),
+            }),
+          ],
+        })
+
+        const [unpaidWorkDetail] = caseDetailsSummary.unpaidWorkDetails
+
+        caseDetailsSummary.unpaidWorkDetails = [unpaidWorkDetail, ...unpaidWorkDetailsFactory.buildList(5)]
+
+        offenderService.getOffenderSummary.mockResolvedValue(caseDetailsSummary)
+        appointmentService.getAppointments.mockResolvedValue({
+          content: [],
+          page: pageMockValues,
+        })
+
+        const req = createMock<Request>({
+          params: { crn, deliusEventNumber, appointmentSection: 'upcoming' },
+          query: {
+            originalPath: 'foo/bar',
+          },
+        })
+
+        const requestHandler = controller.show()
+        await requestHandler(req, response, next)
+
+        expect(response.render).toHaveBeenCalledWith(
+          'appointments/show',
+          expect.objectContaining({
+            backPath: 'foo/bar',
+          }),
+        )
+      })
     })
 
     describe('for upcoming appointments', () => {
