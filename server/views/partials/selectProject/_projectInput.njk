@@ -1,6 +1,5 @@
 {% from "govuk/components/select/macro.njk" import govukSelect %}
 
-{% if projectItems %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
       <input type="hidden" name="team" value="{{ teamCode }}">
@@ -13,8 +12,8 @@
         id: "project",
         name: "project",
         items: projectItems,
-        errorMessage: errors.project
+        errorMessage: errors.project,
+        disabled: projectItems == undefined
       }) }}
     </div>
   </div>
-{% endif %}
