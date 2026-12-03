@@ -399,6 +399,61 @@ describe('DateTimeFormats', () => {
     )
   })
 
+  describe('durationToHumanReadable', () => {
+    it.each([
+      [Temporal.Duration.from({ hours: 8, minutes: 0 }), '8 hours'],
+      [Temporal.Duration.from({ hours: 8 }), '8 hours'],
+      [Temporal.Duration.from({ hours: 7, minutes: 42 }), '7 hours 42 minutes'],
+      [Temporal.Duration.from({ hours: 1, minutes: 15 }), '1 hour 15 minutes'],
+      [Temporal.Duration.from({ hours: 0, minutes: 0 }), '0 minutes'],
+      [Temporal.Duration.from({ hours: 0 }), '0 minutes'],
+      [Temporal.Duration.from({ minutes: 0 }), '0 minutes'],
+      [
+        Temporal.Duration.from({ hours: 8, minutes: 7, seconds: 6, milliseconds: 5, microseconds: 4, nanoseconds: 3 }),
+        '8 hours 7 minutes 6 seconds 5 milliseconds 4 microseconds 3 nanoseconds',
+      ],
+    ])('returns a natural language string for the given duration', (duration: Temporal.Duration, expected: string) => {
+      DateTimeFormats.assertDurationIsHoursAndBelow(duration)
+      expect(DateTimeFormats.durationToHumanReadable(duration)).toBe(expected)
+    })
+  })
+
+  describe('isoDurationToHumanReadable', () => {
+    it('returns a natural language string for the given duration', () => {
+      expect(DateTimeFormats.isoDurationToHumanReadable('PT7H42M')).toBe('7 hours 42 minutes')
+    })
+
+    it('throws an error if the duration contains units larger than hours', () => {
+      expect(() => DateTimeFormats.isoDurationToHumanReadable('P3D')).toThrow(
+        'Duration with days is not an HoursAndBelowDuration',
+      )
+    })
+  })
+
+  describe('assertDurationIsHoursAndBelow', () => {
+    it('does not throw an error if the duration only contains units of hours or smaller', () => {
+      const duration = Temporal.Duration.from({
+        hours: 1,
+        minutes: 1,
+        seconds: 1,
+        milliseconds: 1,
+        microseconds: 1,
+        nanoseconds: 1,
+      })
+      expect(() => DateTimeFormats.assertDurationIsHoursAndBelow(duration)).not.toThrow()
+    })
+
+    it.each([
+      Temporal.Duration.from({ years: 1 }),
+      Temporal.Duration.from({ months: 1 }),
+      Temporal.Duration.from({ days: 1 }),
+    ])('throws an error if the duration contains units larger than hours', duration => {
+      expect(() => DateTimeFormats.assertDurationIsHoursAndBelow(duration)).toThrow(
+        /Duration with \w+ is not an HoursAndBelowDuration/,
+      )
+    })
+  })
+
   describe('getTodaysDatePlusMonthsAndDays', () => {
     it('returns a string of todays date', () => {
       jest.useFakeTimers().setSystemTime(new Date('2025-02-01').getTime())
