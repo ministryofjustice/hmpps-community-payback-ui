@@ -33,7 +33,7 @@ export default function appointmentRoutes(controllers: Controllers, router: Rout
       deleteFileController,
       downloadFileController,
       otherEteControllers,
-    } = {},
+    },
   } = controllers
 
   const limitedOffenderMiddlewareHandler = limitedOffenderMiddleware({
