@@ -23,6 +23,7 @@ export default class SearchCourseCompletionsPage extends BasePage {
 
   readonly toYearFieldLocator: Locator
 
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   readonly teamSelectLocator: Locator
 
   readonly searchButtonLocator: Locator

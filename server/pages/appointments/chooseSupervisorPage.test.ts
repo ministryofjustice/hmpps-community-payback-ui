@@ -270,6 +270,7 @@ describe('ChooseSupervisorPage', () => {
     it.each(['', undefined])('has errors if team is empty', (team: string | undefined) => {
       const query = { team, supervisor: 'Jane' }
       const page = new ChooseSupervisorPage()
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const { hasErrors, errors } = page.validationErrors(query)
 
       expect(hasErrors).toBe(true)
@@ -279,6 +280,7 @@ describe('ChooseSupervisorPage', () => {
     it.each(['', undefined])('has errors if supervisor is empty', (supervisor: string | undefined) => {
       const query = { team: 'X123', supervisor }
       const page = new ChooseSupervisorPage()
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const { hasErrors, errors } = page.validationErrors(query)
 
       expect(hasErrors).toBe(true)

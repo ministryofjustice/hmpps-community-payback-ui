@@ -44,6 +44,7 @@ export default class PersonController extends BaseController<PersonPage> {
     return this.page.stepViewData({
       courseCompletion,
       offender,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       formId,
       shouldSkipBackToCrn,
       originalSearch: this.getOriginalSearch(req, formData) ?? {},

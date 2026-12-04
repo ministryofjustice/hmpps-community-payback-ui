@@ -153,6 +153,7 @@ describe('UnpaidWorkUtils', () => {
         },
       })
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect(UnpaidWorkUtils.getRemainingEteHoursAndMinutes(formData, null)).toBe(null)
     })
 

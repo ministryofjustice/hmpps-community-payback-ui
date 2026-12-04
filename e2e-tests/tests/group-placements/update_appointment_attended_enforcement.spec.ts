@@ -47,6 +47,7 @@ test('Update a session appointment with an attended but enforceable outcome', as
 
   const confirmPage = new ConfirmPage(page)
 
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   await confirmPage.expect.toShowAnswers(team.supervisor, project.availability)
   await confirmPage.expect.toShowOutcome('Attended \u2013 failed to comply')
   await confirmPage.expect.toShowComplianceAnswer()
@@ -59,7 +60,9 @@ test('Update a session appointment with an attended but enforceable outcome', as
 
   const contactOutcome = {
     outcome: 'Attended - Failed to Comply',
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     startTime: project.availability.startTime,
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     endTime: project.availability.endTime,
   }
 

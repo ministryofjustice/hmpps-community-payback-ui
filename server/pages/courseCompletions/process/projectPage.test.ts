@@ -21,6 +21,7 @@ describe('ProjectPage', () => {
     it('returns the next page path', () => {
       const id = '1'
       const result = page.nextPath(id, undefined)
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect(result).toBe(paths.courseCompletions.process({ page: nextPath, id }))
     })
 
@@ -28,6 +29,7 @@ describe('ProjectPage', () => {
       const id = '1'
       const form = '23'
       const result = page.nextPath(id, form)
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect(result).toBe(pathWithQuery(paths.courseCompletions.process({ page: nextPath, id }), { form }))
     })
   })
@@ -41,6 +43,7 @@ describe('ProjectPage', () => {
 
       expect(result).toEqual({
         communityCampusPerson: { name: expectedPerson },
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         backLink: pathWithQuery(paths.courseCompletions.process({ page: backPath, id: courseCompletion.id }), {
           backQuery: 'fromProject',
         }),
@@ -59,6 +62,7 @@ describe('ProjectPage', () => {
       const result = page.viewData(courseCompletion, form)
 
       expect(result.backLink).toEqual(
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         pathWithQuery(paths.courseCompletions.process({ page: backPath, id: courseCompletion.id }), {
           form,
           backQuery: 'fromProject',
@@ -78,6 +82,7 @@ describe('ProjectPage', () => {
     ]
 
     beforeEach(() => {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       jest.spyOn(ErrorUtils, 'generateErrorSummary').mockReturnValue(errorSummary)
     })
 

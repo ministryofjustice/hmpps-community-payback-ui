@@ -123,8 +123,10 @@ export default class AppointmentFormService extends BaseFormService<AppointmentO
       },
     }
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     await this.saveForm(form.key.id, username, form.data)
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     return form
   }
 
@@ -170,8 +172,10 @@ export default class AppointmentFormService extends BaseFormService<AppointmentO
       },
     }
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     await this.saveForm(form.key.id, username, form.data)
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     return form
   }
 

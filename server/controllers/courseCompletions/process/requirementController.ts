@@ -48,6 +48,7 @@ export default class RequirementController extends BaseController<RequirementPag
         const updatedFormData = this.page.getFormData(formData, {
           deliusEventNumber: unpaidWorkDetails[0].eventNumber.toString(),
         })
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         await this.courseCompletionFormService.saveForm(formId, res.locals.user.username, updatedFormData)
 
         return res.redirect(this.page.nextPath(courseCompletionId, formId))

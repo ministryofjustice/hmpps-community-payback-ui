@@ -37,6 +37,7 @@ export default class AppointmentsController extends BaseController<AppointmentPa
       }
       if (req.query.backQuery === 'fromOutcome') {
         return res.redirect(
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           pathWithQuery(paths.courseCompletions.process({ id: req.params.id, page: 'project' }), { form: formId }),
         )
       }
@@ -44,6 +45,7 @@ export default class AppointmentsController extends BaseController<AppointmentPa
       await this.createAppointment(req, res)
 
       return res.redirect(
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         pathWithQuery(paths.courseCompletions.process({ id: req.params.id, page: 'outcome' }), { form: formId }),
       )
     }
@@ -67,6 +69,7 @@ export default class AppointmentsController extends BaseController<AppointmentPa
     return {
       appointmentOptions,
       createNewAppointmentPath: pathWithQuery(paths.courseCompletions.createAppointment({ id: courseCompletion.id }), {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         form: formId,
       }),
     }
@@ -80,6 +83,7 @@ export default class AppointmentsController extends BaseController<AppointmentPa
 
       await this.createAppointment(req, res)
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       return res.redirect(pathWithQuery(paths.courseCompletions.process({ id, page: 'outcome' }), { form: formId }))
     }
   }
@@ -87,6 +91,7 @@ export default class AppointmentsController extends BaseController<AppointmentPa
   private async createAppointment(req: Request, res: Response) {
     const { formId, formData } = await this.getForm(req, res)
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     this.formService.saveForm(formId, res.locals.user.username, {
       ...formData,
       appointmentIdToUpdate: undefined,

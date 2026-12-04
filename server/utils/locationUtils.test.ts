@@ -18,6 +18,7 @@ describe('Location Utils', () => {
         expect(result).toEqual('Stafford House\n23 Bridge Road\nNorwich\nNorfolk\nNR1 RPT')
       })
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       it.each(['', ' ', null, undefined])('Skips a line if any value is null or empty', (county?: string) => {
         const location = {
           buildingName: 'Stafford House',
@@ -33,6 +34,7 @@ describe('Location Utils', () => {
         expect(result).toEqual('Stafford House\n23 Bridge Road\nNorwich\nNR1 RPT')
       })
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       it.each(['', ' ', null, undefined])('Skips street line if both parts are null or empty', (part?: string) => {
         const location = {
           buildingName: 'Stafford House',
@@ -50,6 +52,7 @@ describe('Location Utils', () => {
 
       it.each(['', ' ', null, undefined])(
         'Has no extra spaces if building number or street name empty',
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         (buildingNumber?: string) => {
           const location = {
             buildingName: 'Stafford House',
@@ -85,6 +88,7 @@ describe('Location Utils', () => {
 
       it.each(['', ' ', null, undefined])(
         'Does not contain extra commas if any value is null or empty',
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         (county?: string) => {
           const location = {
             buildingName: 'Stafford House',
@@ -101,6 +105,7 @@ describe('Location Utils', () => {
         },
       )
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       it.each(['', ' ', null, undefined])('Skips street line if both parts are null or empty', (part?: string) => {
         const location = {
           buildingName: 'Stafford House',
@@ -118,6 +123,7 @@ describe('Location Utils', () => {
 
       it.each(['', ' ', null, undefined])(
         'Has no extra spaces if building number or street name empty',
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         (buildingNumber?: string) => {
           const location = {
             buildingName: 'Stafford House',

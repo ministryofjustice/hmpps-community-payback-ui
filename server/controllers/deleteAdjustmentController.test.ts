@@ -105,6 +105,7 @@ describe('DeleteAdjustmentController', () => {
         paths.people.adjustments.delete({
           crn,
           deliusEventNumber,
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           adjustmentId: adjustment.id.toString(),
         }),
       )

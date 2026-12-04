@@ -10,6 +10,7 @@ import createAdjustmentFactory from '../testutils/factories/createAdjustmentFact
 jest.mock('../data/offenderClient')
 
 describe('OffenderService', () => {
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   const offenderClient = new OffenderClient(null) as jest.Mocked<OffenderClient>
   const referenceDataService = createMock<ReferenceDataService>()
   let offenderService: OffenderService

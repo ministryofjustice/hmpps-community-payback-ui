@@ -78,6 +78,7 @@ export default class CourseCompletionUtils {
 
     return {
       ...offenderData.details,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       dateOfBirth: DateTimeFormats.isoDateToUIDate(offenderData.details.dateOfBirth),
       isLimited: offenderData.isLimited,
     }
@@ -94,15 +95,18 @@ export default class CourseCompletionUtils {
     courseCompletion: EteCourseCompletionEventDto
     allCourseCompletions: EteCourseCompletionEventDto[]
   }): GovUkSummaryListItem[] {
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const blockStart = Math.floor((courseCompletion.attempts - 1) / 3) * 3 + 1
     const blockEnd = blockStart + 2
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const sortedCourseCompletions = [...allCourseCompletions].sort((a, b) => b.attempts - a.attempts)
 
     const rows: GovUkSummaryListItem[] = []
 
     for (let attempt = blockEnd; attempt >= blockStart; attempt -= 1) {
       const currentCourseCompletion = sortedCourseCompletions.find(c => c.attempts === attempt)
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const isFutureAttempt = attempt > courseCompletion.attempts
       const shouldBeBuilt = !(isFutureAttempt && (courseCompletion.status === 'Passed' || !currentCourseCompletion))
 

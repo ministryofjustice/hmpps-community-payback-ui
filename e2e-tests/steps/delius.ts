@@ -38,7 +38,9 @@ export const checkAppointmentOnDelius = async ({
     projectName: project.name,
     popCrn: person.crn,
     popName: person.getDisplayName(),
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     startTime: contactOutcome.startTime ?? project.availability.startTime,
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     endTime: contactOutcome.endTime ?? project.availability.endTime,
     outcome: contactOutcome.outcome,
     hoursCredited,

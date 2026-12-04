@@ -35,6 +35,7 @@ export default async ({
   const session = await sessionService.getSession({
     username,
     projectCode,
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     date,
   })
 

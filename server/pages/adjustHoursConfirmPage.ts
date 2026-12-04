@@ -37,7 +37,9 @@ export default class AdjustHoursConfirmPage {
     const backLink = pathWithQuery(
       paths.people.adjustHours.update({ crn, deliusEventNumber }),
       {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         form: formId,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         originalPath: form.originalPath,
       },
       { encode: true },
@@ -47,9 +49,11 @@ export default class AdjustHoursConfirmPage {
       heading: { title: name, caption: crn },
       backLink,
       updatePath: pathWithQuery(paths.people.adjustHours.confirm({ crn: offender.crn, deliusEventNumber }), {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         form: formId,
       }),
       items: this.items({ form, changeUrl: backLink, adjustmentReasons }),
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       calculatedRemainingHoursText: this.calculateRemainingHoursText(unpaidWorkDetails, form.minutes),
     }
   }
@@ -81,6 +85,7 @@ export default class AdjustHoursConfirmPage {
           text: 'Date',
         },
         value: {
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           text: DateTimeFormats.isoDateToUIDate(form.adjustmentDate),
         },
         actions: {
@@ -98,6 +103,7 @@ export default class AdjustHoursConfirmPage {
           text: 'Reason',
         },
         value: {
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           text: reason.name,
         },
         actions: {
@@ -115,6 +121,7 @@ export default class AdjustHoursConfirmPage {
           text: 'Time taken off',
         },
         value: {
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           text: DateTimeFormats.totalMinutesToHumanReadableHoursAndMinutes(form.minutes),
         },
         actions: {
@@ -138,8 +145,10 @@ export default class AdjustHoursConfirmPage {
 
   requestBody(form: AdjustmentForm): CreateAdjustmentDto {
     return {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       adjustmentReasonId: form.adjustmentReasonId,
       adjustmentDate: form.adjustmentDate,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       minutes: form.minutes,
       type: 'Negative',
     }

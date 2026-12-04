@@ -84,6 +84,7 @@ describe('ProjectsController', () => {
     it.each(['', undefined, null])(
       'passes undefined to the getProvidersAndTeams handler if the input had no value',
       async (provider?: string | null) => {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         request.query = { provider }
 
         const requestHandler = projectsController.index()
@@ -185,6 +186,7 @@ describe('ProjectsController', () => {
     it.each([undefined, null, ''])(
       'passes undefined to the getProvidersAndTeams handler if the inputs had no value',
       async (input?: string | null) => {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         request.query = { provider: input, team: input }
 
         const projects = pagedModelProjectOutcomeSummaryFactory.build({ content: [] })

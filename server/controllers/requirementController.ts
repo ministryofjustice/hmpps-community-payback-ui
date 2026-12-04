@@ -40,6 +40,7 @@ export default class RequirementController {
         deliusEventNumber = formData.deliusEventNumber ? Number(formData.deliusEventNumber) : null
       }
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const unpaidWorkOptions = UnpaidWorkUtils.getUnpaidWorkOptions(unpaidWorkDetails, deliusEventNumber)
 
       return res.render('people/requirement', {
@@ -85,6 +86,7 @@ export default class RequirementController {
 
         const person = new Offender(offender)
 
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         const unpaidWorkOptions = UnpaidWorkUtils.getUnpaidWorkOptions(unpaidWorkDetails, deliusEventNumber)
 
         return res.render('people/requirement', {

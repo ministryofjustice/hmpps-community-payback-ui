@@ -100,6 +100,7 @@ if (seedDataPath) {
                   teamName: regionData.team.name,
                   startTime: project.startTime,
                   endTime: project.endTime,
+                  // strictNullChecks-todo -- From initial strictNullChecks audit
                   pickupPoint: hasPickupPoint,
                   projectType: project.projectType,
                 })

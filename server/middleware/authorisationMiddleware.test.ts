@@ -38,6 +38,7 @@ describe('authorisationMiddleware', () => {
   it('should return next when no required roles', () => {
     const res = createResWithToken({ authorities: [] })
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     authorisationMiddleware()(req, res, next)
 
     expect(next).toHaveBeenCalled()
@@ -47,6 +48,7 @@ describe('authorisationMiddleware', () => {
   it('should redirect when user has no authorised roles', () => {
     const res = createResWithToken({ authorities: [] })
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     authorisationMiddleware(['SOME_REQUIRED_ROLE'])(req, res, next)
 
     expect(next).not.toHaveBeenCalled()
@@ -56,6 +58,7 @@ describe('authorisationMiddleware', () => {
   it('should return next when user has authorised role', () => {
     const res = createResWithToken({ authorities: ['ROLE_SOME_REQUIRED_ROLE'] })
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     authorisationMiddleware(['SOME_REQUIRED_ROLE'])(req, res, next)
 
     expect(next).toHaveBeenCalled()
@@ -65,6 +68,7 @@ describe('authorisationMiddleware', () => {
   it('should return next when user has authorised role and middleware created with ROLE_ prefix', () => {
     const res = createResWithToken({ authorities: ['ROLE_SOME_REQUIRED_ROLE'] })
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     authorisationMiddleware(['ROLE_SOME_REQUIRED_ROLE'])(req, res, next)
 
     expect(next).toHaveBeenCalled()

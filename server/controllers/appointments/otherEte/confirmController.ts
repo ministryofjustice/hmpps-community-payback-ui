@@ -26,6 +26,7 @@ export default class ConfirmController implements IFormPageController {
       const formId = req.query.form?.toString()
       const { username } = res.locals.user
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const form = (await this.formService.getForm(formId, username)) as CreateAppointmentForm
       const offenderSummary = await this.offenderService.getOffenderSummary({ username, crn: form.crn })
 
@@ -56,15 +57,20 @@ export default class ConfirmController implements IFormPageController {
         return this.show(validationResults)(req, res, next)
       }
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const form = (await this.formService.getForm(formId, username)) as CreateAppointmentForm
 
       const payload: CreateAppointmentDto = {
         crn: form.crn,
         deliusEventNumber: Number(form.deliusEventNumber),
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         projectCode: form.project.code,
         date: form.date,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         startTime: form.startTime,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         endTime: form.endTime,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         contactOutcomeCode: form.contactOutcome.code,
         attendanceData: form.attendanceData,
         alertActive: ConfirmPage.isAlertSelected(req.body),
@@ -84,6 +90,7 @@ export default class ConfirmController implements IFormPageController {
         return res.redirect(
           pathWithOriginalPath(
             paths.appointments.details({
+              // strictNullChecks-todo -- From initial strictNullChecks audit
               projectCode: form.project.code,
               appointmentId: newAppointment.deliusId.toString(),
             }),

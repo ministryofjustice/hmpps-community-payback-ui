@@ -39,6 +39,7 @@ describe('ConfirmPage', () => {
 
       expect(result).toEqual({
         communityCampusPerson: { name: expectedPerson },
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         backLink: paths.courseCompletions.process({ page: backPath, id: courseCompletion.id }),
         updatePath: paths.courseCompletions.process({ page: pageName, id: courseCompletion.id }),
         courseName: courseCompletion.courseName,
@@ -55,6 +56,7 @@ describe('ConfirmPage', () => {
       const result = page.viewData(courseCompletion, form)
 
       expect(result.backLink).toEqual(
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         pathWithQuery(paths.courseCompletions.process({ page: backPath, id: courseCompletion.id }), { form }),
       )
 
@@ -182,6 +184,7 @@ describe('ConfirmPage', () => {
               text: 'CRN',
             },
             value: {
+              // strictNullChecks-todo -- From initial strictNullChecks audit
               text: undefined as string,
             },
             actions: {
@@ -340,6 +343,7 @@ describe('ConfirmPage', () => {
               text: 'Project team',
             },
             value: {
+              // strictNullChecks-todo -- From initial strictNullChecks audit
               text: undefined as string,
             },
             actions: {
@@ -359,6 +363,7 @@ describe('ConfirmPage', () => {
               text: 'Project',
             },
             value: {
+              // strictNullChecks-todo -- From initial strictNullChecks audit
               text: undefined as string,
             },
             actions: {
@@ -403,6 +408,7 @@ describe('ConfirmPage', () => {
               text: 'Project team',
             },
             value: {
+              // strictNullChecks-todo -- From initial strictNullChecks audit
               text: undefined as string,
             },
             actions: {
@@ -422,6 +428,7 @@ describe('ConfirmPage', () => {
               text: 'Project',
             },
             value: {
+              // strictNullChecks-todo -- From initial strictNullChecks audit
               text: undefined as string,
             },
             actions: {
@@ -658,6 +665,7 @@ describe('ConfirmPage', () => {
             text: 'Credited time',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             text: undefined as string,
           },
           actions: {
@@ -728,6 +736,7 @@ describe('ConfirmPage', () => {
             text: 'Appointment date',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             text: undefined as string,
           },
           actions: {
@@ -860,6 +869,7 @@ describe('ConfirmPage', () => {
               text: 'Sensitive',
             },
             value: {
+              // strictNullChecks-todo -- From initial strictNullChecks audit
               text: form.isSensitive.charAt(0).toUpperCase() + form.isSensitive.slice(1),
             },
             actions: {
@@ -906,6 +916,7 @@ describe('ConfirmPage', () => {
               text: 'Project team',
             },
             value: {
+              // strictNullChecks-todo -- From initial strictNullChecks audit
               text: undefined as string,
             },
             actions: {
@@ -925,6 +936,7 @@ describe('ConfirmPage', () => {
               text: 'Project',
             },
             value: {
+              // strictNullChecks-todo -- From initial strictNullChecks audit
               text: undefined as string,
             },
             actions: {
@@ -944,6 +956,7 @@ describe('ConfirmPage', () => {
               text: 'Credited time',
             },
             value: {
+              // strictNullChecks-todo -- From initial strictNullChecks audit
               text: undefined as string,
             },
             actions: {
@@ -963,6 +976,7 @@ describe('ConfirmPage', () => {
               text: 'Appointment date',
             },
             value: {
+              // strictNullChecks-todo -- From initial strictNullChecks audit
               text: undefined as string,
             },
             actions: {
@@ -982,6 +996,7 @@ describe('ConfirmPage', () => {
               text: 'Notes',
             },
             value: {
+              // strictNullChecks-todo -- From initial strictNullChecks audit
               html: undefined as string,
             },
             actions: {
@@ -1089,6 +1104,7 @@ describe('ConfirmPage', () => {
             text: 'Notes',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             html: undefined as string,
           },
           actions: {
@@ -1192,6 +1208,7 @@ describe('ConfirmPage', () => {
       const form = courseCompletionFormFactory.build({ appointmentIdToUpdate: 12 })
       const result = page.requestBody(form, {})
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect(result.creditTimeDetails.appointmentIdToUpdate).toEqual(12)
     })
   })

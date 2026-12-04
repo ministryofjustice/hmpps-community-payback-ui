@@ -197,6 +197,7 @@ export default class AdjustTravelTimeController {
 
       const tasks = await this.appointmentService.getAppointmentTasks({
         username: res.locals.user.username,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         providerCode,
         page,
         sort,
@@ -337,6 +338,7 @@ export default class AdjustTravelTimeController {
       }
 
       try {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         await this.adjustmentService.deleteAdjustment(travelTimeAdjustment.id, res.locals.user.username)
 
         res.locals.audit = {
@@ -358,6 +360,7 @@ export default class AdjustTravelTimeController {
     }
   }
 
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   private async getProviders(res: Response, providerCode: string = undefined) {
     const providers = await this.providerService.getProviders(res.locals.user.username)
 

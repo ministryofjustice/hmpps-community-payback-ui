@@ -37,6 +37,7 @@ export default class ConfirmController implements IAppointmentFormPageController
     return async (req: Request, res: Response) => {
       const formId = req.query.form?.toString()
       const form = (await this.appointmentFormService.getForm(
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         formId,
         res.locals.user.username,
       )) as CreateAppointmentForm
@@ -55,7 +56,8 @@ export default class ConfirmController implements IAppointmentFormPageController
       const preventDoubleClick = true
 
       const personItems = form.options?.showPersonQuestions
-        ? page.personItems({ form, formId, offenderSummary, projectType: form.projectTypeGroup })
+        ? // strictNullChecks-todo -- From initial strictNullChecks audit
+          page.personItems({ form, formId, offenderSummary, projectType: form.projectTypeGroup })
         : []
 
       const submittedItems = [
@@ -88,11 +90,13 @@ export default class ConfirmController implements IAppointmentFormPageController
 
       const page = new ConfirmPage()
       const formId = _req.query.form?.toString()
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const form = await this.appointmentFormService.getForm(formId, res.locals.user.username)
       const preventDoubleClick = true
       const pathData = { ...appointmentOrSessionParams, date: this.getDate(appointmentOrSession) }
 
       res.render('appointments/update/confirm', {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         ...page.commonViewData({ pathData, appointmentOrSession, form, formId }),
         ...page.alertQuestionDetails(appointmentOrSession, form),
         submittedItems: page.formItems(form, pathData, appointmentOrSession, formId),
@@ -105,6 +109,7 @@ export default class ConfirmController implements IAppointmentFormPageController
     return async (req: Request, res: Response) => {
       const formId = req.query.form?.toString()
       const form = (await this.appointmentFormService.getForm(
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         formId,
         res.locals.user.username,
       )) as CreateAppointmentForm
@@ -130,6 +135,7 @@ export default class ConfirmController implements IAppointmentFormPageController
       const personItems = form.options?.showPersonQuestions
         ? page.personItems({
             form,
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             formId,
             offenderSummary,
             projectType: form.projectTypeGroup,
@@ -155,6 +161,7 @@ export default class ConfirmController implements IAppointmentFormPageController
         })
       }
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const didAttend = form.contactOutcome.attended
 
       const payload = {
@@ -162,16 +169,20 @@ export default class ConfirmController implements IAppointmentFormPageController
         alertActive: AlertPractitionerQuestion.isAlertSelected(req.body),
         startTime: didAttend ? form.startTime : undefined,
         endTime: didAttend ? form.endTime : undefined,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         contactOutcomeCode: form.contactOutcome.code,
         attendanceData: didAttend ? form.attendanceData : undefined,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         supervisorOfficerCode: form.supervisor.code,
         date: form.date,
         crn: form.crn,
         deliusEventNumber: Number(form.deliusEventNumber),
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         projectCode: form.project.code,
       }
 
       try {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         await this.appointmentService.createAppointment(payload, res.locals.user.username)
 
         res.locals.audit = {
@@ -181,6 +192,7 @@ export default class ConfirmController implements IAppointmentFormPageController
 
         req.flash('success', 'Attendance recorded')
         return res.redirect(
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           page.exitForm({ projectCode: form.project.code, date: form.date }, form.projectTypeGroup, form),
         )
       } catch (error) {
@@ -220,6 +232,7 @@ export default class ConfirmController implements IAppointmentFormPageController
 
       if (hasErrors) {
         return res.render('appointments/update/confirm', {
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           ...page.commonViewData({ pathData, appointmentOrSession, form, formId }),
           ...page.alertQuestionDetails(appointmentOrSession, form),
           submittedItems: page.formItems(form, pathData, appointmentOrSession, formId),
@@ -229,17 +242,20 @@ export default class ConfirmController implements IAppointmentFormPageController
         })
       }
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const didAttend = form.contactOutcome.attended
       const isAlertSelected = AlertPractitionerQuestion.isAlertSelected(_req.body)
 
       if (appointmentOrSession.appointment) {
         const { appointment } = appointmentOrSession
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         if (this.appointmentHasChangedSinceLoaded(form.deliusVersion, appointment)) {
           _req.flash('error', 'The arrival time has already been updated in the database, try again.')
           return res.redirect(page.exitForm(appointment, project.projectType.group, form))
         }
 
         const payload = this.buildAppointmentUpdate(
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           form.deliusVersion,
           form,
           appointment,
@@ -263,6 +279,7 @@ export default class ConfirmController implements IAppointmentFormPageController
 
           let message = 'Attendance recorded'
 
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           if (project.projectCode !== form.project.code) {
             message = this.changedProjectMessage(message, form.project, appointment.date)
           }
@@ -279,6 +296,7 @@ export default class ConfirmController implements IAppointmentFormPageController
         }
       } else {
         const updates = await Promise.all(
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           form.appointments.map(async formAppointment => {
             const appointment = await this.appointmentService.getAppointment({
               projectCode: appointmentOrSessionParams.projectCode,
@@ -334,7 +352,9 @@ export default class ConfirmController implements IAppointmentFormPageController
 
           if (result.results.every(appointmentResult => appointmentResult.result === 'SUCCESS')) {
             let message = 'Attendance recorded for all selected people'
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             if (project.projectCode !== form.project.code) {
+              // strictNullChecks-todo -- From initial strictNullChecks audit
               message = this.changedProjectMessage(message, form.project, appointmentOrSessionParams.date)
             }
 
@@ -364,6 +384,7 @@ export default class ConfirmController implements IAppointmentFormPageController
   }
 
   private changedProjectMessage(message: string, project: AppointmentOutcomeForm['project'], date: string) {
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const path = paths.sessions.show({ projectCode: project.code, date })
     return `${message} on a different session. ${HtmlUtils.getAnchor('View session', path)}`
   }
@@ -385,11 +406,14 @@ export default class ConfirmController implements IAppointmentFormPageController
       alertActive: isAlertSelected ?? appointment.alertActive,
       startTime,
       endTime,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       contactOutcomeCode: form.contactOutcome.code,
       attendanceData: didAttend ? form.attendanceData : undefined,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       supervisorOfficerCode: form.supervisor.code,
       supervisorTeamCode: form.supervisingTeam?.code,
       date: appointment.date,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       projectCode: form.project.code,
     }
   }

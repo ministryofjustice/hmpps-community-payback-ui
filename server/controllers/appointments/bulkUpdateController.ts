@@ -56,6 +56,7 @@ export default class BulkUpdateController implements IFormPageController {
       const { projectCode, date } = req.params
       const formId = req.query.form?.toString()
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const formData = await this.appointmentFormService.getForm(formId, res.locals.user.username)
 
       const { hasErrors, errorSummary, errors } = this.page.validationErrors(req.body)
@@ -68,6 +69,7 @@ export default class BulkUpdateController implements IFormPageController {
         }
         const session = await this.sessionService.getSession(request)
         return res.render('appointments/update/bulk', {
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           ...this.page.viewData({ formData, session, formId }),
           errorSummary,
           errors,
@@ -86,8 +88,10 @@ export default class BulkUpdateController implements IFormPageController {
       )
 
       const updatedFormData = this.page.getFormData(formData, selectedAppointments)
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       await this.appointmentFormService.saveForm(formId, res.locals.user.username, updatedFormData)
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       return res.redirect(this.page.next(formId, projectCode, date))
     }
   }

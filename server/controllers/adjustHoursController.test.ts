@@ -108,6 +108,7 @@ describe('AdjustHoursController', () => {
         hours: '1',
         minutes: '60',
       }
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       request.query.form = null
 
       adjustmentFormService.createAdjustmentForm.mockResolvedValue({

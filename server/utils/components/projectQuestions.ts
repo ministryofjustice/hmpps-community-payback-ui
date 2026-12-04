@@ -32,6 +32,7 @@ export default class ProjectQuestions {
     { teamItems, projectItems }: ProjectsAndTeamsViewData,
   ): T {
     const selectedTeam = teamItems.find(team => team.value === query.team)
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const selectedProject = projectItems.find(project => project.value === query.project)
 
     if (!selectedTeam) {

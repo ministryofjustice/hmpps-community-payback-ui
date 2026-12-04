@@ -6,6 +6,7 @@ import pagedModelProjectOutcomeSummaryFactory from '../testutils/factories/paged
 jest.mock('../data/projectClient')
 
 describe('ProjectService', () => {
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   const projectClient = new ProjectClient(null) as jest.Mocked<ProjectClient>
   let projectService: ProjectService
 

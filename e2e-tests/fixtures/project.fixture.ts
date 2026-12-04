@@ -67,6 +67,7 @@ export default async ({ page, team, placementType }: ProjectFixtureSetup): Promi
       projectCache[placementType] = {
         name: project.projectName,
         code: project.projectCode,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         availability: project.projectAvailability
           ? {
               startTime: project.projectAvailability.startTime,
@@ -79,5 +80,6 @@ export default async ({ page, team, placementType }: ProjectFixtureSetup): Promi
     return projectCache[placementType]
   })
 
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   return projectFixture
 }

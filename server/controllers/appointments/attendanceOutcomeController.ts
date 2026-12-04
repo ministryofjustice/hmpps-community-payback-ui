@@ -64,6 +64,7 @@ export default class AttendanceOutcomeController extends BaseAppointmentControll
   ): Promise<AppointmentOutcomeForm> {
     const query = (req.method === 'GET' ? req.query : req.body) as AttendanceOutcomeBody
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     return this.page.updateForm(form, query, contextData)
   }
 }

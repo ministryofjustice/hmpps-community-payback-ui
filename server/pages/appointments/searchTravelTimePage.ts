@@ -41,6 +41,7 @@ export default class SearchTravelTimePage extends PageWithValidation<SearchTrave
   static getRows(tasks: PagedModelAppointmentTaskSummaryDto, originalSearch: SearchTravelTimePageInput) {
     return tasks.content.map(row => {
       const offender = new Offender(row.offender)
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const formattedDate = DateTimeFormats.isoDateToUIDate(row.date)
 
       const hiddenText = HtmlUtils.getHiddenText(

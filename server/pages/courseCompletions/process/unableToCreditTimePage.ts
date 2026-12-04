@@ -94,6 +94,7 @@ export default class UnableToCreditTimePage extends BaseCourseCompletionFormPage
 
     if (backPage) {
       return pathWithQuery(paths.courseCompletions.process({ id: courseCompletionId, page: backPage }), {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         form: formId,
         ...originalSearch,
       })

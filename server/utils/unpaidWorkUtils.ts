@@ -44,6 +44,7 @@ export default class UnpaidWorkUtils {
     if (!detail || !formData?.timeToCredit) return null
 
     const { hours, minutes } = formData.timeToCredit
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const credited = DateTimeFormats.hoursAndMinutesToMinutes(hours, minutes)
 
     const result = detail.remainingEteMinutes - credited
@@ -69,6 +70,7 @@ export default class UnpaidWorkUtils {
 
       const checked = detail.eventNumber === selectedOptionValue
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       return { text, value, details: this.buildDetailsRows(details), checked }
     })
   }

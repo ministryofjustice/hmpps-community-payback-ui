@@ -134,6 +134,7 @@ describe('ViewAppointmentsPage', () => {
       )
       adjustments.forEach(adjustment => {
         expect(Utils.pathWithOriginalPath).toHaveBeenCalledWith(
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           paths.people.adjustments.delete({ crn, deliusEventNumber, adjustmentId: adjustment.id }),
           originalPath,
         )
@@ -318,7 +319,9 @@ describe('ViewAppointmentsPage', () => {
     })
 
     it('sends the correct table headers', () => {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const sortBy: AppointmentsSortField | AppointmentsSortField[] = undefined
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const sortDirection: SortDirection = undefined
       expect(ViewAppointmentsPage.tableHeaders(sortBy, sortDirection, hrefPrefix)).toEqual([
         dateHeader,
@@ -333,6 +336,7 @@ describe('ViewAppointmentsPage', () => {
 
     it('sends the correct table headers when given a value for sortBy', () => {
       const sortBy: AppointmentsSortField | AppointmentsSortField[] = 'date'
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const sortDirection: SortDirection = undefined
       expect(ViewAppointmentsPage.tableHeaders(sortBy, sortDirection, hrefPrefix)).toEqual([
         dateHeader,
@@ -363,7 +367,9 @@ describe('ViewAppointmentsPage', () => {
       it('sends the correct table headers', () => {
         jest.resetAllMocks()
 
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         const sortBy: AdjustmentsSortField = undefined
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         const sortDirection: SortDirection = undefined
 
         const getHeader = (name: string): TableCell => {

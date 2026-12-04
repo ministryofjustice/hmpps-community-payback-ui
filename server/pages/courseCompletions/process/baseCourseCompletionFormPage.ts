@@ -70,6 +70,7 @@ export default abstract class BaseCourseCompletionFormPage<TBody> extends PageWi
         formId,
       )
       if (pathMap[this.page].backQuery) {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         return pathWithQuery(backPath, { backQuery: pathMap[this.page].backQuery })
       }
 

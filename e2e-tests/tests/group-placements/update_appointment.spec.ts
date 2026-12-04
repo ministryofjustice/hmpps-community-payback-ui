@@ -39,6 +39,7 @@ test('Update a session appointment', async ({ page, deliusUser, team, project, p
   const confirmPage = new ConfirmPage(page)
   await confirmPage.expect.toBeOnThePage()
 
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   await confirmPage.expect.toShowAnswers(team.supervisor, project.availability)
   await confirmPage.expect.toShowOutcome('Attended \u2013 complied')
   await confirmPage.expect.toShowComplianceAnswer()

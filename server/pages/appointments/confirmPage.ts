@@ -60,6 +60,7 @@ export default class ConfirmPage extends BaseAppointmentUpdatePage<Query, Valida
   ): AlertPractitionerQuestionViewData {
     const alertValue = this.appointmentAlertValue(appointmentOrSession)
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     return AlertPractitionerQuestion.viewData(form, alertValue)
   }
 
@@ -92,6 +93,7 @@ export default class ConfirmPage extends BaseAppointmentUpdatePage<Query, Valida
 
     const { projectCode, date } = form.originalParams
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const personPath = this.pathWithFormId(paths[pathNamespace].create.findAPerson({ projectCode, date }), formId)
     const personItem: GovUkSummaryListItem = {
       key: {
@@ -136,11 +138,14 @@ export default class ConfirmPage extends BaseAppointmentUpdatePage<Query, Valida
     const requirementPath = this.pathWithFormId(
       paths[pathNamespace].create.requirement({
         crn: form.crn,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         projectCode,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         date,
       }),
       formId,
     )
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     return [UnpaidWorkUtils.unpaidWorkSummaryItem({ details: requirement, count: 1 }, requirementPath)]
   }
 
@@ -155,6 +160,7 @@ export default class ConfirmPage extends BaseAppointmentUpdatePage<Query, Valida
     const items: GovUkSummaryListItem[] = []
 
     if (session) {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       items.push(...this.buildOffenderItem(form, session.appointmentSummaries, pathData, formId))
     }
 
@@ -184,6 +190,7 @@ export default class ConfirmPage extends BaseAppointmentUpdatePage<Query, Valida
           text: 'Region',
         },
         value: {
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           text: form.provider.name,
         },
         actions: {
@@ -205,6 +212,7 @@ export default class ConfirmPage extends BaseAppointmentUpdatePage<Query, Valida
             text: 'Supervising officer',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             text: form.supervisor.fullName,
           },
           actions: {
@@ -222,6 +230,7 @@ export default class ConfirmPage extends BaseAppointmentUpdatePage<Query, Valida
             text: 'Project team',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             text: form.projectTeam.name,
           },
           actions: {
@@ -239,6 +248,7 @@ export default class ConfirmPage extends BaseAppointmentUpdatePage<Query, Valida
             text: 'Project',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             text: form.project.name,
           },
           actions: {
@@ -346,6 +356,7 @@ export default class ConfirmPage extends BaseAppointmentUpdatePage<Query, Valida
     }
 
     return {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       html: HtmlUtils.getElementsWithContent([contactOutcome?.name, this.hoursCreditedText('0')], 'p'),
     }
   }

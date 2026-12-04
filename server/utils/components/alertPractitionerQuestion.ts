@@ -30,6 +30,7 @@ export default class AlertPractitionerQuestion {
     return {
       showWillAlertPractitionerMessage,
       alertPractitionerItems: GovUkRadioGroup.yesNoItems({
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         checkedValue: GovUkRadioGroup.determineCheckedValue(currentAlertValue),
       }),
       alertDiaryText: `Would you${showWillAlertPractitionerMessage ? ' also' : ''} like this to be sent to the alert diary?`,
