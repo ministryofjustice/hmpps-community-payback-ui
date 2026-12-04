@@ -1,5 +1,5 @@
 import { CommonUnpaidWorkDetailsDto, ContactOutcomeDto } from '../../../@types/shared'
-import { ValidationErrors } from '../../../@types/user-defined'
+import { IsoDate, ValidationErrors, ValidatedDataOrValidationErrors } from '../../../@types/user-defined'
 import { CreateAppointmentForm } from '../../../services/forms/appointmentFormService'
 import MojDateInput from '../../../forms/mojDateInput'
 import DateTimeFormats from '../../../utils/dateTimeUtils'
@@ -14,37 +14,63 @@ export type RecordActivityBody = {
   isSensitive?: 'yes'
 } & StartAndEndTimeQuestionBody
 
+export type RecordActivityData = {
+  date: IsoDate
+  attendanceOutcome: string
+  startTime: string
+  endTime: string
+  notes?: string
+  isSensitive?: 'yes'
+}
+
 export type RecordActivityContext = {
   contactOutcomes: ContactOutcomeDto[]
   unpaidWorkDetails: CommonUnpaidWorkDetailsDto[]
 }
 
 export default class RecordActivityPage {
-  static validate(query: RecordActivityBody): ValidationErrors<RecordActivityBody> {
-    const errors: ValidationErrors<RecordActivityBody> = {}
-
-    const dateResult = MojDateInput.validate(query.date)
-    if (dateResult.hasErrors === true) {
-      errors.date = dateResult.error
-    } else if (DateTimeFormats.dateIsInFuture(dateResult.data.date)) {
-      errors.date = { text: 'Date must not be in the future' }
-    }
-
-    if (!query.attendanceOutcome) {
-      errors.attendanceOutcome = { text: 'Select an attendance outcome' }
-    }
-
+  static validate(query: RecordActivityBody): ValidatedDataOrValidationErrors<RecordActivityBody, RecordActivityData> {
+    const dateResult = RecordActivityPage.validateDate(query.date)
+    const { attendanceOutcome } = query
     const notesError = NotesUtils.validate(query.notes)
-    if (notesError) {
-      errors.notes = notesError
-    }
-
     const timesResult = StartAndEndTimeQuestion.validate(query)
-    if (timesResult.hasErrors === true) {
-      Object.assign(errors, timesResult.errors)
+
+    if (dateResult.hasErrors === true || !attendanceOutcome || notesError || timesResult.hasErrors === true) {
+      const errors: ValidationErrors<RecordActivityBody> = {}
+      if (dateResult.hasErrors === true) {
+        errors.date = dateResult.error
+      }
+      if (!attendanceOutcome) {
+        errors.attendanceOutcome = { text: 'Select an attendance outcome' }
+      }
+      if (notesError) {
+        errors.notes = notesError
+      }
+      if (timesResult.hasErrors === true) {
+        Object.assign(errors, timesResult.errors)
+      }
+      return { hasErrors: true, errors }
     }
 
-    return errors
+    return {
+      hasErrors: false,
+      data: {
+        date: dateResult.data.date,
+        attendanceOutcome,
+        startTime: timesResult.data.startTime,
+        endTime: timesResult.data.endTime,
+        notes: query.notes,
+        isSensitive: query.isSensitive,
+      },
+    }
+  }
+
+  private static validateDate(date: string | undefined): ReturnType<typeof MojDateInput.validate> {
+    const result = MojDateInput.validate(date)
+    if (result.hasErrors === false && DateTimeFormats.dateIsInFuture(result.data.date)) {
+      return { hasErrors: true, error: { text: 'Date must not be in the future' } }
+    }
+    return result
   }
 
   static viewData(
@@ -69,20 +95,17 @@ export default class RecordActivityPage {
 
   static updateFormData(
     form: CreateAppointmentForm,
-    body: RecordActivityBody,
+    data: RecordActivityData,
     contextData: RecordActivityContext,
   ): CreateAppointmentForm {
-    const contactOutcome = contextData.contactOutcomes.find(outcome => outcome.code === body.attendanceOutcome)
+    const contactOutcome = contextData.contactOutcomes.find(outcome => outcome.code === data.attendanceOutcome)
 
     return {
       ...form,
-      ...NotesUtils.formData(body),
-      // strictNullChecks-todo -- From initial strictNullChecks audit
-      date: MojDateInput.toIsoDate(body.date),
-      // strictNullChecks-todo -- From initial strictNullChecks audit
-      startTime: DateTimeFormats.padTime(body.startTime),
-      // strictNullChecks-todo -- From initial strictNullChecks audit
-      endTime: DateTimeFormats.padTime(body.endTime),
+      ...NotesUtils.formData(data),
+      date: data.date,
+      startTime: DateTimeFormats.padTime(data.startTime),
+      endTime: DateTimeFormats.padTime(data.endTime),
       contactOutcome,
     }
   }
