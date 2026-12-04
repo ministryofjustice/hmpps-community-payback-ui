@@ -1,16 +1,21 @@
 import type { Request, Response } from 'express'
-import { ValidationErrors } from '../../../@types/user-defined'
+import { ValidatedDataOrValidationErrors } from '../../../@types/user-defined'
 import { OtherEteFormPage } from '../../../pages/appointments/otherEte/pathMap'
 import RecordActivityPage, {
   RecordActivityBody,
   RecordActivityContext,
+  RecordActivityData,
 } from '../../../pages/appointments/otherEte/recordActivityPage'
 import AppointmentFormService, { CreateAppointmentForm } from '../../../services/forms/appointmentFormService'
 import OffenderService from '../../../services/offenderService'
 import ReferenceDataService from '../../../services/referenceDataService'
 import BaseOtherEteController, { OtherEteStepViewDataParams } from './baseOtherEteController'
 
-export default class ActivityController extends BaseOtherEteController<RecordActivityBody, RecordActivityContext> {
+export default class ActivityController extends BaseOtherEteController<
+  RecordActivityBody,
+  RecordActivityData,
+  RecordActivityContext
+> {
   protected pageName: OtherEteFormPage = 'outcome'
 
   protected templatePath = 'appointments/recordActivity'
@@ -58,15 +63,17 @@ export default class ActivityController extends BaseOtherEteController<RecordAct
     return RecordActivityPage.viewData(form, contextData, req.body as RecordActivityBody)
   }
 
-  protected validate(query: RecordActivityBody): ValidationErrors<RecordActivityBody> {
+  protected validate(
+    query: RecordActivityBody,
+  ): ValidatedDataOrValidationErrors<RecordActivityBody, RecordActivityData> {
     return RecordActivityPage.validate(query)
   }
 
   protected updateForm(
     form: CreateAppointmentForm,
-    body: RecordActivityBody,
+    data: RecordActivityData,
     contextData: RecordActivityContext,
   ): CreateAppointmentForm {
-    return RecordActivityPage.updateFormData(form, body, contextData)
+    return RecordActivityPage.updateFormData(form, data, contextData)
   }
 }
