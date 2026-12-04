@@ -39,7 +39,10 @@ export default class RecordActivityPage {
       errors.notes = notesError
     }
 
-    Object.assign(errors, StartAndEndTimeQuestion.validate(query))
+    const timesResult = StartAndEndTimeQuestion.validate(query)
+    if (timesResult.hasErrors === true) {
+      Object.assign(errors, timesResult.errors)
+    }
 
     return errors
   }

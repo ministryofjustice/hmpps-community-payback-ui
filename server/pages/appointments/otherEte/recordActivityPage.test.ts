@@ -19,7 +19,9 @@ describe('RecordActivityPage', () => {
     }
 
     beforeEach(() => {
-      jest.spyOn(StartAndEndTimeQuestion, 'validate').mockReturnValue({})
+      jest
+        .spyOn(StartAndEndTimeQuestion, 'validate')
+        .mockReturnValue({ hasErrors: false, data: { startTime: '09:00', endTime: '17:00' } })
     })
 
     it('returns no errors for a valid body', () => {
@@ -38,8 +40,10 @@ describe('RecordActivityPage', () => {
       expect(result).toEqual({ date: { text: 'Date must not be in the future' } })
     })
 
-    it('returns no start or end time errors when StartAndEndTimeQuestion returns no errors', () => {
-      jest.spyOn(StartAndEndTimeQuestion, 'validate').mockReturnValue({})
+    it('returns no start or end time errors when StartAndEndTimeQuestion succeeds', () => {
+      jest
+        .spyOn(StartAndEndTimeQuestion, 'validate')
+        .mockReturnValue({ hasErrors: false, data: { startTime: '09:00', endTime: '17:00' } })
       const result = RecordActivityPage.validate(validBody)
 
       expect(result).toEqual({})
@@ -48,7 +52,7 @@ describe('RecordActivityPage', () => {
 
     it('returns only a start time error when StartAndEndTimeQuestion returns only a start time error', () => {
       const errors = { startTime: { text: 'Enter a start time' } }
-      jest.spyOn(StartAndEndTimeQuestion, 'validate').mockReturnValue(errors)
+      jest.spyOn(StartAndEndTimeQuestion, 'validate').mockReturnValue({ hasErrors: true, errors })
 
       const result = RecordActivityPage.validate(validBody)
 
@@ -58,7 +62,7 @@ describe('RecordActivityPage', () => {
 
     it('returns both start and end time errors when StartAndEndTimeQuestion returns both errors', () => {
       const errors = { startTime: { text: 'Enter a start time' }, endTime: { text: 'Enter an end time' } }
-      jest.spyOn(StartAndEndTimeQuestion, 'validate').mockReturnValue(errors)
+      jest.spyOn(StartAndEndTimeQuestion, 'validate').mockReturnValue({ hasErrors: true, errors })
 
       const result = RecordActivityPage.validate(validBody)
 
