@@ -2,28 +2,28 @@ import appointmentOutcomeFormFactory from '../../testutils/factories/appointment
 import ProjectQuestions from './projectQuestions'
 
 describe('projectQuestions', () => {
-  describe('validationErrors', () => {
+  describe('validate', () => {
     it.each(['', undefined])('returns team error if no answers given', (value?: string) => {
       const query = { team: value, project: value }
 
-      const result = ProjectQuestions.getValidationErrors(query)
+      const result = ProjectQuestions.validate(query)
 
-      expect(result).toEqual({ team: { text: 'Choose a team' } })
+      expect(result).toEqual({ hasErrors: true, errors: { team: { text: 'Choose a team' } } })
     })
 
     it.each(['', undefined])('returns project error if no project given', (value?: string) => {
       const query = { team: '1', project: value }
 
-      const result = ProjectQuestions.getValidationErrors(query)
+      const result = ProjectQuestions.validate(query)
 
-      expect(result).toEqual({ project: { text: 'Choose a project' } })
+      expect(result).toEqual({ hasErrors: true, errors: { project: { text: 'Choose a project' } } })
     })
 
-    it('returns no errors if team and project answer given', () => {
+    it('returns the team and project if team and project answer given', () => {
       const query = { team: '1', project: '2' }
 
-      const result = ProjectQuestions.getValidationErrors(query)
-      expect(result).toEqual({})
+      const result = ProjectQuestions.validate(query)
+      expect(result).toEqual({ hasErrors: false, data: { team: '1', project: '2' } })
     })
   })
 

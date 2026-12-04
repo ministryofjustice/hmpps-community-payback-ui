@@ -80,7 +80,8 @@ export default class ProjectController extends BaseOtherEteController<ProjectQue
   }
 
   protected validate(query: ProjectQuestionsBody): ValidationErrors<ProjectQuestionsBody> {
-    return ProjectQuestions.getValidationErrors(query)
+    const result = ProjectQuestions.validate(query)
+    return result.hasErrors === true ? result.errors : {}
   }
 
   protected updateForm(

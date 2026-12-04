@@ -83,7 +83,7 @@ describe('ProjectPage', () => {
 
     it('returns errors if any errors', () => {
       const error = { team: { text: 'Choose a team' } }
-      jest.spyOn(ProjectQuestions, 'getValidationErrors').mockReturnValue(error)
+      jest.spyOn(ProjectQuestions, 'validate').mockReturnValue({ hasErrors: true, errors: error })
 
       const result = page.validationErrors({})
 
@@ -93,7 +93,9 @@ describe('ProjectPage', () => {
     })
 
     it('returns no errors if no errors', () => {
-      jest.spyOn(ProjectQuestions, 'getValidationErrors').mockReturnValue({})
+      jest
+        .spyOn(ProjectQuestions, 'validate')
+        .mockReturnValue({ hasErrors: false, data: { team: 'TEAM-1', project: 'PROJECT-1' } })
 
       const result = page.validationErrors({})
 

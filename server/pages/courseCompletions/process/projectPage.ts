@@ -8,7 +8,8 @@ export default class ProjectPage extends BaseCourseCompletionFormPage<ProjectQue
   protected page: CourseCompletionPage = 'project'
 
   protected getValidationErrors(body: ProjectQuestionsBody): ValidationErrors<ProjectQuestionsBody> {
-    return ProjectQuestions.getValidationErrors(body)
+    const result = ProjectQuestions.validate(body)
+    return result.hasErrors === true ? result.errors : {}
   }
 
   getFormData(formData: CourseCompletionForm, body: ProjectQuestionsBody): CourseCompletionForm {

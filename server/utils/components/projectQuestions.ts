@@ -1,5 +1,5 @@
 import { ProjectsAndTeamsViewData } from '../../controllers/shared/getProjectsAndTeams'
-import { ValidationErrors } from '../../@types/user-defined'
+import { ValidatedDataOrValidationErrors } from '../../@types/user-defined'
 import { ProviderSummaryDto } from '../../@types/shared'
 
 export interface ProjectQuestionsBody {
@@ -13,17 +13,19 @@ type ProjectQuestionsForm = {
 }
 
 export default class ProjectQuestions {
-  static getValidationErrors(body: ProjectQuestionsBody): ValidationErrors<ProjectQuestionsBody> {
+  static validate(
+    body: ProjectQuestionsBody,
+  ): ValidatedDataOrValidationErrors<ProjectQuestionsBody, Required<ProjectQuestionsBody>> {
     // Team is required before selecting a project, so return one error at a time
     if (!body.team) {
-      return { team: { text: 'Choose a team' } }
+      return { hasErrors: true, errors: { team: { text: 'Choose a team' } } }
     }
 
     if (!body.project) {
-      return { project: { text: 'Choose a project' } }
+      return { hasErrors: true, errors: { project: { text: 'Choose a project' } } }
     }
 
-    return {}
+    return { hasErrors: false, data: { team: body.team, project: body.project } }
   }
 
   static updateFormData<T extends ProjectQuestionsForm>(
