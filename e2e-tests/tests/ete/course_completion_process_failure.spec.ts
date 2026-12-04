@@ -49,7 +49,6 @@ test('Process course completion failure', async ({
   const [projectName] = e2eProjects
   await courseCompletionFormPage.expect.toBeOnThePage('project')
   await courseCompletionFormPage.projectQuestions.selectTeam(team)
-  await courseCompletionFormPage.projectQuestions.applyTeamButtonLocator.click()
   await courseCompletionFormPage.projectQuestions.selectProject(projectName)
   await courseCompletionFormPage.continue()
 

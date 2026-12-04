@@ -50,7 +50,6 @@ test('Process course completion - use recommended CRN', async ({
 
   await courseCompletionFormPage.expect.toBeOnThePage('project')
   await courseCompletionFormPage.projectQuestions.selectTeam(team)
-  await courseCompletionFormPage.projectQuestions.applyTeamButtonLocator.click()
   await courseCompletionFormPage.projectQuestions.selectProject(firstProject)
   await courseCompletionFormPage.continue()
 
@@ -90,7 +89,7 @@ test('Process course completion - use recommended CRN', async ({
 
   await courseCompletionFormPage.expect.toBeOnThePage('project')
   await courseCompletionFormPage.projectQuestions.selectTeam(team)
-  await courseCompletionFormPage.projectQuestions.applyTeamButtonLocator.click()
+
   await courseCompletionFormPage.projectQuestions.selectProject(secondProject)
   await courseCompletionFormPage.continue()
 
