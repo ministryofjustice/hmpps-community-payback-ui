@@ -73,6 +73,7 @@ export default class AppointmentsController {
 
       res.redirect(
         pathWithQuery(paths.appointments.create({ page: 'date' }), {
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           form: id,
         }),
       )

@@ -50,6 +50,7 @@ export default class GovukFrontendDateInput {
     const dateParts = ['year', 'month', 'day'] as const
 
     return dateParts.every(part => {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       return Boolean(dateInputObj[`${key}-${part}`])
     })
   }
@@ -66,6 +67,7 @@ export default class GovukFrontendDateInput {
     const dateString = DateTimeFormats.dateAndTimeInputsToIsoString(dateInputObj, key)
 
     try {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       DateTimeFormats.isoToDateObj(dateString[key])
     } catch (err) {
       if (err instanceof InvalidDateStringError || err instanceof TypeError) {
@@ -78,11 +80,13 @@ export default class GovukFrontendDateInput {
 
   static dateIsInTheFuture<K extends string>(dateInputObj: ObjectWithDateParts<K>, key: K) {
     const date = DateTimeFormats.dateAndTimeInputsToIsoString(dateInputObj, key)[key]
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     return DateTimeFormats.dateIsInFuture(date)
   }
 
   static dateIsOnOrAfterDate<K extends string>(dateInputObj: ObjectWithDateParts<K>, key: K, dateToCompare: string) {
     const isoDateString = DateTimeFormats.dateAndTimeInputsToIsoString(dateInputObj, key)[key]
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const dateObj = DateTimeFormats.isoToDateObj(isoDateString)
     const dateObjToCompare = DateTimeFormats.isoToDateObj(dateToCompare)
 

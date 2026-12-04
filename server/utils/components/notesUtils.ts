@@ -128,10 +128,12 @@ export default class NotesUtils {
 
     if (showIsSensitiveQuestion) {
       const sensitive =
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         query.isSensitive ?? form.isSensitive ?? GovUkRadioGroup.determineCheckedValue(appointment?.sensitive)
 
       return {
         notes,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         isSensitiveItem: this.isSensitiveItem(sensitive),
       }
     }

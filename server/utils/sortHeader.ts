@@ -52,6 +52,7 @@ export default function sortHeader<T extends string>(
     {
       ...qsArgs,
       sortBy: targetField,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       sortDirection,
     },
     { arrayFormat: 'repeat' },

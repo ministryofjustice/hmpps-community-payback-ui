@@ -73,6 +73,7 @@ describe('DateTimeFormats', () => {
 
       const result = DateTimeFormats.dateAndTimeInputsToIsoString(obj, 'date')
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect(result.date.toString()).toEqual('twothousandtwentytwo-02-foo')
     })
 
@@ -85,6 +86,7 @@ describe('DateTimeFormats', () => {
 
       const result = DateTimeFormats.dateAndTimeInputsToIsoString(obj, 'date')
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect(result.date.toString()).toEqual('2025-02-01')
     })
   })
@@ -296,6 +298,7 @@ describe('DateTimeFormats', () => {
       ['01:0l', false],
       ['17:00', true],
       ['17:00:45', true],
+      // strictNullChecks-todo -- From initial strictNullChecks audit
     ])('returns false if not valid 24 hour time', (time: string, expected: boolean) => {
       expect(DateTimeFormats.isValidTime(time)).toEqual(expected)
     })
@@ -380,6 +383,7 @@ describe('DateTimeFormats', () => {
       ['09:00', '171:00'],
       [null, '17:00'],
       ['', ''],
+      // strictNullChecks-todo -- From initial strictNullChecks audit
     ])('should throw if either startTime or endTime is not a valid time', (startTime: string, endTime: string) => {
       expect(() => DateTimeFormats.timeBetween(startTime, endTime)).toThrow()
     })

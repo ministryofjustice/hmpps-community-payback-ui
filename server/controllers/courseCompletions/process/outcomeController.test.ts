@@ -229,6 +229,7 @@ describe('OutcomeController', () => {
         { text: 'Error 2', href: '#2', attributes: { 'some-attr': 'value' } },
       ]
       const errors = { hours: { text: 'Error' } }
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       page.validationErrors.mockReturnValue({ hasErrors: true, errors, errorSummary })
 
       jest.spyOn(GovukFrontendDateInput, 'getDateItemsFromStructuredDate').mockReturnValue([])
@@ -282,6 +283,7 @@ describe('OutcomeController', () => {
         { text: 'Error 2', href: '#2', attributes: { 'some-attr': 'value' } },
       ]
       const errors = { hours: { text: 'Error' }, 'date-day': { text: 'error' } }
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       page.validationErrors.mockReturnValue({ hasErrors: true, errors, errorSummary })
 
       const dateItems = [
@@ -349,6 +351,7 @@ describe('OutcomeController', () => {
         { text: 'Error 2', href: '#2', attributes: { 'some-attr': 'value' } },
       ]
       const errors = { 'date-day': { text: 'Error' } }
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       page.validationErrors.mockReturnValue({ hasErrors: true, errors, errorSummary })
 
       const dateItems = [
@@ -362,6 +365,7 @@ describe('OutcomeController', () => {
         notes,
         isSensitiveItem,
         showIsSensitiveQuestion: true,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         isSensitiveValue: undefined as YesOrNo,
       }
       jest.spyOn(NotesUtils, 'questionItems').mockReturnValue(notesItems)

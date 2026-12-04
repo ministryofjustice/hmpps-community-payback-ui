@@ -124,12 +124,15 @@ describe('CourseCompletionUtils', () => {
       const row = rows.find(r => (r.key as { text: string }).text === `Attempt ${courseCompletion.attempts}`)
 
       expect(row).toBeDefined()
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect((row.value as { html: string }).html).toContain(
         DateTimeFormats.totalMinutesToHumanReadableHoursAndMinutes(courseCompletion.totalTimeMinutes),
       )
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect((row.value as { html: string }).html).toContain(
         DateTimeFormats.isoDateToUIDate(courseCompletion.completionDateTime),
       )
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect((row.value as { html: string }).html).toContain(
         CourseCompletionUtils.formattedCourseCompletionLabel(courseCompletion.status),
       )

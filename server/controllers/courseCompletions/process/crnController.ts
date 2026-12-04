@@ -61,6 +61,7 @@ export default class CrnController extends BaseController<CrnPage> {
       })
 
       const updatedFormData = this.page.getFormData(formData, req.params)
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       await this.courseCompletionFormService.saveForm(formId, res.locals.user.username, updatedFormData)
 
       return res.redirect(this.page.nextPath(courseCompletionId, formId))

@@ -57,6 +57,7 @@ export default class AppointmentUtils {
             text: 'Notes',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             html: AppointmentUtils.formatNotesAsHtml(appointment.notes),
           },
         },
@@ -131,6 +132,7 @@ export default class AppointmentUtils {
     return HtmlUtils.getStatusTag(text, AppointmentUtils.getStatusColour(contactOutcome), true)
   }
 
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   static appointmentTypeDescriptions: Record<ProjectTypeDto['group'], string> = {
     GROUP: 'Group session',
     INDIVIDUAL: 'Individual placement',

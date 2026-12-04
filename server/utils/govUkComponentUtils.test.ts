@@ -89,6 +89,7 @@ describe('GovUKComponentUtils', () => {
         {
           key: { text: 'Status' },
           value: { text: 'Active' },
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           classes: null,
         },
       ]
@@ -214,6 +215,7 @@ describe('GovUKComponentUtils', () => {
         { label: 'Notes', content: undefined },
       ]
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const result = GovUKComponentUtils.buildSummaryListItems(items, true)
 
       expect(result).toEqual([

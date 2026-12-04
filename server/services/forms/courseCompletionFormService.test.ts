@@ -13,6 +13,7 @@ jest.mock('crypto', () => {
 })
 
 describe('CourseCompletionFormService', () => {
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   const formClient = new FormClient(null) as jest.Mocked<FormClient>
   let courseCompletionFormService: CourseCompletionFormService
 

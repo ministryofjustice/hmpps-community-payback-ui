@@ -63,6 +63,7 @@ export default class ProjectPage {
           classes: 'cpb-td-white-space-nowrap',
         },
         { text: DateTimeFormats.totalMinutesToHumanReadableHoursAndMinutes(remainingMinutes) },
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         { html: AppointmentUtils.getStatusTag(appointment.contactOutcome) },
         SessionUtils.getAppointmentActionCell({
           appointmentId: appointment.id,
@@ -79,8 +80,11 @@ export default class ProjectPage {
       name: project.projectName,
       address: LocationUtils.locationToString(project.location, { withLineBreaks: false }),
       primaryContact: {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         name: project.beneficiaryDetails.contactName,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         email: project.beneficiaryDetails.emailAddress,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         phone: project.beneficiaryDetails.telephoneNumber,
       },
     }

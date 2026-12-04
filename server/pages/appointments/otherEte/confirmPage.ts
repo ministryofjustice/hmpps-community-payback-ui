@@ -20,6 +20,7 @@ export default class ConfirmPage {
     if (form.options?.showRegionQuestion) {
       items.push({
         key: { text: 'Region' },
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         value: { text: form.provider.name },
         actions: ConfirmPage.changeLink('region', 'region', formId),
       })
@@ -29,11 +30,13 @@ export default class ConfirmPage {
       ...items,
       {
         key: { text: 'Project team' },
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         value: { text: form.projectTeam.name },
         actions: ConfirmPage.changeLink('project', 'project team', formId),
       },
       {
         key: { text: 'Project' },
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         value: { text: form.project.name },
         actions: ConfirmPage.changeLink('project', 'project', formId),
       },

@@ -41,6 +41,7 @@ export default class AdjustHoursPage extends PageWithValidation<AdjustHoursBody>
     }
 
     if (!dateError) {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const parsedDate = parse(body.date.trim(), 'd/M/yyyy', new Date())
       if (DateTimeFormats.dateIsInFuture(DateTimeFormats.dateObjToIsoString(parsedDate))) {
         errors.date = { text: 'The adjustment date must be today or in the past' }
@@ -86,11 +87,13 @@ export default class AdjustHoursPage extends PageWithValidation<AdjustHoursBody>
       (formData?.minutes ? DateTimeFormats.totalMinutesToHoursAndMinutesParts(formData.minutes).minutes : null)
 
     return {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       date,
       heading: { title: name, caption: crn },
       backLink: pathWithQuery(paths.people.appointments({ crn, deliusEventNumber, appointmentSection: 'upcoming' })),
       updatePath: paths.people.adjustHours.update({ crn: offender.crn, deliusEventNumber }),
       adjustmentOptions: this.getAdjustmentOptions(adjustmentReasons, selectedOption),
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       timeToCredit: { hours, minutes },
       maxDate: DateTimeFormats.dateObjtoUIDate(new Date(), { format: 'short' }),
     }
@@ -102,6 +105,7 @@ export default class AdjustHoursPage extends PageWithValidation<AdjustHoursBody>
   ): AdjustmentOption[] {
     const adjustmentReasonCodes: string[] = ['H', 'D', 'E'] as const
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     return adjustmentReasons
       .filter(({ deliusCode }) => adjustmentReasonCodes.includes(deliusCode))
       .map(({ name, hintText, id }) => ({

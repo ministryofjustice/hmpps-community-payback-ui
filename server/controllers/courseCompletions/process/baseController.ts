@@ -69,6 +69,7 @@ export default abstract class BaseController<TPage extends BaseCourseCompletionF
       }
 
       const updatedFormData = this.page.getFormData(formData, req.body)
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       await this.courseCompletionFormService.saveForm(formId, res.locals.user.username, updatedFormData)
 
       return res.redirect(this.page.nextPath(courseCompletionId, formId))
@@ -84,6 +85,7 @@ export default abstract class BaseController<TPage extends BaseCourseCompletionF
     res: Response,
     _isSubmit: boolean = false,
   ): Promise<{ formId?: string; formData: CourseCompletionForm }> {
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const formId = req.query.form.toString()
 
     const formData = await this.courseCompletionFormService.getForm(formId, res.locals.user.username)
@@ -103,15 +105,20 @@ export default abstract class BaseController<TPage extends BaseCourseCompletionF
     const query = req.query as T
     const body = req.body as T
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     if (query?.[propertyName]) {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       return req.query[propertyName].toString()
     }
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     if (body?.[propertyName]) {
       return req.body[propertyName].toString()
     }
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     if (formData[propertyName]) {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       return formData[propertyName]
     }
 

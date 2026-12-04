@@ -5,6 +5,7 @@ import DocumentService from './documentService'
 jest.mock('../data/documentClient')
 
 describe('DocumentService', () => {
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   const documentClient = new DocumentClient(null) as jest.Mocked<DocumentClient>
   let documentService: DocumentService
 

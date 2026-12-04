@@ -78,6 +78,7 @@ describe('ProjectIndexPage', () => {
     ]
 
     it('has errors if no region and team', () => {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       jest.spyOn(ErrorUtils, 'generateErrorSummary').mockReturnValue(errorSummary)
       const expectedErrors = {
         provider: { text: 'Choose a region' },

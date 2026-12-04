@@ -45,6 +45,7 @@ test('Bulk update a group session => not attended', async ({ page, deliusUser, t
   await confirmPage.expect.toBeOnThePage()
 
   await confirmPage.expect.toShowSelectedPeople(groupSession.peopleOnProbation)
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   await confirmPage.expect.toShowAnswers(team.supervisor, project.availability, false)
   await confirmPage.expect.toShowOutcome('Rescheduled \u2013 service request')
   await confirmPage.selectAlertPractitioner()
@@ -66,7 +67,9 @@ test('Bulk update a group session => not attended', async ({ page, deliusUser, t
       projectName: project.name,
       popCrn: person.crn,
       popName: person.getDisplayName(),
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       startTime: project.availability.startTime,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       endTime: project.availability.endTime,
       outcome: 'Rescheduled - Service Request',
       hoursCredited: '',

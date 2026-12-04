@@ -137,6 +137,7 @@ describe('LogCompliancePage', () => {
       }
       jest.spyOn(ComplianceQuestions, 'validate').mockReturnValue({ workQuality: error })
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const { errors, hasErrors } = page.validationErrors({ workQuality: null, behaviour: 'GOOD' })
 
       expect(errors.workQuality).toEqual(error)

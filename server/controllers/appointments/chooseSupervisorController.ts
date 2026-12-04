@@ -30,6 +30,7 @@ export default class ChooseSupervisorController extends BaseAppointmentControlle
   protected async getContextData({ req, res, form }: ContextDataParams): Promise<SupervisorPageContext> {
     const { username } = res.locals.user
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const teams = await this.providerService.getTeams(form.provider.code, username)
 
     const query = (req.method === 'GET' ? req.query : req.body) as SupervisorPageBody
@@ -37,6 +38,7 @@ export default class ChooseSupervisorController extends BaseAppointmentControlle
 
     const supervisors = teamCode
       ? await this.providerService.getSupervisors({
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           providerCode: form.provider.code,
           teamCode,
           username,

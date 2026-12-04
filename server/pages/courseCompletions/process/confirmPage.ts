@@ -106,6 +106,7 @@ export default class ConfirmPage extends BaseCourseCompletionFormPage<Body> {
     canChangeAppointment,
     appointment,
   }: AppointmentItems): GovUkSummaryListItem[] {
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     return [
       this.teamRow(form, courseCompletionId, formId, teams),
       this.projectRow(form, courseCompletionId, formId, projects),
@@ -131,13 +132,18 @@ export default class ConfirmPage extends BaseCourseCompletionFormPage<Body> {
       creditTimeDetails: {
         ...NotesUtils.requestBody(formData, appointmentIsSensitive),
         appointmentIdToUpdate: formData.appointmentIdToUpdate,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         deliusEventNumber: formData.deliusEventNumber,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         date: DateTimeFormats.dateAndTimeInputsToIsoString(formData, 'date').date,
         minutesToCredit: DateTimeFormats.hoursAndMinutesToMinutes(
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           formData.timeToCredit.hours,
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           formData.timeToCredit.minutes,
         ),
         contactOutcomeCode: ReferenceDataService.attendedCompliedOutcome,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         projectCode: formData.project,
         alertActive: GovUkRadioGroup.nullableValueFromYesOrNoItem(body.alertPractitioner),
       },

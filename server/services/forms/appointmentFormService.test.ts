@@ -16,6 +16,7 @@ jest.mock('crypto', () => {
 
 describe('AppointmentFormService', () => {
   const type = 'APPOINTMENT_UPDATE_ADMIN'
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   const formClient = new FormClient(null) as jest.Mocked<FormClient>
   let appointmentFormService: AppointmentFormService
 
@@ -195,6 +196,7 @@ describe('AppointmentFormService', () => {
         originalParams: { projectCode: 'Y' },
         projectTypeGroup: 'GROUP',
       })
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect(result.data.options.showRegionQuestion).toBe(true)
     })
 
@@ -279,6 +281,7 @@ describe('AppointmentFormService', () => {
         provider,
       })
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect(result.data.options.showRegionQuestion).toBe(false)
     })
 

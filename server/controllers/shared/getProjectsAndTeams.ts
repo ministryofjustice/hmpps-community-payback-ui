@@ -45,6 +45,7 @@ export default async ({
   const projects = await projectService.getProjects({
     projectTypeGroup,
     username: response.locals.user.username,
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     providerCode,
     teamCode,
     size: 500,

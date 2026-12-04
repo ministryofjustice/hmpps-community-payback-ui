@@ -36,6 +36,7 @@ test('Update a session appointment with an enforceable outcome', async ({
   await attendanceOutcomePage.continue()
 
   const confirmPage = new ConfirmPage(page)
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   await confirmPage.expect.toShowAnswers(team.supervisor, project.availability, false)
   await confirmPage.expect.toShowOutcome('Unacceptable absence')
   await confirmPage.expect.toShowMessageThatOutcomeWillAlert()

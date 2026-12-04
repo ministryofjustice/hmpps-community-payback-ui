@@ -7,6 +7,7 @@ import adjustmentFactory from '../testutils/factories/adjustmentFactory'
 jest.mock('../data/adjustmentClient')
 
 describe('AdjustmentService', () => {
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   const adjustmentClient = new AdjustmentClient(null) as jest.Mocked<AdjustmentClient>
   let adjustmentService: AdjustmentService
 

@@ -48,6 +48,7 @@ export default class UploadFileController {
       }
 
       try {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         await this.documentService.uploadDocument(appointmentId, req.file, res.locals.user.username)
 
         req.flash('success', 'File uploaded')

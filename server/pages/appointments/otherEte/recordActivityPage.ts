@@ -26,6 +26,7 @@ export default class RecordActivityPage {
     const dateError = MojDateInput.validate(query.date)
     if (dateError) {
       errors.date = dateError
+      // strictNullChecks-todo -- From initial strictNullChecks audit
     } else if (DateTimeFormats.dateIsInFuture(MojDateInput.toIsoDate(query.date))) {
       errors.date = { text: 'Date must not be in the future' }
     }
@@ -74,8 +75,11 @@ export default class RecordActivityPage {
     return {
       ...form,
       ...NotesUtils.formData(body),
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       date: MojDateInput.toIsoDate(body.date),
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       startTime: DateTimeFormats.padTime(body.startTime),
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       endTime: DateTimeFormats.padTime(body.endTime),
       contactOutcome,
     }

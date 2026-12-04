@@ -54,6 +54,7 @@ export default class CourseCompletionsController {
       })
 
       const { formId } = await this.formService.createForm(res.locals.user.username, {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         crn,
         originalSearch: req.query as CourseCompletionPageInput,
       })
@@ -121,6 +122,7 @@ export default class CourseCompletionsController {
 
       if (Object.keys(validationErrors).length !== 0) {
         const errorSummary = Object.keys(validationErrors).map(k => ({
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           text: validationErrors[k as keyof CourseCompletionPageInput].text,
           href: `#${k}`,
         }))
@@ -149,6 +151,7 @@ export default class CourseCompletionsController {
 
       const courseCompletions = await this.courseCompletionService.searchCourseCompletions({
         username: res.locals.user.username,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         providerCode,
         pduId,
         page: pageNumber,

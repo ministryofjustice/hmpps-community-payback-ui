@@ -63,6 +63,7 @@ export default class SessionsController {
       const validationErrors = indexPage.validationErrors()
 
       if (Object.keys(validationErrors).length !== 0) {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         const errorSummary = generateErrorSummary(validationErrors)
 
         return res.render('sessions/index', {
@@ -96,6 +97,7 @@ export default class SessionsController {
       const sessions = await this.sessionService.getSessions({
         ...indexPage.searchValues(),
         username: res.locals.user.username,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         providerCode,
         projectType: projectTypeCodes,
         page,
@@ -170,6 +172,7 @@ export default class SessionsController {
       const backPath = GroupSessionIndexPage.objectContainsSearchProperty(query)
         ? pathWithQuery(
             projectTypeGroup === 'INDUCTION' ? paths.sessions.inductions({}) : paths.sessions.search({}),
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             query,
           )
         : paths.sessions.index({})

@@ -77,7 +77,9 @@ export default class ProjectsController {
       )
 
       const individualPlacementProjects = await this.projectService.getIndividualPlacementProjects({
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         providerCode,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         teamCode,
         username: res.locals.user.username,
         page,
@@ -165,6 +167,7 @@ export default class ProjectsController {
 
       const navItems = ProjectPage.buildNavigation(appointmentSection, missingOutcomeCount, {
         projectCode,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         query: originalSearch,
       })
 
@@ -186,7 +189,8 @@ export default class ProjectsController {
         originalPath: _req.originalUrl,
       })
       const backPath = ProjectIndexPage.objectContainsSearchProperty(originalSearch)
-        ? pathWithQuery(paths.projects.filter({}), originalSearch)
+        ? // strictNullChecks-todo -- From initial strictNullChecks audit
+          pathWithQuery(paths.projects.filter({}), originalSearch)
         : paths.projects.index({})
 
       res.render('projects/show', {
