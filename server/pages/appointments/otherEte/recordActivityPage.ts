@@ -23,10 +23,10 @@ export default class RecordActivityPage {
   static validate(query: RecordActivityBody): ValidationErrors<RecordActivityBody> {
     const errors: ValidationErrors<RecordActivityBody> = {}
 
-    const dateError = MojDateInput.validate(query.date)
-    if (dateError) {
-      errors.date = dateError
-    } else if (DateTimeFormats.dateIsInFuture(MojDateInput.toIsoDate(query.date))) {
+    const dateResult = MojDateInput.validate(query.date)
+    if (dateResult.hasErrors === true) {
+      errors.date = dateResult.error
+    } else if (DateTimeFormats.dateIsInFuture(dateResult.data.date)) {
       errors.date = { text: 'Date must not be in the future' }
     }
 

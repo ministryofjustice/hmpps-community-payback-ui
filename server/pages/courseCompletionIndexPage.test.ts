@@ -8,13 +8,20 @@ import { pathWithQuery } from '../utils/utils'
 import CourseCompletionIndexPage, { CourseCompletionPageInput } from './courseCompletionIndexPage'
 
 describe('CourseCompletionIndexPage', () => {
-  describe('validationErrors', () => {
+  describe('validate', () => {
     it('returns an error if the provider is not selected', () => {
       const page = new CourseCompletionIndexPage({} as CourseCompletionPageInput)
 
-      expect(page.validationErrors()).toEqual({
-        provider: { text: 'Select a region' },
+      expect(page.validate()).toEqual({
+        hasErrors: true,
+        errors: { provider: { text: 'Select a region' } },
       })
+    })
+
+    it('returns the provider if it is selected', () => {
+      const page = new CourseCompletionIndexPage({ provider: 'N56' })
+
+      expect(page.validate()).toEqual({ hasErrors: false, data: { provider: 'N56' } })
     })
   })
 

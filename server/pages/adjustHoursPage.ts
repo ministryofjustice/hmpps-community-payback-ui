@@ -1,4 +1,3 @@
-import { parse } from 'date-fns/parse'
 import { AdjustmentReasonDto } from '../@types/shared'
 import { GovUkRadioOrCheckboxOption, ValidationErrors, ViewDataWithTimeToCredit } from '../@types/user-defined'
 import HoursAndMinutesInput, { ObjectWithHoursAndMinutes } from '../forms/hoursAndMinutesInput'
@@ -34,17 +33,12 @@ export default class AdjustHoursPage extends PageWithValidation<AdjustHoursBody>
   protected getValidationErrors(body: AdjustHoursBody): ValidationErrors<AdjustHoursBody> {
     const errors: ValidationErrors<AdjustHoursBody> = {}
 
-    const dateError = MojDateInput.validate(body.date)
+    const dateResult = MojDateInput.validate(body.date)
 
-    if (dateError) {
-      errors.date = dateError
-    }
-
-    if (!dateError) {
-      const parsedDate = parse(body.date.trim(), 'd/M/yyyy', new Date())
-      if (DateTimeFormats.dateIsInFuture(DateTimeFormats.dateObjToIsoString(parsedDate))) {
-        errors.date = { text: 'The adjustment date must be today or in the past' }
-      }
+    if (dateResult.hasErrors === true) {
+      errors.date = dateResult.error
+    } else if (DateTimeFormats.dateIsInFuture(dateResult.data.date)) {
+      errors.date = { text: 'The adjustment date must be today or in the past' }
     }
 
     if (!body.reasonCode) {

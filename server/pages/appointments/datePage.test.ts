@@ -1,3 +1,4 @@
+import { IsoDate } from '../../@types/user-defined'
 import paths from '../../paths'
 import appointmentOutcomeFormFactory from '../../testutils/factories/appointmentOutcomeFormFactory'
 import createAppointmentFormFactory from '../../testutils/factories/createAppointmentFormFactory'
@@ -140,7 +141,9 @@ describe('DatePage', () => {
 
   describe('validationErrors', () => {
     it('should return no errors when the date is valid', () => {
-      jest.spyOn(MojDateInput, 'validate').mockReturnValue(undefined)
+      jest
+        .spyOn(MojDateInput, 'validate')
+        .mockReturnValue({ hasErrors: false, data: { date: '2026-02-02' as IsoDate } })
       const page = new DatePage()
 
       const { hasErrors, errors, errorSummary } = page.validationErrors({ date: '02/02/2026' })
@@ -153,7 +156,7 @@ describe('DatePage', () => {
 
     it('should return an error when the date is invalid', () => {
       const dateError = { text: 'Enter a real date in the correct format. For example, 17/5/2024' }
-      jest.spyOn(MojDateInput, 'validate').mockReturnValue(dateError)
+      jest.spyOn(MojDateInput, 'validate').mockReturnValue({ hasErrors: true, error: dateError })
       const page = new DatePage()
 
       const { hasErrors, errors, errorSummary } = page.validationErrors({ date: 'invalid' })
@@ -168,7 +171,7 @@ describe('DatePage', () => {
 
   describe('updateForm', () => {
     it('should return the form with the latest date', () => {
-      jest.spyOn(MojDateInput, 'toIsoDate').mockReturnValue('2026-02-02')
+      jest.spyOn(MojDateInput, 'toIsoDate').mockReturnValue('2026-02-02' as IsoDate)
       const page = new DatePage()
       const form = appointmentOutcomeFormFactory.build({ date: '2026-01-01' })
 

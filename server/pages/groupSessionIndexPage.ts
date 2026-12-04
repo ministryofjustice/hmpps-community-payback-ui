@@ -1,6 +1,13 @@
 import { ParsedQs } from 'qs'
 import MojDateInput from '../forms/mojDateInput'
-import { SessionsSortField, SortDirection, TableCell, ValidationErrors } from '../@types/user-defined'
+import {
+  IsoDate,
+  SessionsSortField,
+  SortDirection,
+  TableCell,
+  ValidationErrors,
+  ValidatedDataOrValidationErrors,
+} from '../@types/user-defined'
 import sortHeader from '../utils/sortHeader'
 
 const groupSessionIndexPageInputProperties = ['team', 'provider', 'date']
@@ -14,44 +21,50 @@ interface SearchValues {
 }
 
 export default class GroupSessionIndexPage {
-  private query: GroupSessionIndexPageInput
-
-  constructor(query: GroupSessionIndexPageInput) {
-    this.query = query
-  }
-
-  validationErrors() {
+  validate(
+    query: GroupSessionIndexPageInput,
+  ): ValidatedDataOrValidationErrors<GroupSessionIndexPageInput, { provider: string; team: string; date: IsoDate }> {
     const validationErrors: ValidationErrors<GroupSessionIndexPageInput> = {}
 
-    if (!this.query.provider) {
+    if (!query.provider) {
       validationErrors.provider = { text: 'Choose a region' }
     }
 
-    if (!this.query.team) {
+    if (!query.team) {
       validationErrors.team = { text: 'Choose a team' }
     }
 
-    const dateError = MojDateInput.validate(this.query.date)
+    const dateResult = MojDateInput.validate(query.date)
 
-    if (dateError) {
-      validationErrors.date = dateError
+    if (dateResult.hasErrors === true) {
+      validationErrors.date = dateResult.error
     }
 
-    return validationErrors
+    if (query.provider && query.team && dateResult.hasErrors === false) {
+      return {
+        hasErrors: false,
+        data: {
+          provider: query.provider,
+          team: query.team,
+          date: dateResult.data.date,
+        },
+      }
+    }
+
+    return { hasErrors: true, errors: validationErrors }
   }
 
-  items() {
+  items(query: GroupSessionIndexPageInput) {
     return {
-      date: this.query.date,
+      date: query.date,
     }
   }
 
-  searchValues(): SearchValues {
-    const date = MojDateInput.toIsoDate(this.query.date)
+  searchValues({ team, date }: { team: string; date: IsoDate }): SearchValues {
     return {
       startDate: date,
       endDate: date,
-      teamCode: this.query.team,
+      teamCode: team,
     }
   }
 
