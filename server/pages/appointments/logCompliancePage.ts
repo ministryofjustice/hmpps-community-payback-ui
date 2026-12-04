@@ -25,7 +25,8 @@ export default class LogCompliancePage extends BaseAppointmentUpdatePage<Complia
   }
 
   protected getValidationErrors(body: ComplianceQuestionsBody): ValidationErrors<ComplianceQuestionsBody> {
-    return ComplianceQuestions.validate(body)
+    const result = ComplianceQuestions.validate(body)
+    return result.hasErrors === true ? result.errors : {}
   }
 
   protected backPage(_params: AppointmentOrSessionParams): AppointmentPage {
