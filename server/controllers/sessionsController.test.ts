@@ -60,6 +60,7 @@ describe('SessionsController', () => {
   const getProvidersMock: jest.Mock = getProvidersAndTeams as unknown as jest.Mock<Promise<ProvidersAndTeams>>
 
   const originalAppointmentFeatureFlag = config.featureFlags.createAppointmentEnabled
+  const originalOtherEteFlag = config.featureFlags.otherEteTabEnabled
 
   const paginationParams = {
     page: 1,
@@ -70,10 +71,12 @@ describe('SessionsController', () => {
 
   afterEach(() => {
     config.featureFlags.createAppointmentEnabled = originalAppointmentFeatureFlag
+    config.featureFlags.otherEteTabEnabled = originalOtherEteFlag
   })
 
   beforeEach(() => {
     jest.resetAllMocks()
+    config.featureFlags.otherEteTabEnabled = true
     sessionsController = new SessionsController(auditService, providerService, sessionService, referenceDataService)
     pageMock.mockImplementation(() => {
       return {
@@ -167,6 +170,11 @@ describe('SessionsController', () => {
             href: pathWithQuery(paths.sessions.inductions({}), query),
             active: false,
           },
+          {
+            text: 'ETE outside Community Campus',
+            href: pathWithQuery(paths.sessions.otherEte({}), query),
+            active: false,
+          },
         ],
       })
     })
@@ -230,6 +238,11 @@ describe('SessionsController', () => {
           {
             text: 'Inductions',
             href: pathWithQuery(paths.sessions.inductions({}), query),
+            active: false,
+          },
+          {
+            text: 'ETE outside Community Campus',
+            href: pathWithQuery(paths.sessions.otherEte({}), query),
             active: false,
           },
         ],
@@ -324,8 +337,121 @@ describe('SessionsController', () => {
             href: pathWithQuery(paths.sessions.inductions({}), query),
             active: true,
           },
+          {
+            text: 'ETE outside Community Campus',
+            href: pathWithQuery(paths.sessions.otherEte({}), query),
+            active: false,
+          },
         ],
       })
+    })
+
+    it('should render the other ETE tab with search results', async () => {
+      const username = 'test-user'
+      const formattedSessionRows = [[{ text: 'Some value' }, { text: 'Another value' }]]
+      resultTableRowsSpy.mockReturnValue(formattedSessionRows)
+
+      const sessions: PagedModelSessionSummaryDto = {
+        content: sessionSummaryFactory.buildList(2),
+        page: pagedMetadataFactory.build(),
+      }
+      sessionService.getSessions.mockResolvedValue(sessions)
+
+      const projectTypes = projectTypeFactory.buildList(2, { group: 'OTHER_ETE' })
+      referenceDataService.getProjectTypes.mockResolvedValue({ projectTypes })
+
+      const response = createMock<Response>({ locals: { user: { username } } })
+      const req: DeepMocked<Request> = createMock<Request>({ query: { provider: 'X' } })
+      const query = {
+        ...(req.query as Record<string, string>),
+        page: '0',
+      }
+
+      const requestHandler = sessionsController.search('OTHER_ETE')
+      await requestHandler(req, response, next)
+
+      expect(referenceDataService.getProjectTypes).toHaveBeenCalledWith(username, 'OTHER_ETE')
+      expect(sessionService.getSessions).toHaveBeenCalledWith({
+        startDate: '2025-12-27',
+        endDate: '2025-12-27',
+        username,
+        providerCode: 'X',
+        projectType: [projectTypes[0].code, projectTypes[1].code],
+        page: paginationParams.page,
+        sort: paginationParams.sort,
+        size: paginationParams.size,
+      })
+      expect(getPaginationRequestParamsMock).toHaveBeenCalledWith(req, paths.sessions.otherEte({}), { by: 'date' }, [
+        'date',
+        'projectName',
+        'allocatedCount',
+        'outcomeCount',
+      ])
+      expect(response.render).toHaveBeenCalledWith('sessions/index', {
+        form: {
+          ...providersAndTeams,
+          date: [],
+        },
+        sessionRows: formattedSessionRows,
+        showNoResultsMessage: false,
+        pageNumber: sessions.page.number,
+        pageSize: sessions.page.size,
+        totalElements: sessions.page.totalElements,
+        totalPages: sessions.page.totalPages,
+        hrefPrefix: 'someHrefPrefix',
+        searchPath: paths.sessions.otherEte({}),
+        subnavigationItems: [
+          {
+            text: 'Group sessions',
+            href: pathWithQuery(paths.sessions.search({}), query),
+            active: false,
+          },
+          {
+            text: 'Inductions',
+            href: pathWithQuery(paths.sessions.inductions({}), query),
+            active: false,
+          },
+          {
+            text: 'ETE outside Community Campus',
+            href: pathWithQuery(paths.sessions.otherEte({}), query),
+            active: true,
+          },
+        ],
+      })
+    })
+
+    it('should not include the other ETE tab when the other ETE tab flag is disabled', async () => {
+      config.featureFlags.otherEteTabEnabled = false
+
+      const sessions: PagedModelSessionSummaryDto = {
+        content: [],
+        page: pagedMetadataFactory.build(),
+      }
+      sessionService.getSessions.mockResolvedValue(sessions)
+
+      const req: DeepMocked<Request> = createMock<Request>({ query: {} })
+      const response = createMock<Response>()
+      const query = { page: '0' }
+
+      await sessionsController.search('GROUP')(req, response, next)
+
+      expect(response.render).toHaveBeenCalledWith(
+        'sessions/index',
+        expect.objectContaining({
+          subnavigationItems: [
+            {
+              text: 'Group sessions',
+              href: pathWithQuery(paths.sessions.search({}), query),
+              active: true,
+            },
+            {
+              text: 'Inductions',
+              href: pathWithQuery(paths.sessions.inductions({}), query),
+              active: false,
+            },
+          ],
+        }),
+      )
     })
   })
 
@@ -394,6 +520,24 @@ describe('SessionsController', () => {
       jest.spyOn(GroupSessionIndexPage, 'objectContainsSearchProperty').mockReturnValue(true)
 
       const backPath = pathWithQuery(paths.sessions.inductions({}), search)
+
+      const requestHandler = sessionsController.show()
+      const response = createMock<Response>()
+      const requestWithQuery = createMock<Request>({ query: search, params: { projectCode: '1', date: '12/34' } })
+
+      await requestHandler(requestWithQuery, response, next)
+
+      expect(response.render).toHaveBeenCalledWith('sessions/show', expect.objectContaining({ backPath }))
+    })
+
+    it('should use other ETE path on the back link when viewing an other ETE session', async () => {
+      const session = sessionFactory.build({ projectType: projectTypeFactory.build({ group: 'OTHER_ETE' }) })
+      sessionService.getSession.mockResolvedValue(session)
+
+      const search = { provider: 'provider ' }
+      jest.spyOn(GroupSessionIndexPage, 'objectContainsSearchProperty').mockReturnValue(true)
+
+      const backPath = pathWithQuery(paths.sessions.otherEte({}), search)
 
       const requestHandler = sessionsController.show()
       const response = createMock<Response>()
