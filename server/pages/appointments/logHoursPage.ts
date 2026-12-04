@@ -25,7 +25,8 @@ export default class LogHoursPage extends BaseAppointmentUpdatePage<StartAndEndT
   }
 
   protected getValidationErrors(body: StartAndEndTimeQuestionBody = {}): ValidationErrors<StartAndEndTimeQuestionBody> {
-    return StartAndEndTimeQuestion.validate(body)
+    const result = StartAndEndTimeQuestion.validate(body)
+    return result.hasErrors === true ? result.errors : {}
   }
 
   viewData(form: AppointmentOutcomeForm, query: LogHoursQuery = {}): StartAndEndTimeQuestionViewData {

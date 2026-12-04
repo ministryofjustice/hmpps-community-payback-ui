@@ -41,38 +41,44 @@ describe('StartAndEndTimeQuestion', () => {
       endTime: '17:00',
     }
 
-    it('returns no errors for a valid body', () => {
-      expect(StartAndEndTimeQuestion.validate(validBody)).toEqual({})
+    it('returns the start and end times for a valid body', () => {
+      expect(StartAndEndTimeQuestion.validate(validBody)).toEqual({ hasErrors: false, data: validBody })
     })
 
     it('returns an error when the start time is missing', () => {
       const result = StartAndEndTimeQuestion.validate({ ...validBody, startTime: undefined })
 
-      expect(result).toEqual({ startTime: { text: 'Enter a start time' } })
+      expect(result).toEqual({ hasErrors: true, errors: { startTime: { text: 'Enter a start time' } } })
     })
 
     it('returns an error when the start time is invalid', () => {
       const result = StartAndEndTimeQuestion.validate({ ...validBody, startTime: '25:00' })
 
-      expect(result).toEqual({ startTime: { text: 'Enter a valid start time, for example 09:00' } })
+      expect(result).toEqual({
+        hasErrors: true,
+        errors: { startTime: { text: 'Enter a valid start time, for example 09:00' } },
+      })
     })
 
     it('returns an error when the end time is missing', () => {
       const result = StartAndEndTimeQuestion.validate({ ...validBody, endTime: undefined })
 
-      expect(result).toEqual({ endTime: { text: 'Enter an end time' } })
+      expect(result).toEqual({ hasErrors: true, errors: { endTime: { text: 'Enter an end time' } } })
     })
 
     it('returns an error when the end time is invalid', () => {
       const result = StartAndEndTimeQuestion.validate({ ...validBody, endTime: '25:00' })
 
-      expect(result).toEqual({ endTime: { text: 'Enter a valid end time, for example 17:00' } })
+      expect(result).toEqual({
+        hasErrors: true,
+        errors: { endTime: { text: 'Enter a valid end time, for example 17:00' } },
+      })
     })
 
     it('returns an error when the end time is before the start time', () => {
       const result = StartAndEndTimeQuestion.validate({ startTime: '17:00', endTime: '09:00' })
 
-      expect(result).toEqual({ startTime: { text: 'Start time should be before 09:00' } })
+      expect(result).toEqual({ hasErrors: true, errors: { startTime: { text: 'Start time should be before 09:00' } } })
     })
   })
 })

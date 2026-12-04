@@ -1,4 +1,4 @@
-import { ValidationErrors } from '../../@types/user-defined'
+import { ValidatedDataOrValidationErrors, ValidationErrors } from '../../@types/user-defined'
 import DateTimeFormats from '../dateTimeUtils'
 import HtmlUtils from '../htmlUtils'
 
@@ -33,7 +33,9 @@ export default class StartAndEndTimeQuestion {
     )
   }
 
-  static validate(query: StartAndEndTimeQuestionBody): ValidationErrors<StartAndEndTimeQuestionBody> {
+  static validate(
+    query: StartAndEndTimeQuestionBody,
+  ): ValidatedDataOrValidationErrors<StartAndEndTimeQuestionBody, { startTime: string; endTime: string }> {
     const errors: ValidationErrors<StartAndEndTimeQuestionBody> = {}
 
     if (!query.startTime) {
@@ -48,10 +50,14 @@ export default class StartAndEndTimeQuestion {
       errors.endTime = { text: 'Enter a valid end time, for example 17:00' }
     }
 
-    if (!errors.startTime && !errors.endTime && !DateTimeFormats.timesAreOrdered(query.startTime, query.endTime)) {
-      errors.startTime = { text: `Start time should be before ${query.endTime}` }
+    if (Object.keys(errors).length > 0 || !query.startTime || !query.endTime) {
+      return { hasErrors: true, errors }
     }
 
-    return errors
+    if (!DateTimeFormats.timesAreOrdered(query.startTime, query.endTime)) {
+      return { hasErrors: true, errors: { startTime: { text: `Start time should be before ${query.endTime}` } } }
+    }
+
+    return { hasErrors: false, data: { startTime: query.startTime, endTime: query.endTime } }
   }
 }
