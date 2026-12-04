@@ -10,6 +10,8 @@ export interface ProjectsAndTeamsViewData {
   projectItems?: Array<GovUkSelectOption>
   teamItems: Array<GovUkSelectOption>
   teamCode?: string
+  providerCode?: string
+  projectTypeGroup?: ProjectTypeDto['group']
 }
 export default async ({
   projectService,
@@ -40,6 +42,8 @@ export default async ({
   if (!teamCode) {
     return {
       teamItems,
+      providerCode,
+      projectTypeGroup,
     }
   }
   const projects = await projectService.getProjects({
@@ -65,5 +69,5 @@ export default async ({
       selected: project.projectCode === projectCode,
     })
   }
-  return { teamItems, projectItems, teamCode }
+  return { teamItems, projectItems, teamCode, providerCode, projectTypeGroup }
 }

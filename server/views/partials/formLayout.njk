@@ -79,7 +79,7 @@
 
 
   <div class="govuk-grid-row">
-    <div class="{{ columnWidthClass }}">
+    <div class="{{ columnWidthClass }}" {% if datamodule %} data-module="{{datamodule}}" {% endif %}>
       {% block beforeForm %}{% endblock %}
       {% block form %}
       <form id="{{ formId }}" action="{{ updatePath }}" method="post"{% if formEnctype %} enctype="{{ formEnctype }}"{% endif %}>

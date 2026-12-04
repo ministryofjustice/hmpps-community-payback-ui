@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test'
+import { Locator, Page, expect } from '@playwright/test'
 import { Team } from '../../fixtures/testOptions'
 
 export default class ProjectQuestionsComponent {
@@ -8,7 +8,11 @@ export default class ProjectQuestionsComponent {
 
   private readonly projectFieldLocator: Locator
 
-  constructor(page: Page, chooseProjectLabel = 'Project team') {
+  constructor(
+    page: Page,
+    private readonly selectionMode: 'static' | 'dynamic',
+    chooseProjectLabel = 'Project team',
+  ) {
     this.teamFieldLocator = page.getByLabel(chooseProjectLabel)
     this.applyTeamButtonLocator = page.getByRole('button', { name: 'Select team' })
     this.projectFieldLocator = page.getByLabel('Choose project', { exact: true })
@@ -16,7 +20,14 @@ export default class ProjectQuestionsComponent {
 
   async selectProject(team: Team, projectName: string) {
     await this.teamFieldLocator.selectOption({ label: team.name })
-    await this.applyTeamButtonLocator.click()
+
+    if (this.selectionMode === 'dynamic') {
+      await expect(this.applyTeamButtonLocator).toHaveCount(0)
+    }
+    if (this.selectionMode === 'static') {
+      await this.applyTeamButtonLocator.click()
+    }
+
     await this.projectFieldLocator.selectOption({ label: projectName })
   }
 }
