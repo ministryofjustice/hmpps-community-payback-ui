@@ -49,7 +49,7 @@ describe('LogHoursPage', () => {
       const errors = { startTime: { text: 'Enter a start time' } }
       const errorSummary = [{ text: 'Enter a start time', href: '#startTime', attributes: {} }]
 
-      jest.spyOn(StartAndEndTimeQuestion, 'validate').mockReturnValue(errors)
+      jest.spyOn(StartAndEndTimeQuestion, 'validate').mockReturnValue({ hasErrors: true, errors })
       jest.spyOn(ErrorUtils, 'generateErrorSummary').mockReturnValue(errorSummary)
 
       page = new LogHoursPage()
@@ -69,7 +69,9 @@ describe('LogHoursPage', () => {
       const errors = {}
       const errorSummary: ReturnType<typeof ErrorUtils.generateErrorSummary> = []
 
-      jest.spyOn(StartAndEndTimeQuestion, 'validate').mockReturnValue(errors)
+      jest
+        .spyOn(StartAndEndTimeQuestion, 'validate')
+        .mockReturnValue({ hasErrors: false, data: { startTime: '09:00', endTime: '17:00' } })
       jest.spyOn(ErrorUtils, 'generateErrorSummary').mockReturnValue(errorSummary)
 
       page = new LogHoursPage()
