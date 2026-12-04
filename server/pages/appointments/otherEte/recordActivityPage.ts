@@ -1,5 +1,5 @@
 import { CommonUnpaidWorkDetailsDto, ContactOutcomeDto } from '../../../@types/shared'
-import { ValidationErrors } from '../../../@types/user-defined'
+import { IsoDate, ValidationErrors, ValidatedDataOrValidationErrors } from '../../../@types/user-defined'
 import { CreateAppointmentForm } from '../../../services/forms/appointmentFormService'
 import MojDateInput from '../../../forms/mojDateInput'
 import DateTimeFormats from '../../../utils/dateTimeUtils'
@@ -14,13 +14,22 @@ export type RecordActivityBody = {
   isSensitive?: 'yes'
 } & StartAndEndTimeQuestionBody
 
+export type RecordActivityData = {
+  date: IsoDate
+  attendanceOutcome: string
+  startTime: string
+  endTime: string
+  notes?: string
+  isSensitive?: 'yes'
+}
+
 export type RecordActivityContext = {
   contactOutcomes: ContactOutcomeDto[]
   unpaidWorkDetails: CommonUnpaidWorkDetailsDto[]
 }
 
 export default class RecordActivityPage {
-  static validate(query: RecordActivityBody): ValidationErrors<RecordActivityBody> {
+  static validate(query: RecordActivityBody): ValidatedDataOrValidationErrors<RecordActivityBody, RecordActivityData> {
     const errors: ValidationErrors<RecordActivityBody> = {}
 
     const dateResult = MojDateInput.validate(query.date)
@@ -44,7 +53,26 @@ export default class RecordActivityPage {
       Object.assign(errors, timesResult.errors)
     }
 
-    return errors
+    if (
+      Object.keys(errors).length === 0 &&
+      dateResult.hasErrors === false &&
+      timesResult.hasErrors === false &&
+      query.attendanceOutcome
+    ) {
+      return {
+        hasErrors: false,
+        data: {
+          date: dateResult.data.date,
+          attendanceOutcome: query.attendanceOutcome,
+          startTime: timesResult.data.startTime,
+          endTime: timesResult.data.endTime,
+          notes: query.notes,
+          isSensitive: query.isSensitive,
+        },
+      }
+    }
+
+    return { hasErrors: true, errors }
   }
 
   static viewData(
@@ -69,17 +97,17 @@ export default class RecordActivityPage {
 
   static updateFormData(
     form: CreateAppointmentForm,
-    body: RecordActivityBody,
+    data: RecordActivityData,
     contextData: RecordActivityContext,
   ): CreateAppointmentForm {
-    const contactOutcome = contextData.contactOutcomes.find(outcome => outcome.code === body.attendanceOutcome)
+    const contactOutcome = contextData.contactOutcomes.find(outcome => outcome.code === data.attendanceOutcome)
 
     return {
       ...form,
-      ...NotesUtils.formData(body),
-      date: MojDateInput.toIsoDate(body.date),
-      startTime: DateTimeFormats.padTime(body.startTime),
-      endTime: DateTimeFormats.padTime(body.endTime),
+      ...NotesUtils.formData(data),
+      date: data.date,
+      startTime: DateTimeFormats.padTime(data.startTime),
+      endTime: DateTimeFormats.padTime(data.endTime),
       contactOutcome,
     }
   }

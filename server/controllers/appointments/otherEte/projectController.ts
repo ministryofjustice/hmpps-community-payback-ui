@@ -6,10 +6,14 @@ import ProviderService from '../../../services/providerService'
 import ProjectService from '../../../services/projectService'
 import ProjectQuestions, { ProjectQuestionsBody } from '../../../utils/components/projectQuestions'
 import getProjectsAndTeams, { ProjectsAndTeamsViewData } from '../../shared/getProjectsAndTeams'
-import { ValidationErrors } from '../../../@types/user-defined'
+import { ValidatedDataOrValidationErrors } from '../../../@types/user-defined'
 import BaseOtherEteController, { OtherEteStepViewDataParams } from './baseOtherEteController'
 
-export default class ProjectController extends BaseOtherEteController<ProjectQuestionsBody, ProjectsAndTeamsViewData> {
+export default class ProjectController extends BaseOtherEteController<
+  ProjectQuestionsBody,
+  Required<ProjectQuestionsBody>,
+  ProjectsAndTeamsViewData
+> {
   protected pageName: OtherEteFormPage = 'project'
 
   protected templatePath = 'appointments/update/chooseProject'
@@ -79,16 +83,17 @@ export default class ProjectController extends BaseOtherEteController<ProjectQue
     return contextData
   }
 
-  protected validate(query: ProjectQuestionsBody): ValidationErrors<ProjectQuestionsBody> {
-    const result = ProjectQuestions.validate(query)
-    return result.hasErrors === true ? result.errors : {}
+  protected validate(
+    query: ProjectQuestionsBody,
+  ): ValidatedDataOrValidationErrors<ProjectQuestionsBody, Required<ProjectQuestionsBody>> {
+    return ProjectQuestions.validate(query)
   }
 
   protected updateForm(
     form: CreateAppointmentForm,
-    body: ProjectQuestionsBody,
+    data: Required<ProjectQuestionsBody>,
     contextData: ProjectsAndTeamsViewData,
   ): CreateAppointmentForm {
-    return ProjectQuestions.updateFormData(form, body, contextData)
+    return ProjectQuestions.updateFormData(form, data, contextData)
   }
 }

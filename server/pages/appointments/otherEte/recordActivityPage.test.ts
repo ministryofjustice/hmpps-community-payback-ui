@@ -1,3 +1,4 @@
+import { IsoDate } from '../../../@types/user-defined'
 import RecordActivityPage, { RecordActivityContext } from './recordActivityPage'
 import createAppointmentFormFactory from '../../../testutils/factories/createAppointmentFormFactory'
 import unpaidWorkDetailsFactory from '../../../testutils/factories/unpaidWorkDetailsFactory'
@@ -24,20 +25,30 @@ describe('RecordActivityPage', () => {
         .mockReturnValue({ hasErrors: false, data: { startTime: '09:00', endTime: '17:00' } })
     })
 
-    it('returns no errors for a valid body', () => {
-      expect(RecordActivityPage.validate(validBody)).toEqual({})
+    it('returns the validated data for a valid body', () => {
+      expect(RecordActivityPage.validate(validBody)).toEqual({
+        hasErrors: false,
+        data: {
+          date: '2026-01-15',
+          startTime: '09:00',
+          endTime: '17:00',
+          attendanceOutcome: 'ATTENDED',
+          notes: undefined,
+          isSensitive: undefined,
+        },
+      })
     })
 
     it('returns an error when the date is missing', () => {
       const result = RecordActivityPage.validate({ ...validBody, date: undefined })
 
-      expect(result).toEqual({ date: { text: 'Enter or select a date' } })
+      expect(result).toEqual({ hasErrors: true, errors: { date: { text: 'Enter or select a date' } } })
     })
 
     it('returns an error when the date is in the future', () => {
       const result = RecordActivityPage.validate({ ...validBody, date: '15/1/2099' })
 
-      expect(result).toEqual({ date: { text: 'Date must not be in the future' } })
+      expect(result).toEqual({ hasErrors: true, errors: { date: { text: 'Date must not be in the future' } } })
     })
 
     it('returns no start or end time errors when StartAndEndTimeQuestion succeeds', () => {
@@ -46,7 +57,7 @@ describe('RecordActivityPage', () => {
         .mockReturnValue({ hasErrors: false, data: { startTime: '09:00', endTime: '17:00' } })
       const result = RecordActivityPage.validate(validBody)
 
-      expect(result).toEqual({})
+      expect(result.hasErrors).toEqual(false)
       expect(StartAndEndTimeQuestion.validate).toHaveBeenCalledWith(validBody)
     })
 
@@ -56,8 +67,7 @@ describe('RecordActivityPage', () => {
 
       const result = RecordActivityPage.validate(validBody)
 
-      expect(result.startTime).toEqual(errors.startTime)
-      expect(result.endTime).toBeUndefined()
+      expect(result).toEqual({ hasErrors: true, errors })
     })
 
     it('returns both start and end time errors when StartAndEndTimeQuestion returns both errors', () => {
@@ -66,20 +76,22 @@ describe('RecordActivityPage', () => {
 
       const result = RecordActivityPage.validate(validBody)
 
-      expect(result.startTime).toEqual(errors.startTime)
-      expect(result.endTime).toEqual(errors.endTime)
+      expect(result).toEqual({ hasErrors: true, errors })
     })
 
     it('returns an error when no attendance outcome is selected', () => {
       const result = RecordActivityPage.validate({ ...validBody, attendanceOutcome: undefined })
 
-      expect(result).toEqual({ attendanceOutcome: { text: 'Select an attendance outcome' } })
+      expect(result).toEqual({
+        hasErrors: true,
+        errors: { attendanceOutcome: { text: 'Select an attendance outcome' } },
+      })
     })
 
     it('returns an error when the notes are invalid', () => {
       const result = RecordActivityPage.validate({ ...validBody, notes: 'a'.repeat(4001) })
 
-      expect(result).toEqual({ notes: { text: 'Notes must be 4000 characters or less' } })
+      expect(result).toEqual({ hasErrors: true, errors: { notes: { text: 'Notes must be 4000 characters or less' } } })
     })
   })
 
@@ -173,7 +185,7 @@ describe('RecordActivityPage', () => {
   })
 
   describe('updateFormData', () => {
-    it('merges the parsed date, padded times, notes and matched contact outcome into the form', () => {
+    it('merges the date, padded times, notes and matched contact outcome into the form', () => {
       const attendedOutcome = contactOutcomeFactory.build({ code: 'ATTENDED' })
       const form = createAppointmentFormFactory.build()
       const contextData: RecordActivityContext = { contactOutcomes: [attendedOutcome], unpaidWorkDetails: [] }
@@ -181,7 +193,7 @@ describe('RecordActivityPage', () => {
       const result = RecordActivityPage.updateFormData(
         form,
         {
-          date: '15/1/2026',
+          date: '2026-01-15' as IsoDate,
           startTime: '9:00',
           endTime: '17:00',
           attendanceOutcome: attendedOutcome.code,

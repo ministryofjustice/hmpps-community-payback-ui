@@ -1,12 +1,12 @@
 import type { Request, RequestHandler, Response } from 'express'
 import { NotFound } from 'http-errors'
-import PageWithValidation from '../../../pages/pageWithValidation'
+import PageWithValidatedData from '../../../pages/pageWithValidatedData'
 import { buildOtherEtePath, OtherEteFormPage } from '../../../pages/appointments/otherEte/pathMap'
 import AppointmentFormService, { CreateAppointmentForm } from '../../../services/forms/appointmentFormService'
 import OffenderService from '../../../services/offenderService'
 import AppointmentUtils from '../../../utils/appointmentUtils'
 import paths from '../../../paths'
-import { IFormPageController, ValidationErrors } from '../../../@types/user-defined'
+import { IFormPageController, ValidatedDataOrValidationErrors } from '../../../@types/user-defined'
 import { pathWithOriginalPath } from '../../../utils/utils'
 
 export type OtherEteStepViewDataParams<TContext> = {
@@ -16,7 +16,11 @@ export type OtherEteStepViewDataParams<TContext> = {
   contextData: TContext
 }
 
-export default abstract class BaseOtherEteController<TBody, TContext = unknown> implements IFormPageController {
+export default abstract class BaseOtherEteController<
+  TBody,
+  TValidated,
+  TContext = unknown,
+> implements IFormPageController {
   constructor(
     protected readonly formService: AppointmentFormService,
     protected readonly offenderService: OffenderService,
@@ -38,11 +42,11 @@ export default abstract class BaseOtherEteController<TBody, TContext = unknown> 
 
   protected abstract getStepViewData(params: OtherEteStepViewDataParams<TContext>): Promise<object>
 
-  protected abstract validate(query: TBody, contextData: TContext): ValidationErrors<unknown>
+  protected abstract validate(query: TBody, contextData: TContext): ValidatedDataOrValidationErrors<TBody, TValidated>
 
   protected abstract updateForm(
     form: CreateAppointmentForm,
-    body: unknown,
+    data: TValidated,
     contextData: TContext,
   ): CreateAppointmentForm
 
@@ -83,7 +87,7 @@ export default abstract class BaseOtherEteController<TBody, TContext = unknown> 
 
       const form = (await this.formService.getForm(formId, username)) as CreateAppointmentForm
       const contextData = await this.getContextData({ req, res, form })
-      const { errors, hasErrors, errorSummary } = PageWithValidation.validate(
+      const validationResult = PageWithValidatedData.validateUsing(
         req.body,
         (query, additionalParams) => this.validate(query, additionalParams),
         contextData,
@@ -91,18 +95,18 @@ export default abstract class BaseOtherEteController<TBody, TContext = unknown> 
 
       res.locals.audit = { subjectType: 'CRN', subjectId: form.crn }
 
-      if (hasErrors) {
+      if (validationResult.hasErrors === true) {
         const viewData = {
           ...(await this.commonViewData({ res, form, formId })),
           ...(await this.getStepViewData({ req, res, form, contextData })),
-          errors,
-          errorSummary,
+          errors: validationResult.errors,
+          errorSummary: validationResult.errorSummary,
         }
 
         return res.render(this.templatePath, viewData)
       }
 
-      const updatedForm = this.updateForm(form, req.body, contextData)
+      const updatedForm = this.updateForm(form, validationResult.data, contextData)
       await this.formService.saveForm(formId, username, updatedForm)
 
       return res.redirect(buildOtherEtePath(this.nextPage(updatedForm), formId))
