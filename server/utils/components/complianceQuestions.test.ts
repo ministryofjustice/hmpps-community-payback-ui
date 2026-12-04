@@ -80,21 +80,25 @@ describe('ComplianceQuestions', () => {
   describe('validate', () => {
     describe('when workQuality is not present', () => {
       it('should return the correct error', () => {
-        const errors = ComplianceQuestions.validate({ workQuality: null, behaviour: 'GOOD' })
+        const result = ComplianceQuestions.validate({ workQuality: null, behaviour: 'GOOD' })
 
-        expect(errors.workQuality).toEqual({
-          text: 'Select their work quality',
-        })
+        expect(result).toEqual({ hasErrors: true, errors: { workQuality: { text: 'Select their work quality' } } })
       })
     })
 
     describe('when behaviour is not present', () => {
       it('should return the correct error', () => {
-        const errors = ComplianceQuestions.validate({ behaviour: null, workQuality: 'EXCELLENT' })
+        const result = ComplianceQuestions.validate({ behaviour: null, workQuality: 'EXCELLENT' })
 
-        expect(errors.behaviour).toEqual({
-          text: 'Select their behaviour',
-        })
+        expect(result).toEqual({ hasErrors: true, errors: { behaviour: { text: 'Select their behaviour' } } })
+      })
+    })
+
+    describe('when workQuality and behaviour are present', () => {
+      it('should return them', () => {
+        const result = ComplianceQuestions.validate({ behaviour: 'GOOD', workQuality: 'EXCELLENT' })
+
+        expect(result).toEqual({ hasErrors: false, data: { behaviour: 'GOOD', workQuality: 'EXCELLENT' } })
       })
     })
   })

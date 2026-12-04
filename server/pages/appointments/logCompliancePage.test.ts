@@ -135,7 +135,7 @@ describe('LogCompliancePage', () => {
       const error = {
         text: 'Select their work quality',
       }
-      jest.spyOn(ComplianceQuestions, 'validate').mockReturnValue({ workQuality: error })
+      jest.spyOn(ComplianceQuestions, 'validate').mockReturnValue({ hasErrors: true, errors: { workQuality: error } })
 
       const { errors, hasErrors } = page.validationErrors({ workQuality: null, behaviour: 'GOOD' })
 

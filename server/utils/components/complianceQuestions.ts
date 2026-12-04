@@ -1,5 +1,9 @@
 import { AttendanceDataDto, UpdateAppointmentDto } from '../../@types/shared'
-import { GovUkRadioOrCheckboxOption, ValidationErrors } from '../../@types/user-defined'
+import {
+  GovUkRadioOrCheckboxOption,
+  ValidatedDataOrValidationErrors,
+  ValidationErrors,
+} from '../../@types/user-defined'
 import AppointmentUtils from '../appointmentUtils'
 
 export type ComplianceQuestionsBody = {
@@ -42,7 +46,9 @@ export default class ComplianceQuestions {
     }
   }
 
-  static validate(body: ComplianceQuestionsBody): ValidationErrors<ComplianceQuestionsBody> {
+  static validate(
+    body: ComplianceQuestionsBody,
+  ): ValidatedDataOrValidationErrors<ComplianceQuestionsBody, Required<ComplianceQuestionsBody>> {
     const errors: ValidationErrors<ComplianceQuestionsBody> = {}
 
     if (!body.workQuality) {
@@ -53,7 +59,11 @@ export default class ComplianceQuestions {
       errors.behaviour = { text: 'Select their behaviour' }
     }
 
-    return errors
+    if (Object.keys(errors).length > 0 || !body.workQuality || !body.behaviour) {
+      return { hasErrors: true, errors }
+    }
+
+    return { hasErrors: false, data: { workQuality: body.workQuality, behaviour: body.behaviour } }
   }
 
   static viewData(

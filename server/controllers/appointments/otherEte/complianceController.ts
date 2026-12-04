@@ -31,7 +31,8 @@ export default class ComplianceController extends BaseOtherEteController<Complia
   }
 
   protected validate(query: ComplianceQuestionsBody): ValidationErrors<ComplianceQuestionsBody> {
-    return ComplianceQuestions.validate(query)
+    const result = ComplianceQuestions.validate(query)
+    return result.hasErrors === true ? result.errors : {}
   }
 
   protected updateForm(form: CreateAppointmentForm, body: ComplianceQuestionsBody): CreateAppointmentForm {
