@@ -69,6 +69,7 @@ export class ViewAppointmentsPage {
         {
           html: HtmlUtils.getStatusTag(
             outcome ? outcome.name : 'Not entered',
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             AppointmentUtils.getStatusColour(outcome),
             true,
           ),

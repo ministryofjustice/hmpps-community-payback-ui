@@ -87,6 +87,7 @@ export default abstract class BaseAppointmentUpdatePage<TBody = unknown, TContex
     formId?: string,
     form?: AppointmentOutcomeForm,
   ) {
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const backPage = this.backPage(pathData, form)
 
     if (!backPage) {
@@ -120,6 +121,7 @@ export default abstract class BaseAppointmentUpdatePage<TBody = unknown, TContex
         pathData,
         session.appointmentSummaries,
         form.appointments ?? [],
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         formId,
       )
     }
@@ -139,6 +141,7 @@ export default abstract class BaseAppointmentUpdatePage<TBody = unknown, TContex
     formId?: string
   }): AppointmentUpdatePagePathData {
     return {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       backLink: this.backPath(pathData, originalSearch, formId, form),
       updatePath: this.updatePath(pathData, formId),
       form: formId,
@@ -150,13 +153,16 @@ export default abstract class BaseAppointmentUpdatePage<TBody = unknown, TContex
       return AppointmentUtils.appointmentHeading(appointment.offender, form.projectTypeGroup)
     }
     return {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       title: session.projectName,
       caption: 'Bulk update',
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       description: `Date: ${DateTimeFormats.isoDateToUIDate(session.date)}`,
     }
   }
 
   protected pathWithFormId(path: string, formId?: string): string {
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     return pathWithQuery(path, { form: formId })
   }
 

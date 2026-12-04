@@ -16,6 +16,7 @@ export default class ProjectIndexPage {
   static projectSummaryList(projectOutcomeSummaries: PagedModelProjectOutcomeSummaryDto, query: ProjectIndexPageInput) {
     return projectOutcomeSummaries.content.map(projectSummary => {
       const projectShowPath = `${paths.projects.show({ projectCode: projectSummary.projectCode })}`
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const projectShowPathWithQuery = pathWithQuery(projectShowPath, query)
 
       const projectLink = HtmlUtils.getAnchor(projectSummary.projectName, projectShowPathWithQuery)
@@ -40,6 +41,7 @@ export default class ProjectIndexPage {
       errors.team = { text: 'Choose a team' }
     }
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const errorSummary = generateErrorSummary(errors)
 
     return { errors, hasErrors: Object.keys(errors).length > 0, errorSummary }

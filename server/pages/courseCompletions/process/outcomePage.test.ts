@@ -24,6 +24,7 @@ describe('OutcomePage', () => {
     it('returns the next page path', () => {
       const id = '1'
       const result = page.nextPath(id, undefined)
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect(result).toBe(paths.courseCompletions.process({ page: nextPath, id }))
     })
 
@@ -31,6 +32,7 @@ describe('OutcomePage', () => {
       const id = '1'
       const form = '23'
       const result = page.nextPath(id, form)
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect(result).toBe(pathWithQuery(paths.courseCompletions.process({ page: nextPath, id }), { form }))
     })
   })
@@ -44,6 +46,7 @@ describe('OutcomePage', () => {
 
       expect(result).toEqual({
         communityCampusPerson: { name: expectedPerson },
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         backLink: `${paths.courseCompletions.process({ page: backPath, id: courseCompletion.id })}?backQuery=fromOutcome`,
         updatePath: paths.courseCompletions.process({ page: pageName, id: courseCompletion.id }),
         courseName: courseCompletion.courseName,
@@ -60,6 +63,7 @@ describe('OutcomePage', () => {
       const result = page.viewData(courseCompletion, form)
 
       expect(result.backLink).toEqual(
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         pathWithQuery(paths.courseCompletions.process({ page: backPath, id: courseCompletion.id }), {
           form,
           backQuery: 'fromOutcome',

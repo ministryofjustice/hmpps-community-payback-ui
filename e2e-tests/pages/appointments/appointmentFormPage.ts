@@ -6,6 +6,7 @@ import BasePage from '../basePage'
 export default abstract class AppointmentFormPage extends BasePage {
   readonly expect: AppointmentFormPageAssertions
 
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   readonly formHeadingLocator: Locator
 
   readonly continueButtonLocator: Locator

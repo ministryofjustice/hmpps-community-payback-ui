@@ -125,6 +125,7 @@ describe('ConfirmPage', () => {
 
       expect(result).toContainEqual({
         key: { text: 'Region' },
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         value: { text: form.provider.name },
         actions: {
           items: [{ href: buildOtherEtePath('region', formId), text: 'Change', visuallyHiddenText: 'region' }],

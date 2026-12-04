@@ -97,6 +97,7 @@ export default abstract class BaseAppointmentController<
       const pathData = { ...appointmentOrSessionParams, date: this.getDate(appointmentOrSession) }
 
       const viewData = {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         ...this.page.commonViewData({ pathData, appointmentOrSession, form, formId }),
         ...(await this.getStepViewData({
           req,
@@ -153,6 +154,7 @@ export default abstract class BaseAppointmentController<
       }
 
       const updatedForm = await this.page.updateForm(form, req.body, contextData)
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       await this.appointmentFormService.saveForm(formId, res.locals.user.username, updatedForm)
 
       return res.redirect(
@@ -183,6 +185,7 @@ export default abstract class BaseAppointmentController<
 
       if (hasErrors) {
         const viewData = {
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           ...this.page.commonViewData({ pathData, appointmentOrSession, form, formId }),
           ...(await this.getStepViewData({
             req,
@@ -202,6 +205,7 @@ export default abstract class BaseAppointmentController<
       }
 
       const updatedForm = await this.page.updateForm(form, req.body, contextData)
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       await this.appointmentFormService.saveForm(formId, res.locals.user.username, updatedForm)
 
       return res.redirect(

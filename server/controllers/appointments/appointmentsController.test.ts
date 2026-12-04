@@ -113,6 +113,7 @@ describe('AppointmentsController', () => {
       projectService.getProject.mockResolvedValue(project)
       formService.createNewAppointmentForm.mockResolvedValue({
         key: { id: formId, type: APPOINTMENT_UPDATE_FORM_TYPE },
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         data: undefined,
       })
 
@@ -175,6 +176,7 @@ describe('AppointmentsController', () => {
     it('should create a new appointment form and redirect to the choose project page', async () => {
       formService.createNewAppointmentForm.mockResolvedValue({
         key: { id: formId, type: APPOINTMENT_UPDATE_FORM_TYPE },
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         data: undefined,
       })
 
@@ -222,6 +224,7 @@ describe('AppointmentsController', () => {
 
         formService.createNewAppointmentForm.mockResolvedValue({
           key: { id: formId, type: APPOINTMENT_UPDATE_FORM_TYPE },
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           data: undefined,
         })
 
@@ -247,6 +250,7 @@ describe('AppointmentsController', () => {
 
         formService.createNewAppointmentForm.mockResolvedValue({
           key: { id: formId, type: APPOINTMENT_UPDATE_FORM_TYPE },
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           data: undefined,
         })
 

@@ -38,12 +38,14 @@ export default class ConfirmController extends BaseController<ConfirmPage> {
       const { formData, formId } = await this.getForm(req, res, true)
       const { offender } = await this.offenderService.getOffenderSummary({
         username: res.locals.user.username,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         crn: formData.crn,
       })
 
       const appointment = formData.appointmentIdToUpdate
         ? await this.appointmentService.getAppointment({
             appointmentId: formData.appointmentIdToUpdate?.toString(),
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             projectCode: formData.project,
             username: res.locals.user.username,
           })
@@ -58,6 +60,7 @@ export default class ConfirmController extends BaseController<ConfirmPage> {
         subjectId: formData.crn,
       })
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const payload = this.page.requestBody(formData, req.body, appointment?.sensitive)
       const { errors, hasErrors, errorSummary } = this.page.validationErrors(req.body)
       const preventDoubleClick = true
@@ -122,6 +125,7 @@ export default class ConfirmController extends BaseController<ConfirmPage> {
       crn: formData.crn,
       projectTypeGroup: 'ETE',
       outcomeCodes: ['NO_OUTCOME'],
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       projectCodes: [formData.project],
       fromDate: DateTimeFormats.dateObjToIsoString(new Date()),
     })
@@ -129,6 +133,7 @@ export default class ConfirmController extends BaseController<ConfirmPage> {
     const appointment = formData.appointmentIdToUpdate
       ? await this.appointmentService.getAppointment({
           appointmentId: formData.appointmentIdToUpdate?.toString(),
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           projectCode: formData.project,
           username: res.locals.user.username,
         })
@@ -138,6 +143,7 @@ export default class ConfirmController extends BaseController<ConfirmPage> {
       courseCompletionId: req.params.id,
       form: formData,
       formId,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       unpaidWorkDetails,
     })
 
@@ -159,6 +165,7 @@ export default class ConfirmController extends BaseController<ConfirmPage> {
       alertPractitionerItems,
     }
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const hoursRemaining = UnpaidWorkUtils.getRemainingEteHoursAndMinutes(formData, unpaidWorkDetails?.details)
 
     if (hoursRemaining) {

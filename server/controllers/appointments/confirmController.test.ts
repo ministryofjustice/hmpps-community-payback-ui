@@ -287,8 +287,10 @@ describe('ConfirmController', () => {
           date: form.date,
           startTime: form.startTime,
           endTime: form.endTime,
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           contactOutcomeCode: form.contactOutcome.code,
           attendanceData: form.attendanceData,
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           supervisorOfficerCode: form.supervisor.code,
           alertActive: true,
         }),
@@ -720,11 +722,14 @@ describe('ConfirmController', () => {
             sensitive: true,
             startTime: form.startTime,
             endTime: form.endTime,
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             contactOutcomeCode: form.contactOutcome.code,
             attendanceData: form.attendanceData,
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             supervisorOfficerCode: form.supervisor.code,
             notes: form.notes,
             date: appointment.date,
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             projectCode: form.project.code,
           },
           'user-name',
@@ -766,11 +771,14 @@ describe('ConfirmController', () => {
             sensitive: true,
             startTime: form.startTime,
             endTime: form.endTime,
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             contactOutcomeCode: form.contactOutcome.code,
             attendanceData: form.attendanceData,
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             supervisorOfficerCode: form.supervisor.code,
             notes: form.notes,
             date: appointment.date,
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             projectCode: form.project.code,
           },
           'user-name',
@@ -780,6 +788,7 @@ describe('ConfirmController', () => {
         expect(request.flash).toHaveBeenCalledWith('success', 'Attendance recorded on a different session. <a></a>')
         expect(HtmlUtils.getAnchor).toHaveBeenCalledWith(
           'View session',
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           paths.sessions.show({ projectCode: form.project.code, date: appointment.date }),
         )
       })
@@ -999,6 +1008,7 @@ describe('ConfirmController', () => {
 
         it.each([false, undefined, null])(
           'sends the form value if the appointment value is not true',
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           async (appointmentIsSensitive?: boolean) => {
             const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
 
@@ -1181,11 +1191,14 @@ describe('ConfirmController', () => {
                 sensitive: appointments[0].sensitive,
                 startTime: form.startTime,
                 endTime: form.endTime,
+                // strictNullChecks-todo -- From initial strictNullChecks audit
                 contactOutcomeCode: form.contactOutcome.code,
                 attendanceData: form.attendanceData,
+                // strictNullChecks-todo -- From initial strictNullChecks audit
                 supervisorOfficerCode: form.supervisor.code,
                 date: appointments[0].date,
                 notes: form.notes,
+                // strictNullChecks-todo -- From initial strictNullChecks audit
                 projectCode: form.project.code,
               },
               {
@@ -1195,11 +1208,14 @@ describe('ConfirmController', () => {
                 sensitive: appointments[1].sensitive,
                 startTime: form.startTime,
                 endTime: form.endTime,
+                // strictNullChecks-todo -- From initial strictNullChecks audit
                 contactOutcomeCode: form.contactOutcome.code,
                 attendanceData: form.attendanceData,
+                // strictNullChecks-todo -- From initial strictNullChecks audit
                 supervisorOfficerCode: form.supervisor.code,
                 date: appointments[1].date,
                 notes: form.notes,
+                // strictNullChecks-todo -- From initial strictNullChecks audit
                 projectCode: form.project.code,
               },
             ],
@@ -1493,6 +1509,7 @@ describe('ConfirmController', () => {
       })
 
       describe('bulk sensitive data', () => {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         it.each([false, undefined, null, true])('uses appointment value', async (appointmentIsSensitive?: boolean) => {
           const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
 
@@ -1561,11 +1578,14 @@ describe('ConfirmController', () => {
                 sensitive: appointment.sensitive,
                 startTime: appointment.startTime,
                 endTime: appointment.endTime,
+                // strictNullChecks-todo -- From initial strictNullChecks audit
                 contactOutcomeCode: form.contactOutcome.code,
                 attendanceData: form.attendanceData,
+                // strictNullChecks-todo -- From initial strictNullChecks audit
                 supervisorOfficerCode: form.supervisor.code,
                 date: appointment.date,
                 notes: form.notes,
+                // strictNullChecks-todo -- From initial strictNullChecks audit
                 projectCode: form.project.code,
               },
             ],
@@ -1657,6 +1677,7 @@ describe('ConfirmController', () => {
           expect(response.redirect).toHaveBeenCalledWith(nextPath)
           expect(HtmlUtils.getAnchor).toHaveBeenCalledWith(
             'View session',
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             paths.sessions.show({ projectCode: form.project.code, date: sessionDate }),
           )
         })

@@ -73,6 +73,7 @@ export default class DocumentClient extends RestClient {
           const request = superagent
             .get(`${this.config.url}${path}`)
             .agent(agent)
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             .auth(token, { type: 'bearer' })
             .timeout({ response: UPLOAD_TIMEOUT_MS })
 

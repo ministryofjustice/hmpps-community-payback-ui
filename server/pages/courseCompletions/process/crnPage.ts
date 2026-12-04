@@ -22,6 +22,7 @@ export default class CrnPage extends BaseCourseCompletionFormPage<CrnPageBody> {
   getFormData(formData: CourseCompletionForm, body: CrnPageBody): CourseCompletionForm {
     return {
       originalSearch: formData.originalSearch,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       crn: body.crn.trim(),
     }
   }
@@ -56,6 +57,7 @@ export default class CrnPage extends BaseCourseCompletionFormPage<CrnPageBody> {
 
     return pathWithQuery(paths.courseCompletions.process({ id: courseCompletionId, page: this.page }), {
       ...originalSearch,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       form: formId,
     })
   }

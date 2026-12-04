@@ -87,6 +87,7 @@ describe('NotesUtils', () => {
 
       it.each([null, undefined])(
         'should be unchecked if form `sensitive` property is null or undefined',
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         (isSensitive?: 'yes') => {
           const form = courseCompletionFormFactory.build({
             isSensitive,
@@ -406,6 +407,7 @@ describe('NotesUtils', () => {
 
     it.each([false, undefined, null])(
       'should include form sensitive value if appointment sensitive value is not true',
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       (appointmentIsSensitive?: boolean) => {
         const form = courseCompletionFormFactory.build({ isSensitive: 'yes' })
         const result = NotesUtils.requestBody(form, appointmentIsSensitive)

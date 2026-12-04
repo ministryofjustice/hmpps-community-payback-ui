@@ -50,6 +50,7 @@ export default class ProjectController extends BaseOtherEteController<ProjectQue
       projectService: this.projectService,
       providerService: this.providerService,
       projectTypeGroup: form.projectTypeGroup,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       providerCode: form.provider.code,
       teamCode,
       projectCode,

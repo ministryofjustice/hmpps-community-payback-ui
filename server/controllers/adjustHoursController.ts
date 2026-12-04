@@ -108,6 +108,7 @@ export default class AdjustHoursController {
 
       const data: CreateAdjustmentDto = {
         ...form,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         type: form.type,
         minutes: DateTimeFormats.hoursAndMinutesToMinutes(req.body.hours, req.body.minutes),
         adjustmentReasonId: req.body.reasonCode,
@@ -119,6 +120,7 @@ export default class AdjustHoursController {
       return res.redirect(
         pathWithQuery(
           paths.people.adjustHours.confirm({ crn, deliusEventNumber }),
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           { form: formId, originalPath: form.originalPath },
           { encode: true },
         ),
@@ -131,6 +133,7 @@ export default class AdjustHoursController {
       const { crn, deliusEventNumber } = req.params
 
       const formId = req.query.form?.toString()
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const form = await this.adjustmentFormService.getForm(formId, res.locals.user.username)
 
       res.locals.audit = {
@@ -172,6 +175,7 @@ export default class AdjustHoursController {
       const { crn, deliusEventNumber } = req.params
 
       const formId = req.query.form?.toString()
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const form = await this.adjustmentFormService.getForm(formId, res.locals.user.username)
 
       res.locals.audit = {
@@ -196,6 +200,7 @@ export default class AdjustHoursController {
           req,
           res,
           error,
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           adjustHoursConfirmPage.updatePath(crn, deliusEventNumber, formId),
         )
       }

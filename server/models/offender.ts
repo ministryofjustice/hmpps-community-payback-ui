@@ -24,6 +24,7 @@ export default class Offender {
   constructor(offender: OffenderDto) {
     this.isLimited = offender.objectType !== 'Full'
     this.crn = offender.crn
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     this.details = this.getOffenderDetails(offender)
     this.name = this.getName()
   }

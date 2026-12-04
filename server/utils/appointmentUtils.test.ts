@@ -33,7 +33,9 @@ describe('AppointmentUtils', () => {
           { key: { text: 'Project type' }, value: { text: appointment.projectTypeName } },
           { key: { text: 'Project' }, value: { text: appointment.projectName } },
           { key: { text: 'Time credited' }, value: { text: '3 hours 54 minutes' } },
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           { key: { text: 'Outcome' }, value: { text: appointment.contactOutcome.name } },
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           { key: { text: 'Notes' }, value: { html: AppointmentUtils.formatNotesAsHtml(appointment.notes) } },
         ],
       })
@@ -66,6 +68,7 @@ describe('AppointmentUtils', () => {
 
     it.each([null, undefined])(
       'returns empty text if minutesCredited is null or undefined',
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       (minutesCredited?: number) => {
         const appointment = appointmentSummaryFactory.build({ minutesCredited })
         const result = AppointmentUtils.appointmentCard(appointment)
@@ -274,6 +277,7 @@ describe('AppointmentUtils', () => {
     ])('maps %s to its description', (group, description) => {
       expect(
         AppointmentUtils.appointmentTypeDescriptions[
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           group as keyof typeof AppointmentUtils.appointmentTypeDescriptions
         ],
       ).toEqual(description)

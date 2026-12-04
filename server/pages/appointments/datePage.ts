@@ -29,6 +29,7 @@ export default class DatePage extends BaseAppointmentUpdatePage<DateBody> {
   getForm(data: AppointmentOutcomeForm, body: DateBody = {}): AppointmentOutcomeForm {
     return {
       ...data,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       date: MojDateInput.toIsoDate(body.date),
     }
   }
@@ -58,6 +59,7 @@ export default class DatePage extends BaseAppointmentUpdatePage<DateBody> {
   }
 
   protected backPage(_pathData: AppointmentOrSessionParams): AppointmentFormPage {
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     return undefined
   }
 
@@ -93,11 +95,13 @@ export default class DatePage extends BaseAppointmentUpdatePage<DateBody> {
 
       if (offenderSummary.unpaidWorkDetails.length === 1) {
         const params = { projectCode, date }
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         return this.pathWithFormId(paths[pathNamespace].create.findAPerson(params), formId)
       }
 
       const params = { projectCode, date, crn: selectedCrn }
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       return this.pathWithFormId(paths[pathNamespace].create.requirement(params), formId)
     }
 

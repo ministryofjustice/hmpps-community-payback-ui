@@ -20,6 +20,7 @@ export type AppointmentActionCellParams = {
 export default class SessionUtils {
   static sessionResultTableRows(sessions: PagedModelSessionSummaryDto, query: GroupSessionIndexPageInput) {
     return sessions.content.map(session => {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const showPath = SessionUtils.getSessionPath(session, query)
       const projectLink = HtmlUtils.getAnchor(session.projectName, showPath)
 
@@ -47,6 +48,7 @@ export default class SessionUtils {
           classes: 'cpb-td-white-space-nowrap',
         },
         { text: DateTimeFormats.totalMinutesToHumanReadableHoursAndMinutes(minutesRemaining) },
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         { html: AppointmentUtils.getStatusTag(appointment.contactOutcome) },
         SessionUtils.getAppointmentActionCell({
           appointmentId: appointment.id,
@@ -67,6 +69,7 @@ export default class SessionUtils {
     query?: Record<string, string>,
   ) {
     const { date, projectCode } = appointmentOrSession
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     return pathWithQuery(paths.sessions.show({ projectCode, date }), query)
   }
 
@@ -106,6 +109,7 @@ export default class SessionUtils {
     selectedAppointments: AppointmentOutcomeForm['appointments'],
     formId: string,
   ): GovUkSummaryList {
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const ids = selectedAppointments.map(appointment => appointment.id)
     const rows = appointmentSummaries
       .filter(appointment => ids.includes(appointment.id))
@@ -126,6 +130,7 @@ export default class SessionUtils {
             {
               href: pathWithQuery(
                 paths.sessions.update({
+                  // strictNullChecks-todo -- From initial strictNullChecks audit
                   date: pathData.date,
                   projectCode: pathData.projectCode,
                   page: 'select-people',

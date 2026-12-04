@@ -17,6 +17,7 @@ describe('ComplianceQuestions', () => {
 
     it('returns only work quality answer when behaviour is not present', () => {
       const form = appointmentOutcomeFormFactory.build({
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         attendanceData: attendanceDataFactory.build({ workQuality: 'GOOD', behaviour: null }),
       })
 
@@ -27,6 +28,7 @@ describe('ComplianceQuestions', () => {
 
     it('returns only behaviour answer when work quality is not present', () => {
       const form = appointmentOutcomeFormFactory.build({
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         attendanceData: attendanceDataFactory.build({ workQuality: null, behaviour: 'EXCELLENT' }),
       })
 
@@ -37,6 +39,7 @@ describe('ComplianceQuestions', () => {
 
     it('returns an empty string when neither is present', () => {
       const form = appointmentOutcomeFormFactory.build({
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         attendanceData: attendanceDataFactory.build({ workQuality: null, behaviour: null }),
       })
 
@@ -80,6 +83,7 @@ describe('ComplianceQuestions', () => {
   describe('validate', () => {
     describe('when workQuality is not present', () => {
       it('should return the correct error', () => {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         const errors = ComplianceQuestions.validate({ workQuality: null, behaviour: 'GOOD' })
 
         expect(errors.workQuality).toEqual({
@@ -90,6 +94,7 @@ describe('ComplianceQuestions', () => {
 
     describe('when behaviour is not present', () => {
       it('should return the correct error', () => {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         const errors = ComplianceQuestions.validate({ behaviour: null, workQuality: 'EXCELLENT' })
 
         expect(errors.behaviour).toEqual({
@@ -103,6 +108,7 @@ describe('ComplianceQuestions', () => {
     describe('workQuality', () => {
       it('should return items for workQuality without checked answer from form', async () => {
         const form = appointmentOutcomeFormFactory.build({
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           attendanceData: attendanceDataFactory.build({ workQuality: null }),
         })
 
@@ -136,6 +142,7 @@ describe('ComplianceQuestions', () => {
 
     describe('behaviour', () => {
       it('should return items for behaviour without checked answer from form', async () => {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         const form = appointmentOutcomeFormFactory.build({ attendanceData: { behaviour: null } })
 
         const result = ComplianceQuestions.viewData(form, {})

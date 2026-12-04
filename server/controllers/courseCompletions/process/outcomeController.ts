@@ -45,6 +45,7 @@ export default class OutcomeController extends BaseController<OutcomePage> {
   }: StepViewDataParams): Promise<ViewData> {
     const appointment = formData.appointmentIdToUpdate
       ? await this.appointmentService.getAppointment({
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           projectCode: formData.project,
           appointmentId: formData.appointmentIdToUpdate?.toString(),
           username: res.locals.user.username,
@@ -66,6 +67,7 @@ export default class OutcomeController extends BaseController<OutcomePage> {
 
     const { unpaidWorkDetails } = await this.offenderService.getOffenderSummary({
       username: res.locals.user.username,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       crn: formData.crn,
     })
 

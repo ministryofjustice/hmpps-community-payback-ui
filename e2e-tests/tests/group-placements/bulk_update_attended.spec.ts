@@ -42,6 +42,7 @@ test('Bulk update a group session => attended', async ({ page, deliusUser, team,
   const attendanceOutcomePage = await completeChooseProject(page, chooseProjectPage)
 
   const logHoursPage = await completeAttendedCompliedOutcome(page, attendanceOutcomePage)
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   await logHoursPage.enterStartAndEndTime(project.availability)
   await logHoursPage.continue()
 
@@ -51,6 +52,7 @@ test('Bulk update a group session => attended', async ({ page, deliusUser, team,
   await confirmPage.expect.toBeOnThePage()
 
   await confirmPage.expect.toShowSelectedPeople(session.peopleOnProbation)
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   await confirmPage.expect.toShowAnswers(team.supervisor, project.availability)
   await confirmPage.expect.toShowOutcome('Attended \u2013 complied')
   await confirmPage.expect.toShowComplianceAnswer()
@@ -73,7 +75,9 @@ test('Bulk update a group session => attended', async ({ page, deliusUser, team,
       projectName: project.name,
       popCrn: person.crn,
       popName: person.getDisplayName(),
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       startTime: project.availability.startTime,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       endTime: project.availability.endTime,
       outcome: 'Attended - Complied',
       hoursCredited: '4:00',

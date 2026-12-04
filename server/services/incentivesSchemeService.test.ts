@@ -6,6 +6,7 @@ import incentivesSchemeMetadataFactory from '../testutils/factories/incentivesSc
 jest.mock('../data/incentivesSchemeClient')
 
 describe('IncentivesSchemeService', () => {
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   const incentivesSchemeClient = new IncentivesSchemeClient(null) as jest.Mocked<IncentivesSchemeClient>
   let incentivesSchemeService: IncentivesSchemeService
 

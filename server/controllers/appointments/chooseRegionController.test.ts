@@ -96,6 +96,7 @@ describe('ChooseRegionController', () => {
         'name',
         'code',
         'Choose region',
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         form.provider.code,
       )
       expect(response.render).toHaveBeenCalledWith('appointments/update/chooseRegion', {
@@ -208,6 +209,7 @@ describe('ChooseRegionController', () => {
         'name',
         'code',
         'Choose region',
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         form.provider.code,
       )
       expect(response.render).toHaveBeenCalledWith('appointments/update/chooseRegion', {

@@ -153,6 +153,7 @@ describe('RequirementController', () => {
         { text: 'Error 2', href: '#2', attributes: { 'some-attr': 'value' } },
       ]
       const errors = { deliusEventNumber: { text: 'Error' } }
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       page.validationErrors.mockReturnValue({ hasErrors: true, errors, errorSummary })
 
       const request = createMock<Request>({ params: { id: '1' }, query: { form: '12' } })
