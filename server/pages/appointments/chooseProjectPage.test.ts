@@ -79,7 +79,7 @@ describe('ChooseProjectPage', () => {
       }
       const errorSummary = [{ text: 'Select a project', href: '#project', attributes: { prop: '' } }]
 
-      jest.spyOn(SelectProjectComponent, 'getValidationErrors').mockReturnValue(errors)
+      jest.spyOn(SelectProjectComponent, 'validate').mockReturnValue({ hasErrors: true, errors })
       jest.spyOn(ErrorUtils, 'generateErrorSummary').mockReturnValue(errorSummary)
 
       const page = new ChooseProjectPage()
@@ -97,7 +97,9 @@ describe('ChooseProjectPage', () => {
       const errors = {}
       const errorSummary: ReturnType<typeof ErrorUtils.generateErrorSummary> = []
 
-      jest.spyOn(SelectProjectComponent, 'getValidationErrors').mockReturnValue(errors)
+      jest
+        .spyOn(SelectProjectComponent, 'validate')
+        .mockReturnValue({ hasErrors: false, data: { team: 'TEAM-1', project: 'PROJECT-1' } })
       jest.spyOn(ErrorUtils, 'generateErrorSummary').mockReturnValue(errorSummary)
 
       const page = new ChooseProjectPage()
