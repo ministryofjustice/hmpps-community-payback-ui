@@ -29,7 +29,8 @@
     "test:e2e:local:ui": "script/generate-e2e-env.sh && npm run test:e2e:local -- --ui",
     "clean": "rm -rf dist test_results",
     "rebuild": "npm run clean && npm i && npm run build",
-    "setup": "npm ci && hmpps-npm-script-run-allowlist"
+    "setup": "npm ci && hmpps-npm-script-run-allowlist",
+    "strict-null-checks": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON script/strict-null-checks-markers.ts"
   },
   "engines": {
     "node": "^26",
