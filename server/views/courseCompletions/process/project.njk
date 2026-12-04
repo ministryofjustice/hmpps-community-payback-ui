@@ -3,15 +3,41 @@
 
 {% set pageTitle = 'Match with a project' %}
 
+{% set datamodule="cpb-project-team" %}
+
 {% block beforeForm %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
       <h2>Add project details</h2>
       <p>Select the project team and project name to match the course record in nDelius.</p>
-
-      {% include "../../partials/selectProject/_projectTeamInput.njk" %}
+      <form action="{{ updatePath }}" method="get" class="govuk-!-margin-bottom-5" id="filter-project-team-no-js">
+        <input type="hidden" name="form" value="{{ form }}">
+        <div class="search-and-filter__row">
+          {% include "../../partials/selectProject/_projectTeamInput.njk" %}
+          {{ govukButton({
+            "text": "Select team",
+            preventDoubleClick: true,
+            classes: "govuk-button--secondary"
+          }) }}
+        </div>
+      </form>
     </div>
   </div>
+
+  <template id="filter-project-team-js">
+      <div class="govuk-grid-row">
+          <div class="govuk-grid-column-full">
+              <form action="{{ updatePath }}" method="get" class="govuk-!-margin-bottom-5" id="filter-project-team-js-form">
+                  <input type="hidden" name="provider" id="provider" value="{{ providerCode }}" />
+                  <input type="hidden" name="projectType" id="projectType" value="{{ projectTypeGroup }}" />
+                  <div class="search-and-filter__row">
+                      {% include "../../partials/selectProject/_projectTeamInput.njk" %}
+                  </div>
+              </form>
+          </div>
+      </div>
+      {% include "../../partials/selectProject/_projectInput.njk" %}
+  </template>
 {% endblock %}
 
 {% block formContent %}
