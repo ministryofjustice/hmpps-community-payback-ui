@@ -1,4 +1,5 @@
 import paths from '../../server/paths'
+import { handleError, buildOption } from './utils'
 
 const config = {
   moduleName: 'cpb-project-team',
@@ -92,18 +93,6 @@ async function populateProjectsForTeam(providerCode, teamCode, projectSelect, pr
       }
     })
     .catch(_ => handleError())
-}
-
-function handleError() {
-  window.location.href = paths.error.pattern
-  return null
-}
-
-function buildOption(item) {
-  const option = document.createElement('option')
-  option.value = item.value
-  option.text = item.text
-  return option
 }
 
 function replaceTeamForm(teamForm) {

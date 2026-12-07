@@ -1,4 +1,5 @@
 import paths from '../../server/paths'
+import { handleError, buildOption } from './utils'
 
 const config = {
   moduleName: 'cpb-team-filter',
@@ -69,18 +70,6 @@ async function populateTeamsForRegion(providerCode, teamSelect) {
       }
     })
     .catch(_ => handleError())
-}
-
-function handleError() {
-  window.location.href = paths.error.pattern
-  return null
-}
-
-function buildOption(item) {
-  const option = document.createElement('option')
-  option.value = item.value
-  option.text = item.text
-  return option
 }
 
 function replaceProviderForm(fallbackProviderSelect) {
