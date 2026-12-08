@@ -416,7 +416,7 @@ describe('ViewAppointmentsPage', () => {
     })
   })
 
-  describe('incentivesSchemeTableArgs', () => {
+  describe('incentivesSchemeSummaryListArgs', () => {
     it('returns the correct arguments', () => {
       const details = incentivesSchemeDetailsFactory.build({
         currentDiscount: 'PT20M',
@@ -434,94 +434,51 @@ describe('ViewAppointmentsPage', () => {
       })
 
       const expected = {
-        caption: 'Incentives scheme details',
-        captionClasses: 'govuk-table__caption--m',
-        firstCellIsHeader: true,
         rows: [
-          [
-            {
-              text: 'Current discount',
-            },
-            {
-              text: '20 minutes',
-            },
-          ],
-          [
-            {
-              text: 'Projected discount',
-            },
-            {
-              text: '5 hours 10 minutes',
-            },
-          ],
-          [
-            {
-              text: 'Qualifying threshold',
-            },
-            {
-              text: '1 hour',
-            },
-          ],
-          [
-            {
-              text: 'Qualifying time worked',
-            },
-            {
-              text: '2 hours 3 minutes',
-            },
-          ],
-          [
-            {
-              text: 'Status',
-            },
-            {
-              text: 'DISQUALIFIED',
-            },
-          ],
-          [
-            {
-              text: 'Total requirement',
-            },
-            {
-              text: '50 hours',
-            },
-          ],
-          [
-            {
-              text: 'Total time worked',
-            },
-            {
-              text: '4 hours 20 minutes',
-            },
-          ],
-          [
-            {
-              text: 'Discount percentage',
-            },
-            {
-              text: '30%',
-            },
-          ],
-          [
-            {
-              text: 'Maximum discount percentage',
-            },
-            {
-              text: '15%',
-            },
-          ],
-          [
-            {
-              text: 'Qualifying threshold percentage',
-            },
-            {
-              text: '50%',
-            },
-          ],
+          {
+            key: { text: 'Current discount' },
+            value: { text: '20 minutes' },
+          },
+          {
+            key: { text: 'Projected discount' },
+            value: { text: '5 hours 10 minutes' },
+          },
+          {
+            key: { text: 'Qualifying threshold' },
+            value: { text: '1 hour' },
+          },
+          {
+            key: { text: 'Qualifying time worked' },
+            value: { text: '2 hours 3 minutes' },
+          },
+          {
+            key: { text: 'Status' },
+            value: { text: 'DISQUALIFIED' },
+          },
+          {
+            key: { text: 'Total requirement' },
+            value: { text: '50 hours' },
+          },
+          {
+            key: { text: 'Total time worked' },
+            value: { text: '4 hours 20 minutes' },
+          },
+          {
+            key: { text: 'Discount percentage' },
+            value: { text: '30%' },
+          },
+          {
+            key: { text: 'Maximum discount percentage' },
+            value: { text: '15%' },
+          },
+          {
+            key: { text: 'Qualifying threshold percentage' },
+            value: { text: '50%' },
+          },
         ],
       }
 
-      const actual = ViewAppointmentsPage.incentivesSchemeTableArgs(details, metadata)
+      const actual = ViewAppointmentsPage.incentivesSchemeSummaryListArgs(details, metadata)
 
       expect(actual).toEqual(expected)
     })

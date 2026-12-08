@@ -200,100 +200,57 @@ export class ViewAppointmentsPage {
   }
 
   /**
-   * The arguments to pass to the govukTable Nunjucks macro for the "Incentives Scheme details" table.
+   * The arguments to pass to the govukSummaryList Nunjucks macro for the "Incentives Scheme details" summary list.
    *
    * Note that this does not check the `incentivesSchemeEnabled` feature flag; doing so is the responsibility of
    * callers.
    */
-  static incentivesSchemeTableArgs(
+  static incentivesSchemeSummaryListArgs(
     details: IncentivesSchemeDetails,
     metadata: IncentivesSchemeMetadata,
   ): Record<string, unknown> | undefined {
     return {
-      caption: 'Incentives scheme details',
-      captionClasses: 'govuk-table__caption--m',
-      firstCellIsHeader: true,
       rows: [
-        [
-          {
-            text: 'Current discount',
-          },
-          {
-            text: DateTimeFormats.isoDurationToHumanReadable(details.currentDiscount),
-          },
-        ],
-        [
-          {
-            text: 'Projected discount',
-          },
-          {
-            text: DateTimeFormats.isoDurationToHumanReadable(details.projectedDiscount),
-          },
-        ],
-        [
-          {
-            text: 'Qualifying threshold',
-          },
-          {
-            text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingThreshold),
-          },
-        ],
-        [
-          {
-            text: 'Qualifying time worked',
-          },
-          {
-            text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingTimeWorked),
-          },
-        ],
-        [
-          {
-            text: 'Status',
-          },
-          {
-            text: details.status,
-          },
-        ],
-        [
-          {
-            text: 'Total requirement',
-          },
-          {
-            text: DateTimeFormats.isoDurationToHumanReadable(details.totalRequirement),
-          },
-        ],
-        [
-          {
-            text: 'Total time worked',
-          },
-          {
-            text: DateTimeFormats.isoDurationToHumanReadable(details.totalTimeWorked),
-          },
-        ],
-        [
-          {
-            text: 'Discount percentage',
-          },
-          {
-            text: metadata.discountPercentage,
-          },
-        ],
-        [
-          {
-            text: 'Maximum discount percentage',
-          },
-          {
-            text: metadata.maximumDiscountPercentage,
-          },
-        ],
-        [
-          {
-            text: 'Qualifying threshold percentage',
-          },
-          {
-            text: metadata.qualifyingThresholdPercentage,
-          },
-        ],
+        {
+          key: { text: 'Current discount' },
+          value: { text: DateTimeFormats.isoDurationToHumanReadable(details.currentDiscount) },
+        },
+        {
+          key: { text: 'Projected discount' },
+          value: { text: DateTimeFormats.isoDurationToHumanReadable(details.projectedDiscount) },
+        },
+        {
+          key: { text: 'Qualifying threshold' },
+          value: { text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingThreshold) },
+        },
+        {
+          key: { text: 'Qualifying time worked' },
+          value: { text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingTimeWorked) },
+        },
+        {
+          key: { text: 'Status' },
+          value: { text: details.status },
+        },
+        {
+          key: { text: 'Total requirement' },
+          value: { text: DateTimeFormats.isoDurationToHumanReadable(details.totalRequirement) },
+        },
+        {
+          key: { text: 'Total time worked' },
+          value: { text: DateTimeFormats.isoDurationToHumanReadable(details.totalTimeWorked) },
+        },
+        {
+          key: { text: 'Discount percentage' },
+          value: { text: metadata.discountPercentage },
+        },
+        {
+          key: { text: 'Maximum discount percentage' },
+          value: { text: metadata.maximumDiscountPercentage },
+        },
+        {
+          key: { text: 'Qualifying threshold percentage' },
+          value: { text: metadata.qualifyingThresholdPercentage },
+        },
       ],
     }
   }

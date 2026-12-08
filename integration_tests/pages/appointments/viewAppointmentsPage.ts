@@ -9,6 +9,7 @@ import Offender from '../../../server/models/offender'
 import paths from '../../../server/paths'
 import DateTimeFormats from '../../../server/utils/dateTimeUtils'
 import DataTableComponent from '../components/datatableComponent'
+import SummaryListComponent from '../components/summaryListComponent'
 import UnpaidWorkHoursCardsComponent from '../components/unpaidWorkHoursCardsComponent'
 import Page from '../page'
 
@@ -19,15 +20,14 @@ export default class ViewAppointmentsPage extends Page {
 
   adjustmentsList: DataTableComponent
 
+  incentivesSchemeDetails: SummaryListComponent
+
   constructor(offender: Offender) {
     super(offender.name)
-
-    // This page has two tables: the incentives scheme list, and either the appointments list or the adjustments list
-    // (depending on the tab). Disambiguate the former from the latter by picking text unique to one of the latter.
-    this.appointmentsList = new DataTableComponent('Attendance')
-    this.adjustmentsList = new DataTableComponent('Reason')
-
+    this.appointmentsList = new DataTableComponent()
+    this.adjustmentsList = new DataTableComponent()
     this.unpaidWorkHoursCards = new UnpaidWorkHoursCardsComponent()
+    this.incentivesSchemeDetails = new SummaryListComponent()
   }
 
   static visit(
@@ -123,13 +123,10 @@ export default class ViewAppointmentsPage extends Page {
       ['Qualifying threshold percentage', metadata.qualifyingThresholdPercentage],
     ]
 
-    cy.contains('Incentives scheme details')
-      .parents('table')
-      .within(() => {
-        expectedRowValues.forEach(([header, value]) => {
-          cy.contains('th', header).siblings('td').should('have.text', value)
-        })
-      })
+    cy.get('h2').should('contain.text', 'Incentives scheme details')
+    expectedRowValues.forEach(([label, value]) => {
+      this.incentivesSchemeDetails.getValueWithLabel(label, { exact: true }).should('contain.text', value)
+    })
   }
 
   shouldHaveChangeLink() {
