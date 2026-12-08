@@ -1,0 +1,11 @@
+.metadata {
+  &__updated {
+    color: govuk-colour("black", $variant: "tint-25");
+  }
+}
+
+.govuk-grid-column-full:has(.metadata) {
+  .govuk-summary-card {
+    margin-bottom: 10px;
+  }
+}

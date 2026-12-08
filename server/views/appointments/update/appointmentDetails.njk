@@ -88,8 +88,15 @@
         },
         rows: projectItems
       }) }}
+
+      {% if lastUpdatedBy %}
+        <p class="metadata metadata__updated govuk-body-s govuk-!-margin-bottom-5">
+          Last updated by: {{ lastUpdatedBy }}
+        </p>
+      {% endif %}
     </div>
   </div>
+
 
   {% if timeItems.length %}
     <div class="govuk-grid-row">
