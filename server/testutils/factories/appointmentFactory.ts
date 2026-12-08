@@ -35,5 +35,5 @@ export default Factory.define<AppointmentDto>(() => ({
   alertActive: faker.datatype.boolean(),
   pickUpData: pickupDataFactory.build(),
   adjustments: adjustmentFactory.buildList(3),
-  lastUpdatedBy: faker.internet.email(),
+  lastUpdatedBy: faker.person.fullName(),
 }))
