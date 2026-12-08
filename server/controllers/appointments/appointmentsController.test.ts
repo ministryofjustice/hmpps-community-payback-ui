@@ -1372,7 +1372,7 @@ describe('AppointmentsController', () => {
         jest.replaceProperty(config, 'featureFlags', { ...config.featureFlags, incentivesSchemeEnabled: false })
       })
 
-      it('does not call the incentives scheme API and does not populate incentivesSchemeTableArgs', async () => {
+      it('does not call the incentives scheme API and does not populate the incentives scheme sections', async () => {
         const req = createMock<Request>({
           params: { crn, deliusEventNumber, appointmentSection: 'upcoming' },
           query: {},
@@ -1387,7 +1387,8 @@ describe('AppointmentsController', () => {
         expect(response.render).toHaveBeenCalledWith(
           'appointments/show',
           expect.objectContaining({
-            incentivesSchemeTableArgs: undefined,
+            incentivesSchemeConsolidatedSummaryListArgs: undefined,
+            incentivesSchemeSections: undefined,
           }),
         )
       })
@@ -1398,7 +1399,7 @@ describe('AppointmentsController', () => {
         jest.replaceProperty(config, 'featureFlags', { ...config.featureFlags, incentivesSchemeEnabled: true })
       })
 
-      it('populates incentivesSchemeTableArgs', async () => {
+      it('populates the incentives scheme sections', async () => {
         const req = createMock<Request>({
           params: { crn, deliusEventNumber, appointmentSection: 'upcoming' },
           query: {},
@@ -1416,7 +1417,8 @@ describe('AppointmentsController', () => {
         expect(response.render).toHaveBeenCalledWith(
           'appointments/show',
           expect.objectContaining({
-            incentivesSchemeTableArgs: expect.anything(),
+            incentivesSchemeConsolidatedSummaryListArgs: expect.anything(),
+            incentivesSchemeSections: expect.anything(),
           }),
         )
       })

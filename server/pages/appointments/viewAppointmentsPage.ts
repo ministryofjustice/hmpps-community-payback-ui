@@ -16,7 +16,7 @@ import {
 import config from '../../config'
 import paths from '../../paths'
 import AppointmentUtils from '../../utils/appointmentUtils'
-import DateTimeFormats from '../../utils/dateTimeUtils'
+import DateTimeFormats, { HoursAndBelowDuration } from '../../utils/dateTimeUtils'
 import HtmlUtils from '../../utils/htmlUtils'
 import sortHeader from '../../utils/sortHeader'
 import { pathWithOriginalPath } from '../../utils/utils'
@@ -47,6 +47,58 @@ interface IncentivesSchemePresenter {
   status: { label: string; colour: GovUkStatusTagColour }
   /** The rows to show after the status row, in display order. */
   rows: Array<{ label: string; value: string }>
+}
+
+/**
+ * Indicates an Incentives Scheme data point that the requirements say we should have, but which the API doesn't expose.
+ */
+const DATA_NOT_AVAILABLE: unique symbol = Symbol('DATA_NOT_AVAILABLE')
+
+/**
+ * The Incentives Scheme data as our business and product colleagues think about it: a set of data points that exist
+ * independently of each other, grouped by the epic that introduces them. Based on the epics under
+ * https://dsdmoj.atlassian.net/wiki/spaces/CP1/folder/6376488976.
+ *
+ * The Incentives Scheme API isn't structured around these data points (for example, it potentially collapses several
+ * of them into a single `status`), so `incentivesSchemeDataPoints` is responsible for interpreting the API response.
+ */
+interface IncentivesSchemeDataPoints {
+  /** https://dsdmoj.atlassian.net/wiki/spaces/CP1/pages/6375964711/Determine+Incentives+Scheme+eligibility */
+  eligibility: {
+    unpaidWorkRequirementEligibility: 'IN_SCOPE' | 'OUT_OF_SCOPE'
+  }
+
+  /** https://dsdmoj.atlassian.net/wiki/spaces/CP1/pages/6378979332/Calculate+Incentives+Scheme+parameters */
+  parameters: {
+    sentencedHoursInScope: typeof DATA_NOT_AVAILABLE
+    qualificationPoint: HoursAndBelowDuration
+    maximumCredits: typeof DATA_NOT_AVAILABLE
+  }
+
+  /** https://dsdmoj.atlassian.net/wiki/spaces/CP1/pages/6379110401/Assess+Incentives+Scheme+compliance */
+  compliance: {
+    compliancePosition: 'COMPLIANT' | 'NON_COMPLIANT'
+  }
+
+  /** https://dsdmoj.atlassian.net/wiki/spaces/CP1/pages/6382060074/Track+qualification+progress */
+  qualificationProgress: {
+    cumulativeQualifyingHours: HoursAndBelowDuration
+    reachedQualificationPoint: boolean
+  }
+
+  /** https://dsdmoj.atlassian.net/wiki/spaces/CP1/pages/6382125516/Calculate+and+credit+Incentives+discounts */
+  discounts: {
+    discountEarnedPerActivity: typeof DATA_NOT_AVAILABLE
+    cumulativeDiscountsEarned: HoursAndBelowDuration
+  }
+}
+
+/**
+ * A section of the Incentives Scheme display: a heading followed by a summary list.
+ */
+interface IncentivesSchemeSection {
+  heading: string
+  summaryListArgs: Record<string, unknown>
 }
 
 export class ViewAppointmentsPage {
@@ -368,29 +420,136 @@ export class ViewAppointmentsPage {
   }
 
   /**
-   * The arguments to pass to the govukTable Nunjucks macro for the "Incentives Scheme details" table.
+   * The arguments to pass to the govukSummaryList Nunjucks macro for the consolidated Incentives Scheme details summary
+   * list.
    *
    * Note that this does not check the `incentivesSchemeEnabled` feature flag; doing so is the responsibility of
    * callers.
    */
-  static incentivesSchemeTableArgs(
+  static incentivesSchemeConsolidatedSummaryListArgs(
     details: IncentivesSchemeDetails,
     metadata: IncentivesSchemeMetadata,
   ): Record<string, unknown> {
     const presenter = ViewAppointmentsPage.incentivesSchemePresenter(details, metadata)
 
     return {
-      caption: 'Incentives scheme details',
-      captionClasses: 'govuk-table__caption--m',
-      firstCellIsHeader: true,
       rows: [
-        [
-          { text: 'Status' },
+        {
+          key: { text: 'Status' },
           // "Completing qualifying hours" wraps so unset the max width (let's wait for actual designs on this)
-          { html: HtmlUtils.getStatusTag(presenter.status.label, presenter.status.colour, true) },
-        ],
-        ...presenter.rows.map(({ label, value }) => [{ text: label }, { text: value }]),
+          value: { html: HtmlUtils.getStatusTag(presenter.status.label, presenter.status.colour, true) },
+        },
+        ...presenter.rows.map(({ label, value }) => ({ key: { text: label }, value: { text: value } })),
       ],
     }
+  }
+
+  private static incentivesSchemeDataPoints(details: IncentivesSchemeDetails): IncentivesSchemeDataPoints {
+    const parseDuration = (isoDuration: string): HoursAndBelowDuration => {
+      const duration = Temporal.Duration.from(isoDuration)
+      DateTimeFormats.assertDurationIsHoursAndBelow(duration)
+      return duration
+    }
+
+    const qualifyingTimeWorked = parseDuration(details.qualifyingTimeWorked)
+    const qualifyingThreshold = parseDuration(details.qualifyingThreshold)
+
+    return {
+      eligibility: {
+        // TODO: Confirm that we're interpreting the API correctly here, i.e. that INELIGIBLE is the only status in which
+        // the requirement is out of scope, and that other statuses aren't hiding scenarios in which it's out of scope
+        // (e.g. if the person on probation becomes non-compliant).
+        unpaidWorkRequirementEligibility: details.status === 'INELIGIBLE' ? 'OUT_OF_SCOPE' : 'IN_SCOPE',
+      },
+
+      parameters: {
+        // TODO: The API doesn't give us this. The closest thing is `totalRequirement`, but some hours might be
+        // ineligible for the Incentives Scheme despite the requirement as a whole being eligible (e.g. someone
+        // transferring in from another country, or someone who had a non-compliance before the Incentives Scheme's
+        // launch date). See
+        // https://mojdt.slack.com/archives/C0B95S9M96Y/p1796032678140529?thread_ts=1795714512.316469&cid=C0B95S9M96Y
+        sentencedHoursInScope: DATA_NOT_AVAILABLE,
+        qualificationPoint: qualifyingThreshold,
+        // TODO: The API doesn't give us this. `projectedDiscount` is only the maximum discount for the ELIGIBLE and
+        // QUALIFYING statuses; for DISQUALIFIED it's the current discount, and for INELIGIBLE it's zero (see
+        // `IncentivesSchemeDiscountService.getProjectedDiscount` in the API).
+        maximumCredits: DATA_NOT_AVAILABLE,
+      },
+
+      compliance: {
+        compliancePosition: details.status === 'DISQUALIFIED' ? 'NON_COMPLIANT' : 'COMPLIANT',
+      },
+
+      qualificationProgress: {
+        cumulativeQualifyingHours: qualifyingTimeWorked,
+        // TODO: Should the API give us this value instead of us working it out?
+        reachedQualificationPoint: Temporal.Duration.compare(qualifyingTimeWorked, qualifyingThreshold) >= 0,
+      },
+
+      discounts: {
+        // TODO: The API doesn't give us this.
+        discountEarnedPerActivity: DATA_NOT_AVAILABLE,
+        cumulativeDiscountsEarned: parseDuration(details.currentDiscount),
+      },
+    }
+  }
+
+  /**
+   * The Incentives Scheme sections, one per epic, each with a heading and the arguments to pass to the govukSummaryList
+   * Nunjucks macro for its summary list.
+   *
+   * Note that this does not check the `incentivesSchemeEnabled` feature flag; doing so is the responsibility of
+   * callers.
+   */
+  static incentivesSchemeSections(details: IncentivesSchemeDetails): Array<IncentivesSchemeSection> {
+    const { eligibility, parameters, compliance, qualificationProgress, discounts } =
+      ViewAppointmentsPage.incentivesSchemeDataPoints(details)
+
+    type Value = { text: string } | { html: string }
+    const section = (heading: string, rows: Array<[string, Value]>): IncentivesSchemeSection => ({
+      heading,
+      summaryListArgs: { rows: rows.map(([label, value]) => ({ key: { text: label }, value })) },
+    })
+    // Some of the labels are long enough to wrap, so unset the max width (let's wait for actual designs on this)
+    const tag = (label: string, colour: GovUkStatusTagColour): Value => ({
+      html: HtmlUtils.getStatusTag(label, colour, true),
+    })
+    const duration = (value: HoursAndBelowDuration): Value => ({ text: DateTimeFormats.durationToHumanReadable(value) })
+    const notAvailable: Value = { text: 'Data not available' }
+
+    return [
+      section('Incentives Scheme eligibility', [
+        [
+          'Unpaid work requirement eligibility',
+          eligibility.unpaidWorkRequirementEligibility === 'IN_SCOPE'
+            ? tag('In scope', 'green')
+            : tag('Out of scope', 'grey'),
+        ],
+      ]),
+      section('Incentives Scheme parameters', [
+        ['Sentenced hours in scope of Incentives Scheme', notAvailable],
+        ['Incentives Scheme qualification point', duration(parameters.qualificationPoint)],
+        ['Maximum Incentives Scheme credits', notAvailable],
+      ]),
+      section('Incentives Scheme compliance', [
+        [
+          'Incentives Scheme compliance position',
+          compliance.compliancePosition === 'COMPLIANT' ? tag('Compliant', 'green') : tag('Non-compliant', 'red'),
+        ],
+      ]),
+      section('Incentives Scheme qualification progress', [
+        ['Cumulative qualifying hours', duration(qualificationProgress.cumulativeQualifyingHours)],
+        [
+          'Qualification status',
+          qualificationProgress.reachedQualificationPoint
+            ? tag('Reached qualification point', 'green')
+            : tag('Not reached qualification point', 'grey'),
+        ],
+      ]),
+      section('Incentives Scheme discounts', [
+        ['Discount earned per activity', notAvailable],
+        ['Cumulative total of discounts earned', duration(discounts.cumulativeDiscountsEarned)],
+      ]),
+    ]
   }
 }

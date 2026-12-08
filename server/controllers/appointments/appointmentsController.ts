@@ -328,7 +328,7 @@ export default class AppointmentsController {
         ? this.otherRequirementsText(otherRequirementsSummary)
         : undefined
 
-      const incentivesSchemeTableArgs = config.featureFlags.incentivesSchemeEnabled
+      const incentivesScheme = config.featureFlags.incentivesSchemeEnabled
         ? await (async () => {
             const [details, metadata] = await Promise.all([
               this.incentivesSchemeService.getDetails({
@@ -341,7 +341,13 @@ export default class AppointmentsController {
               }),
             ])
 
-            return ViewAppointmentsPage.incentivesSchemeTableArgs(details, metadata)
+            return {
+              consolidatedSummaryListArgs: ViewAppointmentsPage.incentivesSchemeConsolidatedSummaryListArgs(
+                details,
+                metadata,
+              ),
+              sections: ViewAppointmentsPage.incentivesSchemeSections(details),
+            }
           })()
         : undefined
 
@@ -365,7 +371,8 @@ export default class AppointmentsController {
         adjustHoursPath,
         unpaidWorkHoursItems,
         otherRequirementsText,
-        incentivesSchemeTableArgs,
+        incentivesSchemeConsolidatedSummaryListArgs: incentivesScheme?.consolidatedSummaryListArgs,
+        incentivesSchemeSections: incentivesScheme?.sections,
       })
     }
   }

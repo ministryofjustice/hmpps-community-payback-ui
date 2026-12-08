@@ -416,7 +416,7 @@ describe('ViewAppointmentsPage', () => {
     })
   })
 
-  describe('incentivesSchemeTableArgs', () => {
+  describe('incentivesSchemeConsolidatedSummaryListArgs', () => {
     it('returns the correct arguments', () => {
       const details = incentivesSchemeDetailsFactory.build({
         currentDiscount: 'PT20M',
@@ -521,7 +521,7 @@ describe('ViewAppointmentsPage', () => {
         ],
       }
 
-      const actual = ViewAppointmentsPage.incentivesSchemeTableArgs(details, metadata)
+      const actual = ViewAppointmentsPage.incentivesSchemeConsolidatedSummaryListArgs(details, metadata)
 
       expect(actual).toEqual(expected)
     })
