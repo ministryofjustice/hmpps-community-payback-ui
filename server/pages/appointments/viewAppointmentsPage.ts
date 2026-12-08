@@ -40,6 +40,15 @@ export const ViewAppointmentsNavigationTabs = {
   },
 } as const satisfies Record<string, ViewAppointmentsNavigationTabValues>
 
+/**
+ * Describes the contents of the "Incentives Scheme details" table.
+ */
+interface IncentivesSchemePresenter {
+  status: { label: string; colour: GovUkStatusTagColour }
+  /** The rows to show after the status row, in display order. */
+  rows: Array<{ label: string; value: string }>
+}
+
 export class ViewAppointmentsPage {
   static defaultSection = ViewAppointmentsNavigationTabs.upcoming.path
 
@@ -200,7 +209,30 @@ export class ViewAppointmentsPage {
     ]
   }
 
-  static incentivesSchemeStatusTag(status: IncentivesSchemeDetails['status']): string {
+  /**
+   * Converts the Incentives Scheme details and metadata into a presenter describing what should be shown in the
+   * "Incentives Scheme details" table.
+   *
+   * Example of what it shows for each status (for a 100-hour requirement, with a 25% qualifying threshold and a 50%
+   * discount rate). DISQUALIFIED is split by whether they had reached the qualifying threshold before becoming
+   * non-compliant. A blank cell means that the row is not included in the table at all for that status:
+   *
+   * | Row                                                        | INELIGIBLE | ELIGIBLE                    | QUALIFYING         | DISQUALIFIED (reached) | DISQUALIFIED (not reached) |
+   * |------------------------------------------------------------|------------|-----------------------------|--------------------|------------------------|----------------------------|
+   * | Status                                                     | Ineligible | Completing qualifying hours | Earning discount   | Non-compliant          | Non-compliant              |
+   * | Qualifying time worked                                     |            | 10 hours                    | 36 hours           | 36 hours               | 10 hours                   |
+   * | Qualifying threshold (25%)                                 |            | 25 hours                    |                    |                        | 25 hours                   |
+   * | Reached qualifying threshold                               |            |                             |                    | Yes                    | No                         |
+   * | Qualifying time worked since reaching qualifying threshold |            |                             | 11 hours           | 11 hours               |                            |
+   * | Current discount (at 50%)*                                 |            |                             | 5 hours 30 minutes | 5 hours 30 minutes     |                            |
+   * | Projected discount (at 50%)                                |            | 25 hours                    | 25 hours           |                        |                            |
+   *
+   * * Labelled "Final discount (at 50%)" when the status is DISQUALIFIED, since they can no longer earn any more.
+   */
+  private static incentivesSchemePresenter(
+    details: IncentivesSchemeDetails,
+    metadata: IncentivesSchemeMetadata,
+  ): IncentivesSchemePresenter {
     /*
      * TODO: I think that ELIGIBLE and QUALIFYING could be a bit more clearly named; QUALIFYING in particular sounds
      * like "working towards the qualification point" but the actual meaning is "they've passed the qualification point
@@ -225,43 +257,13 @@ export class ViewAppointmentsPage {
      * https://dsdmoj.atlassian.net/wiki/spaces/CP1/pages/6379110401/Assess+Incentives+Scheme+compliance. So we'll call
      * it "non-compliant" instead and check with the team.
      */
-    const tags: Record<IncentivesSchemeDetails['status'], { label: string; colour: GovUkStatusTagColour }> = {
+    const statuses: Record<IncentivesSchemeDetails['status'], IncentivesSchemePresenter['status']> = {
       INELIGIBLE: { label: 'Ineligible', colour: 'grey' },
       ELIGIBLE: { label: 'Completing qualifying hours', colour: 'yellow' },
       QUALIFYING: { label: 'Earning discount', colour: 'green' },
       DISQUALIFIED: { label: 'Non-compliant', colour: 'red' },
     }
-    const { label, colour } = tags[status]
-    // "Completing qualifying hours" wraps so unset the max width (let's wait for actual designs on this)
-    return HtmlUtils.getStatusTag(label, colour, true)
-  }
 
-  /**
-   * The arguments to pass to the govukTable Nunjucks macro for the "Incentives Scheme details" table.
-   *
-   * Example of what it shows for each status (for a 100-hour requirement, with a 25% qualifying threshold and a 50%
-   * discount rate). DISQUALIFIED is split by whether they had reached the qualifying threshold before becoming
-   * non-compliant. A blank cell means that the row is not included in the table at all for that status:
-   *
-   * | Row                                                        | INELIGIBLE | ELIGIBLE                    | QUALIFYING         | DISQUALIFIED (reached) | DISQUALIFIED (not reached) |
-   * |------------------------------------------------------------|------------|-----------------------------|--------------------|------------------------|----------------------------|
-   * | Status                                                     | Ineligible | Completing qualifying hours | Earning discount   | Non-compliant          | Non-compliant              |
-   * | Qualifying time worked                                     |            | 10 hours                    | 36 hours           | 36 hours               | 10 hours                   |
-   * | Qualifying threshold (25%)                                 |            | 25 hours                    |                    |                        | 25 hours                   |
-   * | Reached qualifying threshold                               |            |                             |                    | Yes                    | No                         |
-   * | Qualifying time worked since reaching qualifying threshold |            |                             | 11 hours           | 11 hours               |                            |
-   * | Current discount (at 50%)*                                 |            |                             | 5 hours 30 minutes | 5 hours 30 minutes     |                            |
-   * | Projected discount (at 50%)                                |            | 25 hours                    | 25 hours           |                        |                            |
-   *
-   * * Labelled "Final discount (at 50%)" when the status is DISQUALIFIED, since they can no longer earn any more.
-   *
-   * Note that this does not check the `incentivesSchemeEnabled` feature flag; doing so is the responsibility of
-   * callers.
-   */
-  static incentivesSchemeTableArgs(
-    details: IncentivesSchemeDetails,
-    metadata: IncentivesSchemeMetadata,
-  ): Record<string, unknown> | undefined {
     const qualifyingTimeWorked = Temporal.Duration.from(details.qualifyingTimeWorked)
     const qualifyingThreshold = Temporal.Duration.from(details.qualifyingThreshold)
 
@@ -299,143 +301,95 @@ export class ViewAppointmentsPage {
     const qualifyingTimeWorkedSinceReachingThreshold = qualifyingTimeWorked.subtract(qualifyingThreshold)
     DateTimeFormats.assertDurationIsHoursAndBelow(qualifyingTimeWorkedSinceReachingThreshold)
 
+    const rows: IncentivesSchemePresenter['rows'] = [
+      ...(shows('qualifyingTimeWorked')
+        ? [
+            {
+              label: 'Qualifying time worked',
+              value: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingTimeWorked),
+            },
+          ]
+        : []),
+      ...(shows('qualifyingThreshold')
+        ? [
+            {
+              label: `Qualifying threshold (${metadata.qualifyingThresholdPercentage})`,
+              value: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingThreshold),
+            },
+          ]
+        : []),
+      ...(shows('reachedQualifyingThreshold')
+        ? [{ label: 'Reached qualifying threshold', value: reachedQualifyingThreshold ? 'Yes' : 'No' }]
+        : []),
+      ...(shows('qualifyingTimeWorkedSinceReachingThreshold')
+        ? [
+            {
+              label: 'Qualifying time worked since reaching qualifying threshold',
+              value: DateTimeFormats.durationToHumanReadable(qualifyingTimeWorkedSinceReachingThreshold),
+            },
+          ]
+        : []),
+      ...(shows('currentDiscount')
+        ? [
+            {
+              label: `${details.status === 'DISQUALIFIED' ? 'Final' : 'Current'} discount (at ${metadata.discountPercentage})`,
+              value: DateTimeFormats.isoDurationToHumanReadable(details.currentDiscount),
+            },
+          ]
+        : []),
+      ...(shows('projectedDiscount')
+        ? [
+            {
+              label: `Projected discount (at ${metadata.discountPercentage})`,
+              value: DateTimeFormats.isoDurationToHumanReadable(details.projectedDiscount),
+            },
+          ]
+        : []),
+      /*
+       * I _think_ these two are redundant on this page, because at least in the example I looked at they match the existing “Hours ordered” and “Hours credited” panels. Awaiting confirmation in https://mojdt.slack.com/archives/C09A39RB3BN/p1796117896093479?thread_ts=1796065459.600199&cid=C09A39RB3BN
+      { label: 'Total requirement', value: DateTimeFormats.isoDurationToHumanReadable(details.totalRequirement) },
+      { label: 'Total time worked', value: DateTimeFormats.isoDurationToHumanReadable(details.totalTimeWorked) },
+      */
+      /*
+       * Incorporated into the current & projected discount rows
+      { label: 'Discount percentage', value: metadata.discountPercentage },
+      */
+      /*
+       * I don't know if this is useful information to show, let's not for now
+      { label: 'Maximum discount percentage', value: metadata.maximumDiscountPercentage },
+      */
+      /*
+       * Incorporated into the qualifying threshold row
+      { label: 'Qualifying threshold percentage', value: metadata.qualifyingThresholdPercentage },
+      */
+    ]
+
+    return { status: statuses[details.status], rows }
+  }
+
+  /**
+   * The arguments to pass to the govukTable Nunjucks macro for the "Incentives Scheme details" table.
+   *
+   * Note that this does not check the `incentivesSchemeEnabled` feature flag; doing so is the responsibility of
+   * callers.
+   */
+  static incentivesSchemeTableArgs(
+    details: IncentivesSchemeDetails,
+    metadata: IncentivesSchemeMetadata,
+  ): Record<string, unknown> {
+    const presenter = ViewAppointmentsPage.incentivesSchemePresenter(details, metadata)
+
     return {
       caption: 'Incentives scheme details',
       captionClasses: 'govuk-table__caption--m',
       firstCellIsHeader: true,
       rows: [
         [
-          {
-            text: 'Status',
-          },
-          {
-            html: ViewAppointmentsPage.incentivesSchemeStatusTag(details.status),
-          },
+          { text: 'Status' },
+          // "Completing qualifying hours" wraps so unset the max width (let's wait for actual designs on this)
+          { html: HtmlUtils.getStatusTag(presenter.status.label, presenter.status.colour, true) },
         ],
-        ...(shows('qualifyingTimeWorked')
-          ? [
-              [
-                {
-                  text: 'Qualifying time worked',
-                },
-                {
-                  text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingTimeWorked),
-                },
-              ],
-            ]
-          : []),
-        ...(shows('qualifyingThreshold')
-          ? [
-              [
-                {
-                  text: `Qualifying threshold (${metadata.qualifyingThresholdPercentage})`,
-                },
-                {
-                  text: DateTimeFormats.isoDurationToHumanReadable(details.qualifyingThreshold),
-                },
-              ],
-            ]
-          : []),
-        ...(shows('reachedQualifyingThreshold')
-          ? [
-              [
-                {
-                  text: 'Reached qualifying threshold',
-                },
-                {
-                  text: reachedQualifyingThreshold ? 'Yes' : 'No',
-                },
-              ],
-            ]
-          : []),
-        ...(shows('qualifyingTimeWorkedSinceReachingThreshold')
-          ? [
-              [
-                {
-                  text: 'Qualifying time worked since reaching qualifying threshold',
-                },
-                {
-                  text: DateTimeFormats.durationToHumanReadable(qualifyingTimeWorkedSinceReachingThreshold),
-                },
-              ],
-            ]
-          : []),
-        ...(shows('currentDiscount')
-          ? [
-              [
-                {
-                  text: `${details.status === 'DISQUALIFIED' ? 'Final' : 'Current'} discount (at ${metadata.discountPercentage})`,
-                },
-                {
-                  text: DateTimeFormats.isoDurationToHumanReadable(details.currentDiscount),
-                },
-              ],
-            ]
-          : []),
-        ...(shows('projectedDiscount')
-          ? [
-              [
-                {
-                  text: `Projected discount (at ${metadata.discountPercentage})`,
-                },
-                {
-                  text: DateTimeFormats.isoDurationToHumanReadable(details.projectedDiscount),
-                },
-              ],
-            ]
-          : []),
-        /*
-         * I _think_ these two are redundant on this page, because at least in the example I looked at they match the existing “Hours ordered” and “Hours credited” panels. Awaiting confirmation in https://mojdt.slack.com/archives/C09A39RB3BN/p1796117896093479?thread_ts=1796065459.600199&cid=C09A39RB3BN
-        [
-          {
-            text: 'Total requirement',
-          },
-          {
-            text: DateTimeFormats.isoDurationToHumanReadable(details.totalRequirement),
-          },
-        ],
-        [
-          {
-            text: 'Total time worked',
-          },
-          {
-            text: DateTimeFormats.isoDurationToHumanReadable(details.totalTimeWorked),
-          },
-        ],
-        */
-        /*
-         * Incorporated into the current & projected discount rows
-        [
-          {
-            text: 'Discount percentage',
-          },
-          {
-            text: metadata.discountPercentage,
-          },
-        ],
-        */
-        /*
-        * I don't know if this is useful information to show, let's not for now
-        [
-          {
-            text: 'Maximum discount percentage',
-          },
-          {
-            text: metadata.maximumDiscountPercentage,
-          },
-        ],
-        */
-        /*
-         * Incorporated into the qualifying threshold row
-        [
-          {
-            text: 'Qualifying threshold percentage',
-          },
-          {
-            text: metadata.qualifyingThresholdPercentage,
-          },
-        ],
-        */
+        ...presenter.rows.map(({ label, value }) => [{ text: label }, { text: value }]),
       ],
     }
   }
