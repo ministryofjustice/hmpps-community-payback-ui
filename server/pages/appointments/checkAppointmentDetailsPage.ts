@@ -37,6 +37,7 @@ interface ViewData {
   showProcessTravelTimeAlert: boolean
   headerActionsMenuItems: Array<GovUKActionItem>
   showActionsAsMenu: boolean
+  lastUpdatedBy: string
 }
 
 export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePage {
@@ -101,6 +102,7 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
         showActionsAsMenu,
       ),
       showActionsAsMenu,
+      lastUpdatedBy: appointment.lastUpdatedBy,
     }
   }
 
