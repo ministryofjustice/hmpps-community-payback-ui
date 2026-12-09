@@ -9,6 +9,7 @@ import { createUpwProject } from '@ministryofjustice/hmpps-probation-integration
 import { data } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/test-data/test-data'
 
 import { slow } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/common/common'
+import { Page } from '@playwright/test'
 
 // Test cases from the "Incentive Scheme - draft data views" spreadsheet
 
@@ -279,32 +280,9 @@ if (seedIncentivesSchemeTestCases) {
     // necessary since we're going to do the appointments through our service)
     //
     //
-
-    // Copied from https://github.com/ministryofjustice/hmpps-probation-integration-e2e-tests/blob/b57d23fe47128c622546a63abf17683414ab1be8/test-data-setup/create-case-with-unpaid-work-allocation/create-case-with-unpaid-work-allocation.spec.ts
-
-      slow()
-      await loginDelius(page)
-
       // TODO use the seed data
+    await createOffenderWithUnpaidWorkRequirement(page)
 
-      const project = await createUpwProject(page, {
-        providerName: data.teams.unpaidWorkTestTeam.provider,
-        teamName: data.teams.unpaidWorkTestTeam.name,
-      })
-
-      const person = deliusPerson()
-      const crn: string = await createOffender(page, {
-        person,
-        providerName: data.teams.unpaidWorkTestTeam.provider,
-      })
-
-      await createCommunityEvent(page, { crn, allocation: { team: data.teams.unpaidWorkTestTeam } })
-
-      await createRequirementForEvent(page, {
-        crn,
-        requirement: data.requirements.unpaidWork,
-        team: data.teams.unpaidWorkTestTeam,
-      })
 
       /*
          // I don't think we need this allocation to a project; we're going to do the appointments ourselves within our
@@ -329,4 +307,33 @@ if (seedIncentivesSchemeTestCases) {
       test.skip(true, 'SEED_INCENTIVES_SCHEME_TEST_CASES environment variable is not "true"')
     })
   })
+}
+
+// Copied from https://github.com/ministryofjustice/hmpps-probation-integration-e2e-tests/blob/b57d23fe47128c622546a63abf17683414ab1be8/test-data-setup/create-case-with-unpaid-work-allocation/create-case-with-unpaid-work-allocation.spec.ts
+async function createOffenderWithUnpaidWorkRequirement(page: Page) {
+
+      slow()
+      await loginDelius(page)
+
+
+      const project = await createUpwProject(page, {
+        providerName: data.teams.unpaidWorkTestTeam.provider,
+        teamName: data.teams.unpaidWorkTestTeam.name,
+      })
+
+      const person = deliusPerson()
+      const crn: string = await createOffender(page, {
+        person,
+        providerName: data.teams.unpaidWorkTestTeam.provider,
+      })
+
+      await createCommunityEvent(page, { crn, allocation: { team: data.teams.unpaidWorkTestTeam } })
+
+      await createRequirementForEvent(page, {
+        crn,
+        requirement: data.requirements.unpaidWork,
+        team: data.teams.unpaidWorkTestTeam,
+      })
+
+      return { project, person, crn }
 }
