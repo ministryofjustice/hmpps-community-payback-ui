@@ -9,7 +9,7 @@ import { slow } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/s
 import test from '../../fixtures/test'
 import { Team } from '../../fixtures/testOptions'
 import DeliusUser from '../../delius/deliusUser'
-import Project from '../../delius/project'
+import Project, { ProjectAvailability } from '../../delius/project'
 import PersonOnProbation from '../../delius/personOnProbation'
 import ConfirmPage from '../../pages/appointments/confirmPage'
 import ChooseRegionPage from '../../pages/appointments/chooseRegionPage'
@@ -355,9 +355,18 @@ async function createOffenderWithUnpaidWorkRequirement({ page, team } : { page: 
         team: team,
       })
 
-      const personOnProbation = new PersonOnProbation(person.firstName, person.lastName, crn, person.dob)
+      if (!project.projectAvailability.startTime || !project.projectAvailability.endTime) {
+        // TODO
+        throw new Error("project doesn't have projectAvailability")
+      }
 
-      return { crn, personOnProbation, project }
+      return {
+        crn,
+        personOnProbation: new PersonOnProbation(person.firstName, person.lastName, crn, person.dob),
+        // TODO sort out this cast, it's because of startTime and endTime and for some reason my check above isn't
+        // satisfying the compiler
+        project: new Project(project.projectName, project.projectCode, project.projectAvailability as ProjectAvailability)
+      }
 }
 
 // Copied from e2e-tests/tests/people/create_appointment.spec.ts
