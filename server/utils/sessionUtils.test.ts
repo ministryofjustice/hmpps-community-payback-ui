@@ -252,6 +252,7 @@ describe('SessionUtils', () => {
         projectCode: '1',
         offender,
         query: { originalPath: '' },
+        hiddenText: '',
       })
       expect(result).toEqual({ text: '' })
     })
@@ -285,10 +286,11 @@ describe('SessionUtils', () => {
           projectCode,
           offender,
           query: { originalPath },
+          hiddenText: 'context',
         })
 
         expect(result).toEqual({ html: fakeLink })
-        expect(HtmlUtils.getHiddenText).toHaveBeenCalledWith(offender.name)
+        expect(HtmlUtils.getHiddenText).toHaveBeenCalledWith('context')
         expect(HtmlUtils.getAnchor).toHaveBeenCalledWith(
           `View ${mockHiddenText}`,
           pathWithQuery(

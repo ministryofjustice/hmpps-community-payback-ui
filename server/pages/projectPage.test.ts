@@ -87,7 +87,7 @@ describe('ProjectPage', () => {
         ],
       ])
 
-      appointments.forEach(appointment => {
+      appointments.forEach((appointment, i) => {
         expect(AppointmentUtils.buildTime).toHaveBeenCalledWith(appointment)
         expect(AppointmentUtils.getStatusTag).toHaveBeenCalledWith(appointment.contactOutcome)
         expect(AppointmentUtils.minutesRemainingOnRequirement).toHaveBeenCalledWith(appointment)
@@ -97,6 +97,7 @@ describe('ProjectPage', () => {
           projectCode: 'someCode',
           offender: mockOffender,
           query: { originalPath: '' },
+          hiddenText: `for Sam Smith on ${mockDates[i]}`,
         })
       })
     })
