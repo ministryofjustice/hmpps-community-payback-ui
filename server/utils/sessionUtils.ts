@@ -83,7 +83,7 @@ export default class SessionUtils {
 
     const { originalPath } = query
 
-    const actionContent = `View ${HtmlUtils.getHiddenText(hiddenText)}`
+    const actionContent = `View appointment ${HtmlUtils.getHiddenText(hiddenText)}`
 
     const linkHtml = HtmlUtils.getAnchor(
       actionContent,
