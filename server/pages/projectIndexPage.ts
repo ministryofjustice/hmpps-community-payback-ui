@@ -2,7 +2,8 @@ import { ParsedQs } from 'qs'
 import { PagedModelProjectOutcomeSummaryDto } from '../@types/shared'
 import { ProjectsSortField, SortDirection, TableCell, ValidationErrors } from '../@types/user-defined'
 import paths from '../paths'
-import { ErrorViewData, generateErrorSummary } from '../utils/errorUtils'
+import { generateErrorSummary } from '../utils/errorUtils'
+import { ValidatedDataOrErrorViewData } from './pageWithValidatedData'
 import HtmlUtils from '../utils/htmlUtils'
 import LocationUtils from '../utils/locationUtils'
 import sortHeader from '../utils/sortHeader'
@@ -29,7 +30,9 @@ export default class ProjectIndexPage {
     })
   }
 
-  static validationErrors(query: ProjectIndexPageInput): ErrorViewData<ProjectIndexPageInput> {
+  static validate(
+    query: ProjectIndexPageInput,
+  ): ValidatedDataOrErrorViewData<ProjectIndexPageInput, { provider: string; team: string }> {
     const errors: ValidationErrors<ProjectIndexPageInput> = {}
 
     if (!query.provider) {
@@ -40,9 +43,11 @@ export default class ProjectIndexPage {
       errors.team = { text: 'Choose a team' }
     }
 
-    const errorSummary = generateErrorSummary(errors)
+    if (query.provider && query.team) {
+      return { hasErrors: false, data: { provider: query.provider, team: query.team } }
+    }
 
-    return { errors, hasErrors: Object.keys(errors).length > 0, errorSummary }
+    return { hasErrors: true, errors, errorSummary: generateErrorSummary(errors) }
   }
 
   static objectContainsSearchProperty(queryObject: ParsedQs): boolean {

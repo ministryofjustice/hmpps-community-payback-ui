@@ -56,7 +56,7 @@ describe('CourseCompletionsController', () => {
     ReturnType<typeof getPaginationRequestParams>
   >
 
-  const mockValidationErrors = jest.fn()
+  const mockValidate = jest.fn()
   const mockTableRows = jest.fn()
   const mockTableHeaders = jest.fn()
 
@@ -93,12 +93,11 @@ describe('CourseCompletionsController', () => {
 
     mockTableHeaders.mockReturnValue(courseCompletionTableHeaders)
     mockTableRows.mockReturnValue(courseCompletionTableRows)
-    mockValidationErrors.mockReturnValue({})
     formService.createForm.mockResolvedValue({ formId: '1', formData: form })
 
     pageMock.mockImplementation(() => {
       return {
-        validationErrors: mockValidationErrors,
+        validate: mockValidate,
         courseCompletionTableHeaders: mockTableHeaders,
         courseCompletionTableRows: mockTableRows,
       }
@@ -143,7 +142,7 @@ describe('CourseCompletionsController', () => {
       const errors = {
         someError: { text: 'error message' },
       }
-      mockValidationErrors.mockReturnValueOnce(errors)
+      mockValidate.mockReturnValue({ hasErrors: true, errors })
 
       const requestHandler = courseCompletionsController.search()
 
@@ -179,6 +178,7 @@ describe('CourseCompletionsController', () => {
           pdu: '123',
         },
       })
+      mockValidate.mockReturnValue({ hasErrors: false, data: { provider: 'N56' } })
 
       const username = 'username'
       const response = createMock<Response>({ locals: { user: { username } } })
@@ -218,9 +218,11 @@ describe('CourseCompletionsController', () => {
 
       const req: DeepMocked<Request> = createMock<Request>({
         query: {
+          provider: 'N56',
           pdu: '123',
         },
       })
+      mockValidate.mockReturnValue({ hasErrors: false, data: { provider: 'N56' } })
 
       const response = createMock<Response>()
       const requestHandler = courseCompletionsController.search()

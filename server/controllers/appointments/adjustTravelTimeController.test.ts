@@ -67,7 +67,7 @@ describe('AdjustTravelTimeController', () => {
 
     searchPageMock.mockImplementation(() => {
       return {
-        validationErrors: jest.fn().mockReturnValue({}),
+        validate: jest.fn().mockReturnValue({ hasErrors: false, data: { provider: 'N123' } }),
       }
     })
 

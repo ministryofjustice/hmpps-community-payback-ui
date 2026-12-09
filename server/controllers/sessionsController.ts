@@ -59,16 +59,16 @@ export default class SessionsController {
         teamCode,
       })
 
-      const indexPage = new GroupSessionIndexPage(query)
-      const validationErrors = indexPage.validationErrors()
+      const indexPage = new GroupSessionIndexPage()
+      const validationResult = indexPage.validate(query)
 
-      if (Object.keys(validationErrors).length !== 0) {
-        const errorSummary = generateErrorSummary(validationErrors)
+      if (validationResult.hasErrors === true) {
+        const errorSummary = generateErrorSummary(validationResult.errors)
 
         return res.render('sessions/index', {
           errorSummary,
-          errors: validationErrors,
-          form: { teamItems, providerItems, ...indexPage.items(), provider },
+          errors: validationResult.errors,
+          form: { teamItems, providerItems, ...indexPage.items(query), provider },
           sessionRows: [],
           searchPath: projectTypeGroup === 'INDUCTION' ? paths.sessions.inductions({}) : paths.sessions.search({}),
           subnavigationItems: [
@@ -94,9 +94,9 @@ export default class SessionsController {
       )
 
       const sessions = await this.sessionService.getSessions({
-        ...indexPage.searchValues(),
+        ...indexPage.searchValues(validationResult.data),
         username: res.locals.user.username,
-        providerCode,
+        providerCode: validationResult.data.provider,
         projectType: projectTypeCodes,
         page,
         sort,
@@ -108,7 +108,7 @@ export default class SessionsController {
 
       return res.render('sessions/index', {
         form: {
-          ...indexPage.items(),
+          ...indexPage.items(query),
           providerItems,
           provider,
           teamItems,
