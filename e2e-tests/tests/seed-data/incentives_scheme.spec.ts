@@ -1,3 +1,13 @@
+import test from '../../fixtures/test'
+import { login as loginDelius } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/login'
+import { deliusPerson } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/utils/person'
+import { createOffender } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/offender/create-offender'
+import { createRequirementForEvent } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/requirement/create-requirement'
+import { createCommunityEvent } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/event/create-event'
+import { createUpwProject } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/upw/create-upw-project'
+
+import { slow } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/common/common'
+
 // Test cases from the "Incentive Scheme - draft data views" spreadsheet
 
 export interface IncentivesSchemeExpectedResult {
@@ -252,7 +262,60 @@ const seedIncentivesSchemeTestCases = process.env.SEED_INCENTIVES_SCHEME_TEST_CA
 
 if (seedIncentivesSchemeTestCases) {
   test.describe('Seed Incentives Scheme test cases', async () => {
-    // TODO
+    // TODO copy across the looping stuff from project_allocations.spec.ts once I've got these working
+
+    test('TODO test', async ({ page }) => {
+    // TODO write the test
+    // TODO output the stuff we created
+    // TODO do we need a new person per test case or can we make loads of requirements for a single person? Liz said
+    // it's worth looking into
+    //
+    // Tests Liz showed me:
+    // tests/people/create_appointment.spec.ts — this clicks through our UI and records a new appointment
+    // hmpps-probation-integration-e2e-tests create-case-with-unpaid-work-allocation.ts — this, in delius, creates an
+    // offender and an unpaid work project and then allocates them to this project (I don't think this last part is
+    // necessary since we're going to do the appointments through our service)
+    //
+    //
+
+    // Copied from https://github.com/ministryofjustice/hmpps-probation-integration-e2e-tests/blob/b57d23fe47128c622546a63abf17683414ab1be8/test-data-setup/create-case-with-unpaid-work-allocation/create-case-with-unpaid-work-allocation.spec.ts
+
+      slow()
+      await loginDelius(page)
+
+      const project = await createUpwProject(page, {
+        providerName: data.teams.unpaidWorkTestTeam.provider,
+        teamName: data.teams.unpaidWorkTestTeam.name,
+      })
+
+      const person = deliusPerson()
+      const crn: string = await createOffender(page, {
+        person,
+        providerName: data.teams.unpaidWorkTestTeam.provider,
+      })
+
+      await createCommunityEvent(page, { crn, allocation: { team: data.teams.unpaidWorkTestTeam } })
+
+      await createRequirementForEvent(page, {
+        crn,
+        requirement: data.requirements.unpaidWork,
+        team: data.teams.unpaidWorkTestTeam,
+      })
+
+      /*
+         // I don't think we need this allocation to a project; we're going to do the appointments ourselves within our
+         // service
+      await page.locator('a', { hasText: 'Personal Details' }).click()
+
+      await allocateCurrentCaseToUpwProject(page, {
+        crn: crn,
+        providerName: data.teams.unpaidWorkTestTeam.provider,
+        teamName: data.teams.unpaidWorkTestTeam.name,
+        projectName: project.projectName,
+      })
+      */
+    })
+
   })
 } else {
   test.describe('Seed Data', () => {
