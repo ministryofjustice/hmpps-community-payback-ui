@@ -4,9 +4,6 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 
-{% from "../../showErrorSummary.njk" import showErrorSummary %}
-
-{% set mainClasses = "app-container govuk-body" %}
 {% if submitButtonText is not defined %}
   {% set submitButtonText = "Continue" %}
 {% endif %}
@@ -17,37 +14,7 @@
   {% set showUnableToCreditTime = true %}
 {% endif %}
 
-{% block beforeContent %}
-  {{ govukBackLink({
-    text: "Back",
-    href: backLink
-  }) }}
-{% endblock %}
-
 {% block content %}
-  {% if errorList | length %}
-    {{ govukErrorSummary({
-      attributes: {
-        "data-testid": "error-summary"
-      },
-      titleText: "There is a problem",
-      errorList: errorList
-    }) }}
-  {% endif %}
-
-  {{ showErrorSummary(errorSummary) }}
-
-  {% include "../../partials/warningAlert.njk" %}
-
-  {% if successMessages %}
-    {% for message in successMessages %}
-      {{ govukNotificationBanner({
-            html: message,
-            type: 'success',
-            titleId: 'success-title'
-          }) }}
-    {% endfor %}
-  {% endif %}
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
