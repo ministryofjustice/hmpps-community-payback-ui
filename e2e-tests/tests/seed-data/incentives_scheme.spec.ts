@@ -1,15 +1,31 @@
-import test from '../../fixtures/test'
+import { Page } from '@playwright/test'
 import { login as loginDelius } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/login'
 import { deliusPerson } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/utils/person'
 import { createOffender } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/offender/create-offender'
 import { createRequirementForEvent } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/requirement/create-requirement'
 import { createCommunityEvent } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/event/create-event'
 import { createUpwProject } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/upw/create-upw-project'
+import { slow } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/common/common'
 // TODO I don't think this is right, I think we need to get the data from somewhere else
 import { data } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/test-data/test-data'
-
-import { slow } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/common/common'
-import { Page } from '@playwright/test'
+import test from '../../fixtures/test'
+import { Team } from '../../fixtures/testOptions'
+import DeliusUser from '../../delius/deliusUser'
+import Project from '../../delius/project'
+import PersonOnProbation from '../../delius/personOnProbation'
+import ConfirmPage from '../../pages/appointments/confirmPage'
+import ChooseRegionPage from '../../pages/appointments/chooseRegionPage'
+import DatePage from '../../pages/appointments/datePage'
+import ChooseSupervisorPage from '../../pages/appointments/chooseSupervisorPage'
+import ChooseAppointmentTypePage from '../../pages/appointments/chooseAppointmentTypePage'
+import FindAPersonPage from '../../pages/findAPersonPage'
+import PersonAppointmentsPage from '../../pages/people/personAppointmentsPage'
+import { completeAttendedCompliedOutcome } from '../../steps/completeAttendanceOutcome'
+import completeChooseSupervisor from '../../steps/completeChooseSupervisor'
+import completeChooseProject from '../../steps/completeChooseProject'
+import completeCompliance from '../../steps/completeCompliance'
+import { checkAppointmentOnDelius } from '../../steps/delius'
+import signIn from '../../steps/signIn'
 
 // Test cases from the "Incentive Scheme - draft data views" spreadsheet
 
@@ -336,4 +352,72 @@ async function createOffenderWithUnpaidWorkRequirement(page: Page) {
       })
 
       return { project, person, crn }
+}
+
+// Copied from e2e-tests/tests/people/create_appointment.spec.ts
+async function createAppointmentAndRecordOutcome({ page, deliusUser, team, project, personOnProbation }: { page: Page, deliusUser: DeliusUser, team: Team, project: Project, personOnProbation: PersonOnProbation }) {
+    const homePage = await signIn(page, deliusUser)
+
+    await homePage.findAPersonLinkLocator.click()
+
+    const findAPersonPage = new FindAPersonPage(page)
+    await findAPersonPage.expect.toBeOnThePage()
+    await findAPersonPage.search.enterSearchTerm(personOnProbation.crn)
+    await findAPersonPage.search.submitForm()
+    await findAPersonPage.people.clickPersonLink(personOnProbation.crn)
+
+    const personAppointmentsPage = new PersonAppointmentsPage(page, personOnProbation.getFullName())
+    await personAppointmentsPage.expect.toBeOnThePage()
+    await personAppointmentsPage.clickAddAppointment()
+
+    const appointmentTypePage = new ChooseAppointmentTypePage(page)
+    await appointmentTypePage.expect.toBeOnThePage()
+    await appointmentTypePage.chooseInduction()
+    await appointmentTypePage.continue()
+
+    const datePage = new DatePage(page)
+    await datePage.expect.toBeOnThePage()
+    await datePage.datePickerComponent.openDatePicker()
+    await datePage.datePickerComponent.selectTodaysDate()
+    await datePage.continue()
+
+    const chooseRegionPage = new ChooseRegionPage(page)
+    await chooseRegionPage.expect.toBeOnThePage()
+    await chooseRegionPage.chooseRegion(team.provider)
+    await chooseRegionPage.continue()
+
+    const chooseSupervisorPage = new ChooseSupervisorPage(page)
+
+    const chooseProjectPage = await completeChooseSupervisor(page, chooseSupervisorPage, team)
+    await chooseProjectPage.form.selectProject(team, project.name)
+    const attendanceOutcomePage = await completeChooseProject(page, chooseProjectPage)
+
+    const logHoursPage = await completeAttendedCompliedOutcome(page, attendanceOutcomePage)
+    await logHoursPage.enterStartAndEndTime(project.availability)
+    await logHoursPage.continue()
+
+    await completeCompliance(page)
+
+    const confirmPage = new ConfirmPage(page)
+    await confirmPage.expect.toBeOnThePage()
+
+    await confirmPage.expect.toShowAnswers(team.supervisor, project.availability)
+    await confirmPage.expect.toShowOutcome('Attended \u2013 complied')
+    await confirmPage.expect.toShowComplianceAnswer()
+
+    await confirmPage.selectAlertPractitioner()
+
+    await confirmPage.confirmButtonLocator.click()
+
+    await personAppointmentsPage.expect.toBeOnThePage()
+
+    await checkAppointmentOnDelius({
+      page,
+      team,
+      person: personOnProbation,
+      project,
+      contactOutcome: { outcome: 'Attended - Complied' },
+      hoursCredited: '4:00',
+      outStanding: '0:00',
+    })
 }
