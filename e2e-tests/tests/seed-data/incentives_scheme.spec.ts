@@ -5,6 +5,8 @@ import { createOffender } from '@ministryofjustice/hmpps-probation-integration-e
 import { createRequirementForEvent } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/requirement/create-requirement'
 import { createCommunityEvent } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/event/create-event'
 import { createUpwProject } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/upw/create-upw-project'
+// TODO I don't think this is right, I think we need to get the data from somewhere else
+import { data } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/test-data/test-data'
 
 import { slow } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/common/common'
 
@@ -283,6 +285,8 @@ if (seedIncentivesSchemeTestCases) {
       slow()
       await loginDelius(page)
 
+      // TODO use the seed data
+
       const project = await createUpwProject(page, {
         providerName: data.teams.unpaidWorkTestTeam.provider,
         teamName: data.teams.unpaidWorkTestTeam.name,
@@ -314,6 +318,8 @@ if (seedIncentivesSchemeTestCases) {
         projectName: project.projectName,
       })
       */
+
+     // OK, now we've got a CRN and a project and a requirement. Now let's try recording some time
     })
 
   })
