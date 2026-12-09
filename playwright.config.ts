@@ -68,5 +68,14 @@ export default defineConfig<TestOptions>({
       },
       dependencies: ['setupDev'],
     },
+    {
+      name: 'incentives-scheme',
+      testMatch: /seed-data\/incentives-scheme\/incentives_scheme\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: 'https://community-payback-dev.hmpps.service.justice.gov.uk',
+      },
+      dependencies: ['setupDev'],
+    },
   ],
 })
