@@ -98,6 +98,20 @@ describe('appointmentClient', () => {
 
       expect(response).toBeTruthy()
     })
+
+    it('should send confirmWarnings when warnings have been confirmed', async () => {
+      const appointmentData = updateAppointmentOutcomeFactory.build({ deliusId: 1001 })
+      const appointment = appointmentFactory.build()
+
+      nock(config.apis.communityPaybackApi.url)
+        .put(paths.appointments.outcome({ appointmentId: '1001', projectCode: appointment.projectCode }))
+        .query({ confirmWarnings: 'true' })
+        .reply(200)
+
+      const response = await appointmentClient.save('some-user-name', appointment.projectCode, appointmentData, true)
+
+      expect(response).toBeTruthy()
+    })
   })
 
   describe('bulkUpdate', () => {
@@ -151,6 +165,20 @@ describe('appointmentClient', () => {
         .reply(201, { status: 201, success: true, content: createdAppointment, errors: [], warnings: [] })
 
       const response = await appointmentClient.create('some-user-name', data)
+
+      expect(response).toEqual(createdAppointment)
+    })
+
+    it('should send confirmWarnings when warnings have been confirmed', async () => {
+      const data = createAppointmentFactory.build()
+      const createdAppointment = createdAppointmentFactory.build()
+
+      nock(config.apis.communityPaybackApi.url)
+        .post(paths.appointments.create({}), data)
+        .query({ confirmWarnings: 'true' })
+        .reply(201, createdAppointment)
+
+      const response = await appointmentClient.create('some-user-name', data, true)
 
       expect(response).toEqual(createdAppointment)
     })

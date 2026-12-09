@@ -31,8 +31,13 @@ export default class AppointmentService {
     return documents
   }
 
-  async saveAppointment(projectCode: string, appointmentData: UpdateAppointmentDto, username: string): Promise<void> {
-    return this.appointmentClient.save(username, projectCode, appointmentData)
+  async saveAppointment(
+    projectCode: string,
+    appointmentData: UpdateAppointmentDto,
+    username: string,
+    confirmWarnings?: boolean,
+  ): Promise<void> {
+    return this.appointmentClient.save(username, projectCode, appointmentData, confirmWarnings)
   }
 
   saveAppointments(
@@ -43,8 +48,12 @@ export default class AppointmentService {
     return this.appointmentClient.bulkUpdate(username, projectCode, appointmentsToUpdate)
   }
 
-  createAppointment(appointmentData: CreateAppointmentDto, username: string): Promise<CreatedAppointmentDto> {
-    return this.appointmentClient.create(username, appointmentData)
+  createAppointment(
+    appointmentData: CreateAppointmentDto,
+    username: string,
+    confirmWarnings?: boolean,
+  ): Promise<CreatedAppointmentDto> {
+    return this.appointmentClient.create(username, appointmentData, confirmWarnings)
   }
 
   async getProjectAppointments({

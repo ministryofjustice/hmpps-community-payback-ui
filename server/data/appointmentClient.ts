@@ -16,6 +16,7 @@ import {
 } from '../@types/shared'
 import { GetAppointmentTasksRequest, PagedRequest } from '../@types/user-defined'
 import { createQueryString } from '../utils/utils'
+import { confirmWarningsQuery } from '../utils/restClientUtils'
 
 export type GetAppointmentsRequest = {
   crn?: string
@@ -52,9 +53,14 @@ export default class AppointmentClient extends RestClient {
     return this.get({ path }, asSystem(username))
   }
 
-  async save(username: string, projectCode: string, data: UpdateAppointmentDto): Promise<void> {
+  async save(
+    username: string,
+    projectCode: string,
+    data: UpdateAppointmentDto,
+    confirmWarnings?: boolean,
+  ): Promise<void> {
     const path = paths.appointments.outcome({ projectCode, appointmentId: data.deliusId.toString() })
-    return this.put({ path, data }, asSystem(username))
+    return this.put({ path, data, query: confirmWarningsQuery(confirmWarnings) }, asSystem(username))
   }
 
   bulkUpdate(
@@ -66,10 +72,16 @@ export default class AppointmentClient extends RestClient {
     return this.put({ path, data }, asSystem(username))
   }
 
-  async create(username: string, data: CreateAppointmentDto): Promise<CreatedAppointmentDto> {
+  async create(
+    username: string,
+    data: CreateAppointmentDto,
+    confirmWarnings?: boolean,
+  ): Promise<CreatedAppointmentDto> {
     const path = paths.appointments.create({})
-    const response = (await this.post({ path, data }, asSystem(username))) as
-      CreatedAppointmentDto | { content: CreatedAppointmentDto }
+    const response = (await this.post(
+      { path, data, query: confirmWarningsQuery(confirmWarnings) },
+      asSystem(username),
+    )) as CreatedAppointmentDto | { content: CreatedAppointmentDto }
 
     // The API is moving to returning the created appointment in the `content` of a validated response
     return 'content' in response ? response.content : response

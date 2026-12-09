@@ -51,9 +51,9 @@ describe('AppointmentService', () => {
   it('should call saveAppointment on the api client', async () => {
     const appointmentData = updateAppointmentOutcomeFactory.build()
 
-    await appointmentService.saveAppointment('1', appointmentData, 'some-username')
+    await appointmentService.saveAppointment('1', appointmentData, 'some-username', true)
 
-    expect(appointmentClient.save).toHaveBeenCalledTimes(1)
+    expect(appointmentClient.save).toHaveBeenCalledWith('some-username', '1', appointmentData, true)
   })
 
   it('should call saveAppointments on the api client', async () => {
@@ -81,9 +81,9 @@ describe('AppointmentService', () => {
     const createdAppointment = createdAppointmentFactory.build()
     appointmentClient.create.mockResolvedValue(createdAppointment)
 
-    const result = await appointmentService.createAppointment(appointmentData, 'some-username')
+    const result = await appointmentService.createAppointment(appointmentData, 'some-username', true)
 
-    expect(appointmentClient.create).toHaveBeenCalledWith('some-username', appointmentData)
+    expect(appointmentClient.create).toHaveBeenCalledWith('some-username', appointmentData, true)
     expect(result).toEqual(createdAppointment)
   })
 
