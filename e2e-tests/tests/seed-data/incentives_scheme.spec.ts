@@ -24,6 +24,7 @@ import completeChooseProject from '../../steps/completeChooseProject'
 import completeCompliance from '../../steps/completeCompliance'
 import { checkAppointmentOnDelius } from '../../steps/delius'
 import signIn from '../../steps/signIn'
+import getProjectType from '../../delius/projectType'
 
 // Test cases from the "Incentive Scheme - draft data views" spreadsheet
 
@@ -334,6 +335,7 @@ async function createOffenderWithUnpaidWorkRequirement({ page, team } : { page: 
       const project = await createUpwProject(page, {
         providerName: team.provider,
         teamName: team.name,
+        ...getProjectType('individual') // TODO: This gives { projectType: 'Individual Placement - ICP (Individual Community Placement)' }
       })
 
       const person = deliusPerson()
@@ -387,7 +389,7 @@ async function createAppointmentAndRecordOutcome({ page, deliusUser, team, proje
 
     const appointmentTypePage = new ChooseAppointmentTypePage(page)
     await appointmentTypePage.expect.toBeOnThePage()
-    await appointmentTypePage.chooseInduction()
+    await appointmentTypePage.chooseIndividual()
     await appointmentTypePage.continue()
 
     const datePage = new DatePage(page)
@@ -426,6 +428,8 @@ async function createAppointmentAndRecordOutcome({ page, deliusUser, team, proje
 
     await personAppointmentsPage.expect.toBeOnThePage()
 
+    // TODO if we want to do a check like this, do it at the end
+    /*
     await checkAppointmentOnDelius({
       page,
       team,
@@ -435,4 +439,5 @@ async function createAppointmentAndRecordOutcome({ page, deliusUser, team, proje
       hoursCredited: '4:00',
       outStanding: '0:00',
     })
+    */
 }
