@@ -12,7 +12,7 @@ import {
   IAppointmentFormPageController,
 } from '../../@types/user-defined'
 import ProjectService from '../../services/projectService'
-import { catchApiValidationErrorOrPropagate } from '../../utils/errorUtils'
+import { catchApiValidationErrorOrPropagate, hasConfirmedWarnings } from '../../utils/errorUtils'
 import NotesUtils from '../../utils/components/notesUtils'
 import getAppointmentOrSession from '../shared/getAppointmentOrSession'
 import SessionService from '../../services/sessionService'
@@ -22,6 +22,7 @@ import AuditService, { Page } from '../../services/auditService'
 import OffenderService from '../../services/offenderService'
 import AppointmentUtils from '../../utils/appointmentUtils'
 import AlertPractitionerQuestion from '../../utils/components/alertPractitionerQuestion'
+import config from '../../config'
 
 export default class ConfirmController implements IAppointmentFormPageController {
   constructor(
@@ -72,6 +73,7 @@ export default class ConfirmController implements IAppointmentFormPageController
         ...page.alertQuestionDetails(undefined, form),
         submittedItems,
         preventDoubleClick,
+        canConfirmWarnings: true,
       })
     }
   }
@@ -97,6 +99,7 @@ export default class ConfirmController implements IAppointmentFormPageController
         ...page.alertQuestionDetails(appointmentOrSession, form),
         submittedItems: page.formItems(form, pathData, appointmentOrSession, formId),
         preventDoubleClick,
+        canConfirmWarnings: true,
       })
     }
   }
@@ -171,8 +174,10 @@ export default class ConfirmController implements IAppointmentFormPageController
         projectCode: form.project.code,
       }
 
+      const { confirmWarnings, warningCodesAsErrors } = this.excessHoursWarningHandling(req)
+
       try {
-        await this.appointmentService.createAppointment(payload, res.locals.user.username)
+        await this.appointmentService.createAppointment(payload, res.locals.user.username, confirmWarnings)
 
         res.locals.audit = {
           subjectType: 'CRN',
@@ -184,7 +189,9 @@ export default class ConfirmController implements IAppointmentFormPageController
           page.exitForm({ projectCode: form.project.code, date: form.date }, form.projectTypeGroup, form),
         )
       } catch (error) {
-        return catchApiValidationErrorOrPropagate(req, res, error, page.updatePath(undefined, formId))
+        return catchApiValidationErrorOrPropagate(req, res, error, page.updatePath(undefined, formId), {
+          warningCodesAsErrors,
+        })
       }
     }
   }
@@ -253,8 +260,15 @@ export default class ConfirmController implements IAppointmentFormPageController
           subjectId: appointment.offender.crn,
         }
 
+        const { confirmWarnings, warningCodesAsErrors } = this.excessHoursWarningHandling(_req)
+
         try {
-          await this.appointmentService.saveAppointment(appointment.projectCode, payload, res.locals.user.username)
+          await this.appointmentService.saveAppointment(
+            appointment.projectCode,
+            payload,
+            res.locals.user.username,
+            confirmWarnings,
+          )
 
           res.locals.audit = {
             subjectType: 'CRN',
@@ -275,6 +289,7 @@ export default class ConfirmController implements IAppointmentFormPageController
             res,
             error,
             page.updatePath(appointmentOrSessionParams, formId),
+            { warningCodesAsErrors },
           )
         }
       } else {
@@ -356,6 +371,17 @@ export default class ConfirmController implements IAppointmentFormPageController
           )
         }
       }
+    }
+  }
+
+  // Crediting more hours than remain is a warning the user can confirm only when the feature is enabled. Otherwise it is
+  // shown as an error, and warnings are never confirmed, so the excess hours cannot be credited
+  private excessHoursWarningHandling(req: Request) {
+    const { creditExcessHoursEnabled } = config.featureFlags
+
+    return {
+      confirmWarnings: creditExcessHoursEnabled && hasConfirmedWarnings(req),
+      warningCodesAsErrors: creditExcessHoursEnabled ? [] : ['CREDITED_TIME_EXCEEDS_REMAINING_REQUIREMENT_TIME'],
     }
   }
 

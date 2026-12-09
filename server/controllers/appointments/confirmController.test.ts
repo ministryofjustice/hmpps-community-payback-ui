@@ -25,10 +25,18 @@ import sessionFactory from '../../testutils/factories/sessionFactory'
 import AppointmentUtils from '../../utils/appointmentUtils'
 import AlertPractitionerQuestion from '../../utils/components/alertPractitionerQuestion'
 
+import config from '../../config'
+
 jest.mock('../../pages/appointments/confirmPage')
 jest.mock('../shared/getAppointmentOrSession')
 
 describe('ConfirmController', () => {
+  const originalCreditExcessHoursEnabled = config.featureFlags.creditExcessHoursEnabled
+
+  afterEach(() => {
+    config.featureFlags.creditExcessHoursEnabled = originalCreditExcessHoursEnabled
+  })
+
   const appointmentId = '1'
   const projectCode = '2'
   const formId = '123'
@@ -168,6 +176,7 @@ describe('ConfirmController', () => {
         ...pageViewData,
         submittedItems: [...unpaidWorkItems, ...submittedItems],
         preventDoubleClick: true,
+        canConfirmWarnings: true,
       })
     })
 
@@ -234,7 +243,10 @@ describe('ConfirmController', () => {
       const requestHandler = confirmController.show()
       await requestHandler(request, response, next)
 
-      expect(response.render).toHaveBeenCalledWith('appointments/update/confirm', pageViewData)
+      expect(response.render).toHaveBeenCalledWith('appointments/update/confirm', {
+        ...pageViewData,
+        canConfirmWarnings: true,
+      })
     })
   })
 
@@ -281,11 +293,41 @@ describe('ConfirmController', () => {
           alertActive: true,
         }),
         'user-name',
+        false,
       )
       expect(exitFormSpy).toHaveBeenCalledWith({ projectCode, date: form.date }, 'GROUP', form)
       expect(response.redirect).toHaveBeenCalledWith(nextPath)
       expect(requestWithNewAppointment.flash).toHaveBeenCalledWith('success', 'Attendance recorded')
     })
+
+    it.each([
+      [true, true],
+      [false, false],
+    ])(
+      'confirms warnings the user has confirmed only when crediting excess hours is enabled (enabled: %s)',
+      async (creditExcessHoursEnabled, expectedConfirmWarnings) => {
+        config.featureFlags.creditExcessHoursEnabled = creditExcessHoursEnabled
+        const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
+        const requestWithNewAppointment = createMock<Request>({
+          params: { projectCode },
+          query: { form: formId },
+          body: { confirmWarnings: 'true' },
+          flash: jest.fn(),
+        })
+
+        appointmentFormService.getForm.mockResolvedValue(
+          createAppointmentFormFactory.build({ contactOutcome: contactOutcomeFactory.build() }),
+        )
+
+        await confirmController.submitCreate()(requestWithNewAppointment, response, next)
+
+        expect(appointmentService.createAppointment).toHaveBeenCalledWith(
+          expect.anything(),
+          'user-name',
+          expectedConfirmWarnings,
+        )
+      },
+    )
 
     it('should create appointment data without attendance data if did not attend', async () => {
       mockPageInstance.exitForm.mockReturnValue('next')
@@ -315,6 +357,7 @@ describe('ConfirmController', () => {
       expect(appointmentService.createAppointment).toHaveBeenCalledWith(
         expect.objectContaining({ attendanceData: undefined }),
         'user-name',
+        false,
       )
     })
 
@@ -349,6 +392,7 @@ describe('ConfirmController', () => {
         expect(appointmentService.createAppointment).toHaveBeenCalledWith(
           expect.objectContaining({ startTime: form.startTime, endTime: form.endTime }),
           'user-name',
+          false,
         )
       })
 
@@ -382,6 +426,7 @@ describe('ConfirmController', () => {
         expect(appointmentService.createAppointment).toHaveBeenCalledWith(
           expect.objectContaining({ startTime: undefined, endTime: undefined }),
           'user-name',
+          false,
         )
       })
     })
@@ -442,6 +487,7 @@ describe('ConfirmController', () => {
       expect(appointmentService.createAppointment).toHaveBeenCalledWith(
         expect.objectContaining({ alertActive: userSelectedValue }),
         'user-name',
+        false,
       )
     })
 
@@ -488,6 +534,7 @@ describe('ConfirmController', () => {
         response,
         error,
         '/update/path',
+        { warningCodesAsErrors: ['CREDITED_TIME_EXCEEDS_REMAINING_REQUIREMENT_TIME'] },
       )
     })
 
@@ -681,6 +728,7 @@ describe('ConfirmController', () => {
             projectCode: form.project.code,
           },
           'user-name',
+          false,
         )
         expect(response.redirect).toHaveBeenCalledWith(nextPath)
         expect(request.flash).toHaveBeenCalledWith('success', 'Attendance recorded')
@@ -726,6 +774,7 @@ describe('ConfirmController', () => {
             projectCode: form.project.code,
           },
           'user-name',
+          false,
         )
         expect(response.redirect).toHaveBeenCalledWith(nextPath)
         expect(request.flash).toHaveBeenCalledWith('success', 'Attendance recorded on a different session. <a></a>')
@@ -734,6 +783,37 @@ describe('ConfirmController', () => {
           paths.sessions.show({ projectCode: form.project.code, date: appointment.date }),
         )
       })
+
+      it.each([
+        [true, true],
+        [false, false],
+      ])(
+        'confirms warnings the user has confirmed only when crediting excess hours is enabled (enabled: %s)',
+        async (creditExcessHoursEnabled, expectedConfirmWarnings) => {
+          config.featureFlags.creditExcessHoursEnabled = creditExcessHoursEnabled
+          const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
+          const confirmedRequest = createMock<Request>({
+            params: { appointmentId, projectCode },
+            body: { confirmWarnings: 'true' },
+            flash: jest.fn(),
+          })
+          const appointment = appointmentFactory.build({ version: appointmentVersion })
+
+          appointmentService.getAppointment.mockResolvedValue(appointment)
+          appointmentFormService.getForm.mockResolvedValue(
+            appointmentOutcomeFormFactory.build({ deliusVersion: formAppointmentVersion }),
+          )
+
+          await confirmController.submitUpdate()(confirmedRequest, response, next)
+
+          expect(appointmentService.saveAppointment).toHaveBeenCalledWith(
+            appointment.projectCode,
+            expect.anything(),
+            'user-name',
+            expectedConfirmWarnings,
+          )
+        },
+      )
 
       it('should save appointmentData without attendance data if did not attend', async () => {
         const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
@@ -752,6 +832,7 @@ describe('ConfirmController', () => {
           appointment.projectCode,
           expect.objectContaining({ attendanceData: undefined }),
           'user-name',
+          false,
         )
       })
 
@@ -782,6 +863,7 @@ describe('ConfirmController', () => {
             appointment.projectCode,
             expect.objectContaining({ startTime: form.startTime, endTime: form.endTime }),
             'user-name',
+            false,
           )
         })
 
@@ -807,6 +889,7 @@ describe('ConfirmController', () => {
             appointment.projectCode,
             expect.objectContaining({ startTime: appointment.startTime, endTime: appointment.endTime }),
             'user-name',
+            false,
           )
         })
 
@@ -834,6 +917,7 @@ describe('ConfirmController', () => {
             appointment.projectCode,
             expect.objectContaining({ startTime: appointment.startTime, endTime: appointment.endTime }),
             'user-name',
+            false,
           )
         })
       })
@@ -860,6 +944,7 @@ describe('ConfirmController', () => {
               appointment.projectCode,
               expect.objectContaining({ alertActive: userSelectedValue }),
               'user-name',
+              false,
             )
           },
         )
@@ -885,6 +970,7 @@ describe('ConfirmController', () => {
               appointment.projectCode,
               expect.objectContaining({ alertActive: appointmentValue }),
               'user-name',
+              false,
             )
           },
         )
@@ -907,6 +993,7 @@ describe('ConfirmController', () => {
             appointment.projectCode,
             expect.objectContaining({ sensitive: true }),
             'user-name',
+            false,
           )
         })
 
@@ -928,6 +1015,7 @@ describe('ConfirmController', () => {
               appointment.projectCode,
               expect.objectContaining({ sensitive: true }),
               'user-name',
+              false,
             )
           },
         )
@@ -995,6 +1083,7 @@ describe('ConfirmController', () => {
           response,
           error,
           '/update/path',
+          { warningCodesAsErrors: ['CREDITED_TIME_EXCEEDS_REMAINING_REQUIREMENT_TIME'] },
         )
       })
     })
@@ -1688,6 +1777,7 @@ describe('ConfirmController', () => {
             response,
             error,
             '/update/path',
+            { warningCodesAsErrors: ['CREDITED_TIME_EXCEEDS_REMAINING_REQUIREMENT_TIME'] },
           )
         })
       })

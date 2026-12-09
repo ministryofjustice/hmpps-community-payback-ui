@@ -15,8 +15,13 @@
 {% endif %}
 
 {% set mainClasses = "app-container govuk-body" %}
+
 {% if formButtonText is not defined %}
   {% set formButtonText = "Continue" %}
+{% endif %}
+
+{% if canConfirmWarnings and warningMessages | length %}
+  {% set formButtonText = "Confirm and continue" %}
 {% endif %}
 
 {% if showContinue is not defined %}
@@ -85,6 +90,7 @@
       <form id="{{ formId }}" action="{{ updatePath }}" method="post"{% if formEnctype %} enctype="{{ formEnctype }}"{% endif %}>
         <input type="hidden" name="_csrf" value="{{ csrfToken }}">
         <input type="hidden" name="form" value="{{ form }}">
+        {% include "./confirmWarningsInput.njk" %}
         {% block formContent %}
         {% endblock %}
       </form>
