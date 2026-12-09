@@ -246,3 +246,18 @@ export const existingCases: IncentivesSchemeCase[] = [
     expected: { qualifyingHours: 2.5, maximumDiscount: 2.5, earning: false, currentCredit: 0 },
   },
 ]
+
+// TODO: Decide the right way to do this
+const seedIncentivesSchemeTestCases = process.env.SEED_INCENTIVES_SCHEME_TEST_CASES === 'true'
+
+if (seedIncentivesSchemeTestCases) {
+  test.describe('Seed Incentives Scheme test cases', async () => {
+    // TODO
+  })
+} else {
+  test.describe('Seed Data', () => {
+    test('Seed Incentives Scheme test cases (skipped)', async () => {
+      test.skip(true, 'SEED_INCENTIVES_SCHEME_TEST_CASES environment variable is not "true"')
+    })
+  })
+}
