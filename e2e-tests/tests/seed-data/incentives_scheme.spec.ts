@@ -6,8 +6,6 @@ import { createRequirementForEvent } from '@ministryofjustice/hmpps-probation-in
 import { createCommunityEvent } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/event/create-event'
 import { createUpwProject } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/upw/create-upw-project'
 import { slow } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/common/common'
-// TODO I don't think this is right, I think we need to get the data from somewhere else
-import { data } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/test-data/test-data'
 import test from '../../fixtures/test'
 import { Team } from '../../fixtures/testOptions'
 import DeliusUser from '../../delius/deliusUser'
@@ -283,7 +281,7 @@ if (seedIncentivesSchemeTestCases) {
   test.describe('Seed Incentives Scheme test cases', async () => {
     // TODO copy across the looping stuff from project_allocations.spec.ts once I've got these working
 
-    test('TODO test', async ({ page }) => {
+    test('TODO test', async ({ page, deliusUser, team }) => {
     // TODO write the test
     // TODO output the stuff we created
     // TODO do we need a new person per test case or can we make loads of requirements for a single person? Liz said
@@ -297,7 +295,7 @@ if (seedIncentivesSchemeTestCases) {
     //
     //
       // TODO use the seed data
-    await createOffenderWithUnpaidWorkRequirement(page)
+    const { personOnProbation, project } = await createOffenderWithUnpaidWorkRequirement({ page, team })
 
 
       /*
@@ -314,6 +312,7 @@ if (seedIncentivesSchemeTestCases) {
       */
 
      // OK, now we've got a CRN and a project and a requirement. Now let's try recording some time
+    await createAppointmentAndRecordOutcome({ page, deliusUser, team, personOnProbation, project })
     })
 
   })
@@ -326,32 +325,39 @@ if (seedIncentivesSchemeTestCases) {
 }
 
 // Copied from https://github.com/ministryofjustice/hmpps-probation-integration-e2e-tests/blob/b57d23fe47128c622546a63abf17683414ab1be8/test-data-setup/create-case-with-unpaid-work-allocation/create-case-with-unpaid-work-allocation.spec.ts
-async function createOffenderWithUnpaidWorkRequirement(page: Page) {
+async function createOffenderWithUnpaidWorkRequirement({ page, team } : { page: Page, team: Team }) {
 
       slow()
       await loginDelius(page)
 
 
       const project = await createUpwProject(page, {
-        providerName: data.teams.unpaidWorkTestTeam.provider,
-        teamName: data.teams.unpaidWorkTestTeam.name,
+        providerName: team.provider,
+        teamName: team.name,
       })
 
       const person = deliusPerson()
       const crn: string = await createOffender(page, {
         person,
-        providerName: data.teams.unpaidWorkTestTeam.provider,
+        providerName: team.provider,
       })
 
-      await createCommunityEvent(page, { crn, allocation: { team: data.teams.unpaidWorkTestTeam } })
+      await createCommunityEvent(page, { crn, allocation: { team: team } })
 
       await createRequirementForEvent(page, {
         crn,
-        requirement: data.requirements.unpaidWork,
-        team: data.teams.unpaidWorkTestTeam,
+        requirement: {
+          // Currently copied from personOnProbation.fixture.ts
+          category: 'Unpaid Work',
+          subCategory: 'Regular',
+          length: '4'
+        },
+        team: team,
       })
 
-      return { project, person, crn }
+      const personOnProbation = new PersonOnProbation(person.firstName, person.lastName, crn, person.dob)
+
+      return { crn, personOnProbation, project }
 }
 
 // Copied from e2e-tests/tests/people/create_appointment.spec.ts
