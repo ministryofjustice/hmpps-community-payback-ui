@@ -48,7 +48,7 @@ export class ViewAppointmentsPage {
       const date = DateTimeFormats.isoDateToUIDate(appointment.date)
 
       const linkHiddenText = HtmlUtils.getHiddenText(HtmlUtils.escape(` ${appointment.projectName} on ${date}`))
-      const linkText = `View${linkHiddenText}`
+      const linkText = `View appointment${linkHiddenText}`
       return [
         {
           text: date,

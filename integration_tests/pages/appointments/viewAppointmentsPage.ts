@@ -87,7 +87,7 @@ export default class ViewAppointmentsPage extends Page {
         appointment.projectTypeName,
         `${DateTimeFormats.stripTime(appointment.startTime)} - ${DateTimeFormats.stripTime(appointment.endTime)}`,
         outcome ? outcome.name : 'Not entered',
-        `View ${appointment.projectName} on ${date}`,
+        `View appointment ${appointment.projectName} on ${date}`,
       ]
     })
 
