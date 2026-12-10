@@ -224,7 +224,7 @@ describe('SessionUtils', () => {
       SessionUtils.sessionListTableRows(session, { originalPath })
 
       expect(HtmlUtils.getAnchor).toHaveBeenCalledWith(
-        `View ${mockHiddenText}`,
+        `View appointment ${mockHiddenText}`,
         `/appointment-details?originalPath=${encodeURIComponent(originalPath)}`,
       )
     })
@@ -252,6 +252,7 @@ describe('SessionUtils', () => {
         projectCode: '1',
         offender,
         query: { originalPath: '' },
+        hiddenText: '',
       })
       expect(result).toEqual({ text: '' })
     })
@@ -285,12 +286,13 @@ describe('SessionUtils', () => {
           projectCode,
           offender,
           query: { originalPath },
+          hiddenText: 'context',
         })
 
         expect(result).toEqual({ html: fakeLink })
-        expect(HtmlUtils.getHiddenText).toHaveBeenCalledWith(offender.name)
+        expect(HtmlUtils.getHiddenText).toHaveBeenCalledWith('context')
         expect(HtmlUtils.getAnchor).toHaveBeenCalledWith(
-          `View ${mockHiddenText}`,
+          `View appointment ${mockHiddenText}`,
           pathWithQuery(
             paths.appointments.update({
               projectCode,
