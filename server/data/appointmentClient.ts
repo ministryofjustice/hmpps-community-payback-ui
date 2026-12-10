@@ -66,9 +66,13 @@ export default class AppointmentClient extends RestClient {
     return this.put({ path, data }, asSystem(username))
   }
 
-  create(username: string, data: CreateAppointmentDto): Promise<CreatedAppointmentDto> {
+  async create(username: string, data: CreateAppointmentDto): Promise<CreatedAppointmentDto> {
     const path = paths.appointments.create({})
-    return this.post({ path, data }, asSystem(username))
+    const response = (await this.post({ path, data }, asSystem(username))) as
+      CreatedAppointmentDto | { content: CreatedAppointmentDto }
+
+    // The API is moving to returning the created appointment in the `content` of a validated response
+    return 'content' in response ? response.content : response
   }
 
   async getAppointmentTasks(params: GetAppointmentTasksRequest): Promise<PagedModelAppointmentTaskSummaryDto> {

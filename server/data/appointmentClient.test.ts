@@ -141,6 +141,19 @@ describe('appointmentClient', () => {
 
       expect(response).toEqual(createdAppointment)
     })
+
+    it('should return the created appointment from the content of a validated response', async () => {
+      const data = createAppointmentFactory.build()
+      const createdAppointment = createdAppointmentFactory.build()
+
+      nock(config.apis.communityPaybackApi.url)
+        .post(paths.appointments.create({}), data)
+        .reply(201, { status: 201, success: true, content: createdAppointment, errors: [], warnings: [] })
+
+      const response = await appointmentClient.create('some-user-name', data)
+
+      expect(response).toEqual(createdAppointment)
+    })
   })
 
   describe('getAppointmentTasks', () => {
