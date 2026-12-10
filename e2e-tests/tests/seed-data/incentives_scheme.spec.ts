@@ -538,9 +538,8 @@ async function createOffenderWithUnpaidWorkRequirement({ page, team, testCase } 
       await createRequirementForEvent(page, {
         crn,
         requirement: {
-          // Currently copied from personOnProbation.fixture.ts
-          category: 'Unpaid Work',
-          subCategory: 'Regular',
+          category: testCase.requirement,
+          subCategory: testCase.requirementSubType,
           length: testCase.lengthHours.toString()
         },
         team: team,
