@@ -359,7 +359,7 @@ async function createOffenderWithUnpaidWorkRequirement({ page, team, testCase } 
           // Currently copied from personOnProbation.fixture.ts
           category: 'Unpaid Work',
           subCategory: 'Regular',
-          length: '4'
+          length: testCase.hoursOrdered.toString()
         },
         team: team,
       })
