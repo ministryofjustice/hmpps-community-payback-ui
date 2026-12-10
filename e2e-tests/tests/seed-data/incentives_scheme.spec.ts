@@ -283,6 +283,9 @@ if (seedIncentivesSchemeTestCases) {
     // TODO copy across the looping stuff from project_allocations.spec.ts once I've got these working
 
     test('TODO test', async ({ page, deliusUser, team }) => {
+      // TODO looping; for now we'll just try with one
+      const testCase = existingCases[0]
+
     // TODO write the test
     // TODO output the stuff we created
     // TODO do we need a new person per test case or can we make loads of requirements for a single person? Liz said
@@ -296,7 +299,7 @@ if (seedIncentivesSchemeTestCases) {
     //
     //
       // TODO use the seed data
-    const { personOnProbation, project } = await createOffenderWithUnpaidWorkRequirement({ page, team })
+    const { personOnProbation, project } = await createOffenderWithUnpaidWorkRequirement({ page, team, testCase })
 
 
       /*
@@ -326,7 +329,8 @@ if (seedIncentivesSchemeTestCases) {
 }
 
 // Copied from https://github.com/ministryofjustice/hmpps-probation-integration-e2e-tests/blob/b57d23fe47128c622546a63abf17683414ab1be8/test-data-setup/create-case-with-unpaid-work-allocation/create-case-with-unpaid-work-allocation.spec.ts
-async function createOffenderWithUnpaidWorkRequirement({ page, team } : { page: Page, team: Team }) {
+// event with that sentence date
+async function createOffenderWithUnpaidWorkRequirement({ page, team, testCase } : { page: Page, team: Team, testCase: IncentivesSchemeCase }) {
 
       slow()
       await loginDelius(page)
@@ -344,7 +348,10 @@ async function createOffenderWithUnpaidWorkRequirement({ page, team } : { page: 
         providerName: team.provider,
       })
 
-      await createCommunityEvent(page, { crn, allocation: { team: team } })
+      await createCommunityEvent(page, { crn, allocation: { team: team }, date: (() => {
+        const adjustedDate = adjustedSentenceDate(testCase.sentenceDate)
+        return dateForCreateCommunityEventFromPlainDate(adjustedDate)
+        })() })
 
       await createRequirementForEvent(page, {
         crn,
@@ -440,4 +447,23 @@ async function createAppointmentAndRecordOutcome({ page, deliusUser, team, proje
       outStanding: '0:00',
     })
     */
+}
+
+// TODO explain that createCommunityEvent expects a date although I don't really know how that works, we'll just do 9am
+// for now
+function dateForCreateCommunityEventFromPlainDate(plainDate: Temporal.PlainDate) {
+  return new Date(plainDate.toPlainDateTime('09:00').toZonedDateTime('Europe/London').epochMilliseconds)
+}
+
+// TODO how should we handle this? if you do "Create new event" with Jan 1 2027 Delius tells you "This date cannot be
+// later than today". This will probably need to actually have awareness of the scheme start date
+function adjustedSentenceDate(testCaseSentenceDate: Temporal.PlainDate) {
+  const today = Temporal.Now.plainDateISO('Europe/London')
+
+  if (Temporal.PlainDate.compare(today, testCaseSentenceDate) < 0) {
+    // If the test case's sentence date is in the future, return today instead
+    return today
+  }
+
+  return testCaseSentenceDate
 }
