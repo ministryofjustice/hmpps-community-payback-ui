@@ -1,0 +1,309 @@
+seed_data:
+  - region: East of England
+    team:
+      name: CPB Manual Test Team
+      provider: East of England
+      supervisor: some supervisor
+      pdu: Northamptonshire
+    projects:
+      - projectName: Load test group session 01
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 02
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 03
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 04
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 05
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 06
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 07
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 08
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 09
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 10
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 11
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 12
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 13
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 14
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 15
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 16
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 17
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 18
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 19
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 20
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 21
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 22
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 23
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 24
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test group session 25
+        isUniqueName: false
+        projectType: Group Placement - Regional Project
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 4
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+    course_completions: []

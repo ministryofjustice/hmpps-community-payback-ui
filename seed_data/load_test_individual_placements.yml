@@ -1,0 +1,57 @@
+seed_data:
+  - region: East of England
+    team:
+      name: CPB Manual Test Team
+      provider: East of England
+      supervisor: some supervisor
+      pdu: Northamptonshire
+    projects:
+      - projectName: Load test individual placement 01
+        isUniqueName: false
+        projectType: Individual Placement - ICP (Individual Community Placement)
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 25
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test individual placement 02
+        isUniqueName: false
+        projectType: Individual Placement - ICP (Individual Community Placement)
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 25
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test individual placement 03
+        isUniqueName: false
+        projectType: Individual Placement - ICP (Individual Community Placement)
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 25
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+      - projectName: Load test individual placement 04
+        isUniqueName: false
+        projectType: Individual Placement - ICP (Individual Community Placement)
+        pickupPoint: Chelmsford
+        startTime: '09:00'
+        endTime: '17:00'
+        allocations:
+          count: 25
+          requirementHours: 200
+          percentage_with_pickup_specified: 0
+          percentage_that_are_rescheduled: 0
+          percentage_with_less_than_7_hours_remaining: 0
+    course_completions: []
