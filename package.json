@@ -89,7 +89,7 @@
     ]
   },
   "dependencies": {
-    "@aws-sdk/client-sqs": "^3.1178.0",
+    "@aws-sdk/client-sqs": "^3.1183.0",
     "@golevelup/ts-jest": "^3.0.0",
     "@microsoft/applicationinsights-web": "^3.4.6",
     "@ministryofjustice/frontend": "^12.0.1",
@@ -100,7 +100,7 @@
     "@ministryofjustice/hmpps-probation-frontend-components": "1.3.0",
     "@ministryofjustice/hmpps-rest-client": "^2.3.0",
     "@ministryofjustice/probation-search-frontend": "4.3.1",
-    "@sentry/node": "^11.19.0",
+    "@sentry/node": "^11.21.0",
     "bunyan": "^1.8.15",
     "bunyan-format": "^0.2.1",
     "compression": "^1.8.2",
@@ -128,13 +128,13 @@
     "superagent": "^10.4.2"
   },
   "devDependencies": {
-    "@babel/preset-env": "^8.0.7",
+    "@babel/preset-env": "^8.1.4",
     "@faker-js/faker": "^10.6.0",
     "@jgoz/esbuild-plugin-typecheck": "^5.0.0",
     "@ministryofjustice/eslint-config-hmpps": "^1.0.4",
     "@ministryofjustice/hmpps-npm-script-allowlist": "0.1.0",
     "@ministryofjustice/hmpps-precommit-hooks": "^3.1.0",
-    "@ministryofjustice/hmpps-probation-integration-e2e-tests": "1.336.0",
+    "@ministryofjustice/hmpps-probation-integration-e2e-tests": "1.339.0",
     "@playwright/test": "1.65.1",
     "@tsconfig/node26": "^26.0.2",
     "@types/bunyan": "^1.8.11",
@@ -157,7 +157,7 @@
     "babel-jest": "^30.5.2",
     "chokidar": "^6.0.0",
     "concurrently": "^10.0.7",
-    "cypress": "16.4.0",
+    "cypress": "16.5.0",
     "cypress-axe": "^1.7.0",
     "esbuild": "^0.28.2",
     "esbuild-plugin-clean": "^1.0.1",
@@ -165,14 +165,14 @@
     "esbuild-plugin-manifest": "^1.0.5",
     "esbuild-sass-plugin": "^3.7.0",
     "fishery": "^2.4.0",
-    "glob": "^14.0.6",
+    "glob": "^15.0.0",
     "jest": "^30.5.2",
     "jest-html-reporter": "^4.4.3",
     "jest-junit": "^17.0.0",
     "js-yaml": "^5.5.0",
     "jsonwebtoken": "^9.0.3",
-    "lint-staged": "^17.6.2",
-    "nock": "^15.0.6",
+    "lint-staged": "^17.6.3",
+    "nock": "^15.0.7",
     "prettier": "^3.10.1",
     "prettier-plugin-jinja-template": "^2.2.0",
     "supertest": "^7.3.2",
@@ -190,7 +190,7 @@
       "cypress": "$cypress"
     },
     "@opentelemetry/core": "3.1.1",
-    "brace-expansion": "5.1.0",
+    "brace-expansion": "5.1.2",
     "moment": "^2.31.0"
   }
 }
