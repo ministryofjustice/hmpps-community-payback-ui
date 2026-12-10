@@ -462,6 +462,10 @@ if (seedIncentivesSchemeTestCases) {
       // TODO looping; for now we'll just try with one
       const testCase = existingCases[0]
 
+      // TODO explain
+      const adjustedTestCase: IncentivesSchemeCase = { ...testCase, sentenceDate: adjustedSentenceDate(testCase.sentenceDate) }
+
+
     // TODO write the test
     // TODO output the stuff we created
     // TODO do we need a new person per test case or can we make loads of requirements for a single person? Liz said
@@ -475,7 +479,7 @@ if (seedIncentivesSchemeTestCases) {
     //
     //
       // TODO use the seed data
-    const { personOnProbation, project } = await createOffenderWithUnpaidWorkRequirement({ page, team, testCase })
+    const { personOnProbation, project } = await createOffenderWithUnpaidWorkRequirement({ page, team, testCase: adjustedTestCase })
 
 
       /*
@@ -491,8 +495,13 @@ if (seedIncentivesSchemeTestCases) {
       })
       */
 
-     // OK, now we've got a CRN and a project and a requirement. Now let's try recording some time
-    await createAppointmentAndRecordOutcome({ page, deliusUser, team, personOnProbation, project })
+    const appointmentsToRecord = calculateAppointmentsToRecord({ hoursToHaveWorked: testCase.hoursWorkedInEnglandAndWales, sentenceDate: adjustedTestCase.sentenceDate })
+     console.log("appointmentsToRecord", appointmentsToRecord)
+
+     for (const appointmentToRecord of appointmentsToRecord) {
+       // OK, now we've got a CRN and a project and a requirement. Now let's try recording some time
+       await createAppointmentAndRecordOutcome({ page, deliusUser, team, personOnProbation, project, appointmentToRecord })
+     }
     })
 
   })
@@ -532,10 +541,8 @@ async function createOffenderWithUnpaidWorkRequirement({ page, team, testCase } 
                                    // and length comes from just again seeing what it puts if you put nothing
                                    appearanceType: "Sentence", plea: "Guilty", length: "6",
                                    outcome: testCase.order },
-                                 date: (() => {
-        const adjustedDate = adjustedSentenceDate(testCase.sentenceDate)
-        return dateForCreateCommunityEventFromPlainDate(adjustedDate)
-        })() })
+                                 date: dateForCreateCommunityEventFromPlainDate(testCase.sentenceDate)
+      })
 
       await createRequirementForEvent(page, {
         crn,
@@ -562,7 +569,7 @@ async function createOffenderWithUnpaidWorkRequirement({ page, team, testCase } 
 }
 
 // Copied from e2e-tests/tests/people/create_appointment.spec.ts
-async function createAppointmentAndRecordOutcome({ page, deliusUser, team, project, personOnProbation }: { page: Page, deliusUser: DeliusUser, team: Team, project: Project, personOnProbation: PersonOnProbation }) {
+async function createAppointmentAndRecordOutcome({ page, deliusUser, team, project, personOnProbation, appointmentToRecord }: { page: Page, deliusUser: DeliusUser, team: Team, project: Project, personOnProbation: PersonOnProbation, appointmentToRecord: AppointmentToRecord }) {
     const homePage = await signIn(page, deliusUser)
 
     await homePage.findAPersonLinkLocator.click()
@@ -584,8 +591,8 @@ async function createAppointmentAndRecordOutcome({ page, deliusUser, team, proje
 
     const datePage = new DatePage(page)
     await datePage.expect.toBeOnThePage()
-    await datePage.datePickerComponent.openDatePicker()
-    await datePage.datePickerComponent.selectTodaysDate()
+    // TODO give this function a broader name
+    await datePage.datePickerComponent.enterDate(dateForCreateCommunityEventFromPlainDate(appointmentToRecord.date))
     await datePage.continue()
 
     const chooseRegionPage = new ChooseRegionPage(page)
@@ -600,7 +607,7 @@ async function createAppointmentAndRecordOutcome({ page, deliusUser, team, proje
     const attendanceOutcomePage = await completeChooseProject(page, chooseProjectPage)
 
     const logHoursPage = await completeAttendedCompliedOutcome(page, attendanceOutcomePage)
-    await logHoursPage.enterStartAndEndTime(project.availability)
+    await logHoursPage.enterStartAndEndTime(startAndEndTimeForLogHoursPageFromPlainTimes(appointmentToRecord))
     await logHoursPage.continue()
 
     await completeCompliance(page)
@@ -608,7 +615,9 @@ async function createAppointmentAndRecordOutcome({ page, deliusUser, team, proje
     const confirmPage = new ConfirmPage(page)
     await confirmPage.expect.toBeOnThePage()
 
-    await confirmPage.expect.toShowAnswers(team.supervisor, project.availability)
+    // TODO this is a bit of a hack, it expects availability but really that assumes that availability is same as what
+    // we're scheduling
+    await confirmPage.expect.toShowAnswers(team.supervisor, startAndEndTimeForLogHoursPageFromPlainTimes(appointmentToRecord))
     await confirmPage.expect.toShowOutcome('Attended \u2013 complied')
     await confirmPage.expect.toShowComplianceAnswer()
 
@@ -636,6 +645,13 @@ async function createAppointmentAndRecordOutcome({ page, deliusUser, team, proje
 // for now
 function dateForCreateCommunityEventFromPlainDate(plainDate: Temporal.PlainDate) {
   return new Date(plainDate.toPlainDateTime('09:00').toZonedDateTime('Europe/London').epochMilliseconds)
+}
+
+function startAndEndTimeForLogHoursPageFromPlainTimes({ startTime, endTime }: { startTime: Temporal.PlainTime, endTime: Temporal.PlainTime }) {
+  return {
+    startTime: startTime.toString(),
+    endTime: endTime.toString()
+  }
 }
 
 // TODO how should we handle this? if you do "Create new event" with Jan 1 2027 Delius tells you "This date cannot be
