@@ -534,7 +534,17 @@ async function createOffenderWithUnpaidWorkRequirement({ page, team, testCase } 
       const project = await createUpwProject(page, {
         providerName: team.provider,
         teamName: team.name,
-        ...getProjectType('individual') // TODO: This gives { projectType: 'Individual Placement - ICP (Individual Community Placement)' }
+        ...getProjectType('individual'), // TODO: This gives { projectType: 'Individual Placement - ICP (Individual Community Placement)' }
+        projectAvailability: {
+          // This allows us to record appointments for this project for any time, any day, starting from the sentence
+          // date.
+          //day: '[Please Select]', // This is a bit iffy, but it defaults to showing the day of the week even once you choose Weekly and this is how you unselect it
+          frequency: 'Daily',
+          // TODO rename
+          startDate: dateForCreateCommunityEventFromPlainDate(testCase.sentenceDate),
+          startTime: "00:00",
+          endTime: "23:59"
+        }
       })
 
       const person = deliusPerson()
@@ -662,7 +672,10 @@ function adjustedSentenceDate(testCaseSentenceDate: Temporal.PlainDate) {
 
   if (Temporal.PlainDate.compare(today, testCaseSentenceDate) < 0) {
     // If the test case's sentence date is in the future, return today instead
-    return today
+    // TODO this subtraction of days is to give ourselves some headroom for scheduling appointments that are after the
+    // sentence date but not in the future — put this constraint into calculateAppointmentsToRecord and don't pull 10
+    // days number out of thin air
+    return today.subtract({ days: 10 })
   }
 
   return testCaseSentenceDate
@@ -713,6 +726,16 @@ function calculateAppointmentsToRecord({ hoursToHaveWorked, sentenceDate }: { ho
   // First, full days...
   for (let fullDayNumber = 1; fullDayNumber <= fullDaysToHaveWorked; fullDayNumber++) {
     result.push({ date: appointmentDate, startTime: FULL_DAY_START_TIME, endTime: FULL_DAY_END_TIME })
+    //TODO: if we start from the sentence date and move forwards by days then we'll end up recording attended for
+    //appointments in the future, so for simplicity's sake let's start by recording multiple appointments all on the
+    //sentence date and see if it works 🤞
+    //Hmm, no, it doesn't seem to, with appointmentDate advancement commented out API is giving
+    /*
+    Request To: POST /admin/appointments
+Request Body: {"notes":"There were some issues","sensitive":null,"alertActive":true,"startTime":"00:00","endTime":"23:59","contactOutcomeCode":"ATTC","attendanceData":{"workQuality":"GOOD","behaviour":"POOR"},"supervisorOfficerCode":"N56A243","date":"2026-12-10","crn":"Y107131","deliusEventNumber":1,"projectCode":"N56iSNeWH"}
+Response Code: 500
+Response Body: {"status":500,"errors":[{"field":"","code":"UNKNOWN_ERROR","data":{"message":"409 Conflict from POST https://community-payback-and-delius-dev.hmpps.service.justice.gov.uk/projects/N56iSNeWH/appointments"}}],"warnings":[],"userMessage":"Unexpected error: 409 Conflict from POST https://community-payback-and-delius-dev.hmpps.service.justice.gov.uk/projects/N56iSNeWH/appointments","developerMessage":"409 Conflict from POST https://community-payback-and-delius-dev.hmpps.service.justice.gov.uk/projects/N56iSNeWH/appointments","content":null,"hasContent":false,"hasErrors":true,"hasWarnings":false,"success":false}
+*/
     appointmentDate = appointmentDate.add({ days: 1 })
   }
 
