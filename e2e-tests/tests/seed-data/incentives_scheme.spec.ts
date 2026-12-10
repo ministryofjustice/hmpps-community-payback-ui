@@ -25,6 +25,8 @@ import completeCompliance from '../../steps/completeCompliance'
 import { checkAppointmentOnDelius } from '../../steps/delius'
 import signIn from '../../steps/signIn'
 import getProjectType from '../../delius/projectType'
+import Appointment from '../../delius/appointment'
+import AppointmentUtils from '../../../server/utils/appointmentUtils'
 
 // Test cases from the "Incentive Scheme - draft data views" spreadsheet
 
@@ -648,3 +650,60 @@ function adjustedSentenceDate(testCaseSentenceDate: Temporal.PlainDate) {
 
   return testCaseSentenceDate
 }
+
+interface AppointmentToRecord {
+  date: Temporal.PlainDate
+  startTime: Temporal.PlainTime
+  endTime: Temporal.PlainTime
+}
+
+// TODO for appointments:
+// "Appointment Date of 09/12/2026 must be on or after sentence date of 10/12/2026"
+// TODO are there any constraints about when these hours must have happened relative to the scheme start date?
+function calculateAppointmentsToRecord({ hoursToHaveWorked, sentenceDate }: { hoursToHaveWorked: number, sentenceDate: Temporal.PlainDate }): AppointmentToRecord[] {
+  // I haven't thought through whether the algorithm below works with non-integer number of hours so let's just forbid
+  // it for now
+  if (!Number.isInteger(hoursToHaveWorked)) {
+    throw new Error("Expected an integer hoursToHaveWorked")
+  }
+
+  /*
+   * Constraints:
+   *
+   * 1. The appointment date must be on or after the sentence date.
+   * 2. The longest an appointment can be is 00:00 to 23:59 on a single day; appointments cannot span multiple days.
+   */
+
+  const FULL_DAY_START_TIME = Temporal.PlainTime.from("00:00")
+  const FULL_DAY_END_TIME = Temporal.PlainTime.from("23:59")
+  const FULL_DAY_DURATION = FULL_DAY_START_TIME.until(FULL_DAY_END_TIME)
+
+  const hoursToHaveWorkedDuration = Temporal.Duration.from({ hours: hoursToHaveWorked })
+
+  // Break hoursToHaveWorked down into a number of full days (i.e. 00:00 to 23:59) and then a final non-full day.
+
+  const fullDaysToHaveWorked = Math.floor(hoursToHaveWorkedDuration.total({ unit: 'second' }) / FULL_DAY_DURATION.total({ unit: 'second' }))
+  const durationToHaveWorkedOnNonFullDay = hoursToHaveWorkedDuration.subtract(
+    Temporal.Duration.from({
+      seconds: fullDaysToHaveWorked * FULL_DAY_DURATION.total({ unit: 'second' })
+    })
+  )
+
+  // Turn fullDaysToHaveWorked and durationToHaveWorkedOnNonFullDay into a list of appointments to record.
+  let result: AppointmentToRecord[] = []
+  let appointmentDate = sentenceDate
+
+  // First, full days...
+  for (let fullDayNumber = 1; fullDayNumber <= fullDaysToHaveWorked; fullDayNumber++) {
+    result.push({ date: appointmentDate, startTime: FULL_DAY_START_TIME, endTime: FULL_DAY_END_TIME })
+    appointmentDate = appointmentDate.add({ days: 1 })
+  }
+
+  // ...then the remaining time.
+  if (durationToHaveWorkedOnNonFullDay.sign !== 0) {
+    result.push({ date: appointmentDate, startTime: FULL_DAY_START_TIME, endTime: FULL_DAY_START_TIME.add(durationToHaveWorkedOnNonFullDay) })
+  }
+
+  return result
+}
+
