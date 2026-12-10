@@ -14,6 +14,7 @@ export type AppointmentActionCellParams = {
   projectCode: string
   offender: Offender
   query: { originalPath: string }
+  hiddenText: string
 }
 
 export default class SessionUtils {
@@ -52,6 +53,7 @@ export default class SessionUtils {
           projectCode: session.projectCode,
           offender,
           query,
+          hiddenText: `for ${offender.name}`,
         }),
       ]
     })
@@ -73,6 +75,7 @@ export default class SessionUtils {
     projectCode,
     offender,
     query,
+    hiddenText,
   }: AppointmentActionCellParams): GovUKValue {
     if (offender.isLimited) {
       return { text: '' }
@@ -80,7 +83,7 @@ export default class SessionUtils {
 
     const { originalPath } = query
 
-    const actionContent = `View ${HtmlUtils.getHiddenText(offender.name)}`
+    const actionContent = `View appointment ${HtmlUtils.getHiddenText(hiddenText)}`
 
     const linkHtml = HtmlUtils.getAnchor(
       actionContent,

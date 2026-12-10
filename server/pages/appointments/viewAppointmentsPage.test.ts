@@ -79,7 +79,7 @@ describe('ViewAppointmentsPage', () => {
         }),
         originalPath,
       )
-      expect(HtmlUtils.getAnchor).toHaveBeenCalledWith(`View${hiddenLinkText}`, encodedPath)
+      expect(HtmlUtils.getAnchor).toHaveBeenCalledWith(`View appointment${hiddenLinkText}`, encodedPath)
       appointments.forEach(appointment =>
         expect(HtmlUtils.getHiddenText).toHaveBeenCalledWith(` ${appointment.projectName} on ${date}`),
       )

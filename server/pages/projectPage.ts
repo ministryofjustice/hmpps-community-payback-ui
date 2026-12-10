@@ -50,10 +50,11 @@ export default class ProjectPage {
     return appointments.map(appointment => {
       const offender = new Offender(appointment.offender)
       const remainingMinutes = AppointmentUtils.minutesRemainingOnRequirement(appointment)
+      const formattedDate = DateTimeFormats.isoDateToUIDate(appointment.date)
       return [
         { html: offender.getTableHtml(appointment, query.originalPath) },
         {
-          text: DateTimeFormats.isoDateToUIDate(appointment.date),
+          text: formattedDate,
           attributes: {
             'data-sort-value': DateTimeFormats.isoToMilliseconds(appointment.date),
           },
@@ -69,6 +70,7 @@ export default class ProjectPage {
           projectCode,
           offender,
           query,
+          hiddenText: `for ${offender.name} on ${formattedDate}`,
         }),
       ]
     })
