@@ -9,7 +9,6 @@ export default class ProjectQuestionsComponent extends ErrorSummaryComponent {
 
   clearTeam() {
     this.teamInput.select('Choose team')
-    cy.get('button').contains('Select team').click()
   }
 
   clearProject() {
@@ -18,11 +17,14 @@ export default class ProjectQuestionsComponent extends ErrorSummaryComponent {
 
   selectTeam(team: ProviderTeamSummaryDto) {
     this.teamInput.select(team.code)
-    cy.get('button').contains('Select team').click()
   }
 
   selectProject(project: ProjectOutcomeSummaryDto) {
     this.projectInput.select(project.projectCode)
+  }
+
+  clickTeamSelect() {
+    cy.get('button').contains('Select team').click()
   }
 
   shouldShowTeamError() {
