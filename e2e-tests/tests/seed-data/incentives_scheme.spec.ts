@@ -28,25 +28,54 @@ import getProjectType from '../../delius/projectType'
 
 // Test cases from the "Incentive Scheme - draft data views" spreadsheet
 
-export interface IncentivesSchemeExpectedResult {
+export interface IncentivesSchemeEligibleExpectedResult {
+  /** Column "Eligible requirement" */
+  eligibleRequirement: true
+  /** Column "Qualifying hours" */
   qualifyingHours: number
+  /** Column "Maximum discount" */
   maximumDiscount: number
+  /** Column "Earning" */
   earning: boolean
+  /** Column "Current credit" */
   currentCredit: number
-  // undefined where the spreadsheet says N/A
+  /** Column "Final adjustment" (undefined where the spreadsheet says N/A) */
   finalAdjustment?: number
 }
 
 export type IncentivesSchemeCase = {
+  /** The row number in the spreadsheet */
   spreadsheetRowNumber: number
+  /** Column "Rationale" */
   rationale: string
+  /** Column "Sentence date" */
   sentenceDate: Temporal.PlainDate
-  hoursOrdered: number
-  transferredHours: number
+  /** Column "Order" */
+  order: string
+  /** Column "Requirement" */
+  requirement: string
+  /** Column "Requirement sub-type" */
+  requirementSubType: string
+  /** Column "Length (Hours)" */
+  lengthHours: number
+  /** Column "Adjustment: Transfer from Another" */
+  transferFromAnotherAdjustmentHours: number
+  /** Column "Hours worked (England & Wales)" */
   hoursWorkedInEnglandAndWales: number
 } & (
-  | { eligibleRequirement: false }
-  | { eligibleRequirement: true; nonCompliance: boolean; expected: IncentivesSchemeExpectedResult }
+  | {
+      /** Column "Non-compliance" (N/A in the spreadsheet when the requirement is not eligible) */
+      nonCompliance?: undefined
+      expected: {
+        /** Column "Eligible requirement" */
+        eligibleRequirement: false
+      }
+    }
+  | {
+      /** Column "Non-compliance" */
+      nonCompliance: boolean
+      expected: IncentivesSchemeEligibleExpectedResult
+    }
 )
 
 export const existingCases: IncentivesSchemeCase[] = [
@@ -54,224 +83,369 @@ export const existingCases: IncentivesSchemeCase[] = [
     spreadsheetRowNumber: 4,
     rationale: 'Requirement given before start of the scheme. Not eligible therefore all scheme parameters irrelevant',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: false,
-    hoursOrdered: 100,
-    transferredHours: 0,
+    order: 'CJA - Youth Rehabilitation Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 0,
+    expected: { eligibleRequirement: false },
   },
   {
     spreadsheetRowNumber: 5,
     rationale:
       'Transfer. Requirement given before start of the scheme. Not eligible therefore all scheme parameters irrelevant',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: false,
-    hoursOrdered: 100,
-    transferredHours: 50,
+    order: 'SA2020 Youth Rehab Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 50,
     hoursWorkedInEnglandAndWales: 10,
+    expected: { eligibleRequirement: false },
   },
   {
     spreadsheetRowNumber: 6,
     rationale:
       'Requirement given before start of the scheme. Eligible. Person has worked zero hours - must complete qualifying period',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 0,
+    order: 'SA2020 Community Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 0,
     nonCompliance: false,
-    expected: { qualifyingHours: 25, maximumDiscount: 25, earning: false, currentCredit: 0 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 25,
+      maximumDiscount: 25,
+      earning: false,
+      currentCredit: 0,
+    },
   },
   {
     spreadsheetRowNumber: 7,
     rationale:
       'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - has not completed qualifying hours',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 0,
+    order: 'SA2020 Suspended Sentence Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 20,
     nonCompliance: false,
-    expected: { qualifyingHours: 25, maximumDiscount: 25, earning: false, currentCredit: 0 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 25,
+      maximumDiscount: 25,
+      earning: false,
+      currentCredit: 0,
+    },
   },
   {
     spreadsheetRowNumber: 8,
     rationale:
       'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 0,
+    order: 'SA2020 Community Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 20,
     nonCompliance: true,
-    expected: { qualifyingHours: 20, maximumDiscount: 20, earning: false, currentCredit: 0 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 20,
+      maximumDiscount: 20,
+      earning: false,
+      currentCredit: 0,
+    },
   },
   {
     spreadsheetRowNumber: 9,
     rationale:
       'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - completed qualifying hours and accrued discount',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 0,
+    order: 'SA2020 Suspended Sentence Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 50,
     nonCompliance: false,
-    expected: { qualifyingHours: 25, maximumDiscount: 25, earning: true, currentCredit: 12.5 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 25,
+      maximumDiscount: 25,
+      earning: true,
+      currentCredit: 12.5,
+    },
   },
   {
     spreadsheetRowNumber: 10,
     rationale:
       'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 0,
+    order: 'SA2020 Community Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 50,
     nonCompliance: true,
-    expected: { qualifyingHours: 12.5, maximumDiscount: 12.5, earning: false, currentCredit: 0 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 12.5,
+      maximumDiscount: 12.5,
+      earning: false,
+      currentCredit: 0,
+    },
   },
   {
     spreadsheetRowNumber: 11,
     rationale:
       'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - completed qualifying hours and accrued discount',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 0,
+    order: 'SA2020 Suspended Sentence Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 70,
     nonCompliance: false,
-    expected: { qualifyingHours: 25, maximumDiscount: 25, earning: true, currentCredit: 22.5 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 25,
+      maximumDiscount: 25,
+      earning: true,
+      currentCredit: 22.5,
+    },
   },
   {
     spreadsheetRowNumber: 12,
     rationale:
       'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 0,
+    order: 'SA2020 Community Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 70,
     nonCompliance: true,
-    expected: { qualifyingHours: 7.5, maximumDiscount: 7.5, earning: false, currentCredit: 0 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 7.5,
+      maximumDiscount: 7.5,
+      earning: false,
+      currentCredit: 0,
+    },
   },
   {
     spreadsheetRowNumber: 13,
     rationale:
       'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - hours complete due to retrospective discount',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 0,
+    order: 'SA2020 Suspended Sentence Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 80,
     nonCompliance: false,
-    expected: { qualifyingHours: 25, maximumDiscount: 25, earning: true, currentCredit: 27.5, finalAdjustment: 20 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 25,
+      maximumDiscount: 25,
+      earning: true,
+      currentCredit: 27.5,
+      finalAdjustment: 20,
+    },
   },
   {
     spreadsheetRowNumber: 14,
     rationale:
       'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 0,
+    order: 'SA2020 Community Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 80,
     nonCompliance: true,
-    expected: { qualifyingHours: 5, maximumDiscount: 5, earning: false, currentCredit: 0 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 5,
+      maximumDiscount: 5,
+      earning: false,
+      currentCredit: 0,
+    },
   },
   {
     spreadsheetRowNumber: 15,
     rationale:
       'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - hours complete due to retrospective discount',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 0,
+    order: 'SA2020 Suspended Sentence Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 95,
     nonCompliance: false,
-    expected: { qualifyingHours: 25, maximumDiscount: 25, earning: true, currentCredit: 35, finalAdjustment: 5 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 25,
+      maximumDiscount: 25,
+      earning: true,
+      currentCredit: 35,
+      finalAdjustment: 5,
+    },
   },
   {
     spreadsheetRowNumber: 16,
     rationale:
       'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 0,
+    order: 'SA2020 Community Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 95,
     nonCompliance: true,
-    expected: { qualifyingHours: 1.25, maximumDiscount: 1.25, earning: false, currentCredit: 0 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 1.25,
+      maximumDiscount: 1.25,
+      earning: false,
+      currentCredit: 0,
+    },
   },
   {
     spreadsheetRowNumber: 17,
     rationale:
       'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. No non-compliance - scheme applied retrospectively (hours worked in E&W) - has not completed qualifying hours',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 20,
+    order: 'Scottish Community Order (CPA95)',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 20,
     hoursWorkedInEnglandAndWales: 10,
     nonCompliance: false,
-    expected: { qualifyingHours: 20, maximumDiscount: 20, earning: false, currentCredit: 0 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 20,
+      maximumDiscount: 20,
+      earning: false,
+      currentCredit: 0,
+    },
   },
   {
     spreadsheetRowNumber: 18,
     rationale:
       'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. Non-compliance - fresh start (hours worked in E&W) - must complete qualifying hours',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 20,
+    order: 'Scottish Comm Payback (CJLA2010)',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 20,
     hoursWorkedInEnglandAndWales: 10,
     nonCompliance: true,
-    expected: { qualifyingHours: 17.5, maximumDiscount: 17.5, earning: false, currentCredit: 0 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 17.5,
+      maximumDiscount: 17.5,
+      earning: false,
+      currentCredit: 0,
+    },
   },
   {
     spreadsheetRowNumber: 19,
     rationale:
       'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. No non-compliance - scheme applied retrospectively (hours worked in E&W) - completed qualifying hours and accrued discount',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 20,
+    order: 'SA2020 Community Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 20,
     hoursWorkedInEnglandAndWales: 50,
     nonCompliance: false,
-    expected: { qualifyingHours: 20, maximumDiscount: 20, earning: true, currentCredit: 15 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 20,
+      maximumDiscount: 20,
+      earning: true,
+      currentCredit: 15,
+    },
   },
   {
     spreadsheetRowNumber: 20,
     rationale:
       'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. Non-compliance - fresh start (hours worked in E&W) - must complete qualifying hours',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 20,
+    order: 'Scottish Community Order (CPA95)',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 20,
     hoursWorkedInEnglandAndWales: 50,
     nonCompliance: true,
-    expected: { qualifyingHours: 7.5, maximumDiscount: 7.5, earning: false, currentCredit: 0 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 7.5,
+      maximumDiscount: 7.5,
+      earning: false,
+      currentCredit: 0,
+    },
   },
   {
     spreadsheetRowNumber: 21,
     rationale:
       'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. No non-compliance - scheme applied retrospectively (hours worked in E&W) - hours complete due to retrospective discount',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 20,
+    order: 'Scottish Comm Payback (CJLA2010)',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 20,
     hoursWorkedInEnglandAndWales: 70,
     nonCompliance: false,
-    expected: { qualifyingHours: 20, maximumDiscount: 20, earning: true, currentCredit: 25, finalAdjustment: 10 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 20,
+      maximumDiscount: 20,
+      earning: true,
+      currentCredit: 25,
+      finalAdjustment: 10,
+    },
   },
   {
     spreadsheetRowNumber: 22,
     rationale:
       'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. Non-compliance - fresh start (hours worked in E&W) - must complete qualifying hours',
     sentenceDate: Temporal.PlainDate.from('2027-01-01'),
-    eligibleRequirement: true,
-    hoursOrdered: 100,
-    transferredHours: 20,
+    order: 'SA2020 Community Order',
+    requirement: 'Unpaid Work',
+    requirementSubType: 'Regular',
+    lengthHours: 100,
+    transferFromAnotherAdjustmentHours: 20,
     hoursWorkedInEnglandAndWales: 70,
     nonCompliance: true,
-    expected: { qualifyingHours: 2.5, maximumDiscount: 2.5, earning: false, currentCredit: 0 },
+    expected: {
+      eligibleRequirement: true,
+      qualifyingHours: 2.5,
+      maximumDiscount: 2.5,
+      earning: false,
+      currentCredit: 0,
+    },
   },
 ]
 
@@ -359,7 +533,7 @@ async function createOffenderWithUnpaidWorkRequirement({ page, team, testCase } 
           // Currently copied from personOnProbation.fixture.ts
           category: 'Unpaid Work',
           subCategory: 'Regular',
-          length: testCase.hoursOrdered.toString()
+          length: testCase.lengthHours.toString()
         },
         team: team,
       })
