@@ -50,7 +50,8 @@ test(
     const chooseSupervisorPage = new ChooseSupervisorPage(page)
 
     const chooseProjectPage = await completeChooseSupervisor(page, chooseSupervisorPage, team)
-    await chooseProjectPage.form.selectProject(team, project.name)
+    await chooseProjectPage.form.selectTeam(team)
+    await chooseProjectPage.form.selectProject(project.name)
     const attendanceOutcomePage = await completeChooseProject(page, chooseProjectPage)
 
     const logHoursPage = await completeAttendedCompliedOutcome(page, attendanceOutcomePage)

@@ -49,7 +49,8 @@ export default async (
 
   const chooseProjectPage = new ChooseProjectPage(page)
   await chooseProjectPage.expect.toBeOnThePage()
-  await chooseProjectPage.form.selectProject(team, project.name)
+  await chooseProjectPage.form.selectTeam(team)
+  await chooseProjectPage.form.selectProject(project.name)
   await chooseProjectPage.continue()
 
   const recordActivityPage = new RecordActivityPage(page)

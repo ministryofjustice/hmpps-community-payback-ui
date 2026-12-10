@@ -1,0 +1,14 @@
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+  {{ govukSelect({
+    label: {
+      text: "Choose project",
+      classes: "govuk-label--s"
+    },
+    id: "project",
+    name: "project",
+    items: projectItems,
+    errorMessage: errors.project,
+    disabled: teamCode == undefined,
+    classes: "govuk-!-width-two-thirds"
+  }) }}

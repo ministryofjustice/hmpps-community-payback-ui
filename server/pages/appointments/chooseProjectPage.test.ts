@@ -127,11 +127,18 @@ describe('ChooseProjectPage', () => {
 
       jest.spyOn(SelectProjectComponent, 'updateFormData').mockReturnValue(updatedForm)
 
-      const result = page.updateForm(form, query, { teamItems: teams, projectItems: projects })
+      const result = page.updateForm(form, query, {
+        teamItems: teams,
+        projectItems: projects,
+        projectTypeGroup: 'GROUP',
+        providerCode: 'P1',
+      })
 
       expect(SelectProjectComponent.updateFormData).toHaveBeenCalledWith(form, query, {
         teamItems: teams,
         projectItems: projects,
+        projectTypeGroup: 'GROUP',
+        providerCode: 'P1',
       })
       expect(result).toEqual(updatedForm)
     })

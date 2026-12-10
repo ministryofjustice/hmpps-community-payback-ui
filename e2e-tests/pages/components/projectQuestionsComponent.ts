@@ -4,7 +4,7 @@ import { Team } from '../../fixtures/testOptions'
 export default class ProjectQuestionsComponent {
   private readonly teamFieldLocator: Locator
 
-  private readonly applyTeamButtonLocator: Locator
+  applyTeamButtonLocator: Locator
 
   private readonly projectFieldLocator: Locator
 
@@ -14,9 +14,11 @@ export default class ProjectQuestionsComponent {
     this.projectFieldLocator = page.getByLabel('Choose project', { exact: true })
   }
 
-  async selectProject(team: Team, projectName: string) {
+  async selectTeam(team: Team) {
     await this.teamFieldLocator.selectOption({ label: team.name })
-    await this.applyTeamButtonLocator.click()
+  }
+
+  async selectProject(projectName: string) {
     await this.projectFieldLocator.selectOption({ label: projectName })
   }
 }
