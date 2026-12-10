@@ -481,6 +481,16 @@ if (seedIncentivesSchemeTestCases) {
       // TODO use the seed data
     const { personOnProbation, project } = await createOffenderWithUnpaidWorkRequirement({ page, team, testCase: adjustedTestCase })
 
+    const homePage = await signIn(page, deliusUser)
+
+    await homePage.findAPersonLinkLocator.click()
+
+    const findAPersonPage = new FindAPersonPage(page)
+    await findAPersonPage.expect.toBeOnThePage()
+    await findAPersonPage.search.enterSearchTerm(personOnProbation.crn)
+    await findAPersonPage.search.submitForm()
+    await findAPersonPage.people.clickPersonLink(personOnProbation.crn)
+
 
       /*
          // I don't think we need this allocation to a project; we're going to do the appointments ourselves within our
@@ -569,17 +579,8 @@ async function createOffenderWithUnpaidWorkRequirement({ page, team, testCase } 
 }
 
 // Copied from e2e-tests/tests/people/create_appointment.spec.ts
+// adjusted, now expects you to be on the PersonAppointmentsPage
 async function createAppointmentAndRecordOutcome({ page, deliusUser, team, project, personOnProbation, appointmentToRecord }: { page: Page, deliusUser: DeliusUser, team: Team, project: Project, personOnProbation: PersonOnProbation, appointmentToRecord: AppointmentToRecord }) {
-    const homePage = await signIn(page, deliusUser)
-
-    await homePage.findAPersonLinkLocator.click()
-
-    const findAPersonPage = new FindAPersonPage(page)
-    await findAPersonPage.expect.toBeOnThePage()
-    await findAPersonPage.search.enterSearchTerm(personOnProbation.crn)
-    await findAPersonPage.search.submitForm()
-    await findAPersonPage.people.clickPersonLink(personOnProbation.crn)
-
     const personAppointmentsPage = new PersonAppointmentsPage(page, personOnProbation.getFullName())
     await personAppointmentsPage.expect.toBeOnThePage()
     await personAppointmentsPage.clickAddAppointment()
