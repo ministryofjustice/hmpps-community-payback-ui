@@ -522,7 +522,15 @@ async function createOffenderWithUnpaidWorkRequirement({ page, team, testCase } 
         providerName: team.provider,
       })
 
-      await createCommunityEvent(page, { crn, allocation: { team: team }, date: (() => {
+      await createCommunityEvent(page, { crn, allocation: { team: team },
+
+                                 event: {
+                                   // TODO: Sentence seems to be what it does if you don't provide `event` here and if
+                                   // you just provide outcome then it picks "DRR Review" as the appearance type which doesn't give you our testCase.order as an outcome
+                                   // and length comes from just again seeing what it puts if you put nothing
+                                   appearanceType: "Sentence", plea: "Guilty", length: "6",
+                                   outcome: testCase.order },
+                                 date: (() => {
         const adjustedDate = adjustedSentenceDate(testCase.sentenceDate)
         return dateForCreateCommunityEventFromPlainDate(adjustedDate)
         })() })
