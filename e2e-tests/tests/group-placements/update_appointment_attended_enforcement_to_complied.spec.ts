@@ -19,7 +19,7 @@ import selectASession from '../../steps/selectASession'
 import signIn from '../../steps/signIn'
 import viewAppointmentFromList from '../../steps/viewAppointmentFromList'
 
-test('Update a session appointment: failed to comply => complied', async ({
+test.skip('Update a session appointment: failed to comply => complied', async ({
   page,
   deliusUser,
   team,

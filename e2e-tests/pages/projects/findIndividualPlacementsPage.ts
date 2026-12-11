@@ -20,6 +20,10 @@ export default class FindIndividualPlacementsPage extends BasePage {
   }
 
   async clickOnProject(projectName: string) {
+    // Sort descending by project name.
+    // This works while we name projects with a time stamp
+    // but may need to change if we ever use a different naming mechanism for test data
+    await this.page.getByRole('button', { name: 'Host partner', exact: true }).click()
     const row = await this.individualPlacements.getRowByContent(projectName)
     await row.getByRole('link', { name: projectName }).click()
   }
