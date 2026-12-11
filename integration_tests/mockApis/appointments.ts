@@ -145,7 +145,7 @@ export default {
       response: {
         status: 201,
         headers: { 'Content-Type': 'application/json;charset=UTF-8' },
-        jsonBody: createdAppointment,
+        jsonBody: { status: 201, success: true, content: createdAppointment, errors: [], warnings: [] },
       },
     })
   },
