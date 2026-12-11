@@ -73,6 +73,14 @@
 //    And the API returns a 400 error with several warnings
 //    And I click confirm
 //    Then I can see every warning message
+//
+// Scenario: Should be able to confirm API validation warnings and continue
+//    Given I am on the confirm page of an in progress update
+//    And the API returns a 400 error with a warning
+//    And I click confirm
+//    Then I can see the warning message
+//    When I click confirm and continue
+//    Then I can see the session page with success message
 
 // Scenario: submitting a new appointment that fails validation
 //    Given I am on the confirm page for a new appointment
@@ -812,6 +820,49 @@ context('Confirm appointment details page', () => {
         // Then I can see every warning message
         page.shouldShowWarning('First warning')
         page.shouldShowWarning('Second warning')
+      })
+
+      // Scenario: Should be able to confirm API validation warnings and continue
+      it('submits the update when the user confirms the warnings', () => {
+        // And the API returns a 400 error with a warning
+        cy.task('stubUpdateAppointmentOutcomeWithError', {
+          appointment,
+          warnings: [
+            {
+              field: '$..["startTime", "endTime", "penaltyMinutes"]',
+              code: 'CREDITED_TIME_EXCEEDS_REMAINING_REQUIREMENT_TIME',
+              data: { timeToCredit: 'PT8H', remainingRequirementTime: 'PT2H' },
+            },
+          ],
+        })
+
+        // And I click confirm
+        page.alertPractitionerQuestion.checkOptionWithValue('yes')
+        page.clickSubmit('Confirm')
+
+        // Then I can see the warning message
+        page.shouldShowWarning('You have entered more hours than are remaining')
+
+        // When I click confirm and continue
+        const session = sessionFactory.build({ date: appointment.date, projectCode: appointment.projectCode })
+        const sessionPath = paths.sessions.show({ projectCode: appointment.projectCode, date: appointment.date })
+        cy.task(
+          'stubGetAppointmentForm',
+          appointmentOutcomeFormFactory.build({ deliusVersion: '1', originalPath: encodeURIComponent(sessionPath) }),
+        )
+        cy.task('stubFindSession', { session })
+        cy.task('stubGetSupervisors', {
+          providerCode: appointment.providerCode,
+          teamCode: appointment.supervisingTeamCode,
+          supervisors: supervisorSummaryFactory.buildList(2),
+        })
+        cy.task('stubUpdateAppointmentOutcome', { appointment, confirmWarnings: true })
+
+        page.alertPractitionerQuestion.checkOptionWithValue('yes')
+        page.clickSubmit('Confirm and continue')
+
+        // Then I can see the session page with success message
+        Page.verifyOnPage(ViewSessionPage, session).shouldShowSuccessMessage('Attendance recorded')
       })
     })
 

@@ -57,16 +57,21 @@ export const errorHasStatus = (error: HTTPError | SanitisedError, status: number
 
 export const getApiIssueMessages = (issues: Array<ApiResponseIssue> = []): Array<string> => issues.map(apiIssueMessage)
 
+export const hasConfirmedWarnings = (request: Request): boolean => request.body?.confirmWarnings === 'true'
+
 export const catchApiValidationErrorOrPropagate = (
   request: Request,
   response: Response,
   error: unknown,
   redirectPath: string,
+  { warningCodesAsErrors = [] }: { warningCodesAsErrors?: Array<string> } = {},
 ): void => {
   if (error instanceof SanitisedError && error.responseStatus === 400 && error.data) {
-    const { errors, warnings } = error.data as ErrorResponse
-    const errorMessages = getApiIssueMessages(errors)
-    const warningMessages = getApiIssueMessages(warnings)
+    const { errors = [], warnings = [] } = error.data as ErrorResponse
+    const isShownAsError = (warning: ApiResponseIssue) => warningCodesAsErrors.includes(warning.code)
+
+    const errorMessages = getApiIssueMessages([...errors, ...warnings.filter(isShownAsError)])
+    const warningMessages = getApiIssueMessages(warnings.filter(warning => !isShownAsError(warning)))
 
     if (errorMessages.length) {
       request.flash('error', errorMessages)

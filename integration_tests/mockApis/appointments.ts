@@ -164,7 +164,13 @@ export default {
     })
   },
 
-  stubUpdateAppointmentOutcome: ({ appointment }: { appointment: AppointmentDto }): SuperAgentRequest => {
+  stubUpdateAppointmentOutcome: ({
+    appointment,
+    confirmWarnings = false,
+  }: {
+    appointment: AppointmentDto
+    confirmWarnings?: boolean
+  }): SuperAgentRequest => {
     const pattern = paths.appointments.outcome({
       projectCode: appointment.projectCode,
       appointmentId: appointment.id.toString(),
@@ -173,6 +179,7 @@ export default {
       request: {
         method: 'PUT',
         urlPathPattern: pattern,
+        ...(confirmWarnings && { queryParameters: { confirmWarnings: { equalTo: 'true' } } }),
       },
       response: {
         status: 200,
