@@ -62,6 +62,12 @@
 //    And I click confirm
 //    Then I can see every error message
 //
+// Scenario: Should show a message built from the code of an API validation error without a message
+//    Given I am on the confirm page of an in progress update
+//    And the API returns a 400 error with a validation error code and no message
+//    And I click confirm
+//    Then I can see a message built from the error code
+//
 // Scenario: Should show any API validation warnings
 //    Given I am on the confirm page of an in progress update
 //    And the API returns a 400 error with several warnings
@@ -764,6 +770,28 @@ context('Confirm appointment details page', () => {
         // Then I can see every error message
         page.shouldShowAPIError('First error')
         page.shouldShowAPIError('Second error')
+      })
+
+      // Scenario: Should show a message built from the code of an API validation error without a message
+      it('displays a message built from the error code when the API does not provide one', () => {
+        // And the API returns a 400 error with a validation error code and no message
+        cy.task('stubUpdateAppointmentOutcomeWithError', {
+          appointment,
+          errors: [
+            {
+              field: '$.endTime',
+              code: 'END_TIME_NOT_AFTER_START_TIME',
+              data: { startTime: '13:00:00', endTime: '12:00:00' },
+            },
+          ],
+        })
+
+        // And I click confirm
+        page.alertPractitionerQuestion.checkOptionWithValue('yes')
+        page.clickSubmit('Confirm')
+
+        // Then I can see a message built from the error code
+        page.shouldShowAPIError('End time 12:00 must be after start time 13:00')
       })
 
       // Scenario: Should show any API validation warnings
