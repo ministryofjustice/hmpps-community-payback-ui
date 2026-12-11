@@ -72,7 +72,6 @@ context('Project Page', () => {
 
     // When I select a project team
     page.form.selectTeam(team)
-    page.form.clickTeamSelect()
     page.form.teamInput.shouldHaveValue(team.code)
 
     // And I select a project and click continue
@@ -121,7 +120,6 @@ context('Project Page', () => {
 
       // When I select a project team
       page.form.selectTeam(team)
-      page.form.clickTeamSelect()
       page.form.teamInput.shouldHaveValue(team.code)
 
       // And I click continue

@@ -69,7 +69,9 @@
     {% set withForm = true %}
   {% endif %}
 
-  {% block beforeForm %}{% endblock %}
+  {% if datamodule %}<div data-module="{{ datamodule }}">{% endif %}
+    {% block beforeForm %}{% endblock %}
+  {% if datamodule %}</div>{% endif %}
 
   {% if withForm %}
 

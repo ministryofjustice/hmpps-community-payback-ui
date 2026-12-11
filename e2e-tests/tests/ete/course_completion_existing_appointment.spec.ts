@@ -50,7 +50,6 @@ test('Process course completion - credit time on existing appointment', async ({
   await courseCompletionFormPage.expect.toBeOnThePage('project')
   const [projectName] = e2eProjects
   await courseCompletionFormPage.projectQuestions.selectTeam(team)
-  await courseCompletionFormPage.projectQuestions.applyTeamButtonLocator.click()
   await courseCompletionFormPage.projectQuestions.selectProject(projectName)
   await courseCompletionFormPage.continue()
 
