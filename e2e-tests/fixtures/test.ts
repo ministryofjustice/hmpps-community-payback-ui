@@ -28,8 +28,8 @@ export default base.extend<TestOptions>({
   team: [
     {
       provider: 'East of England',
-      name: 'CPB Automated Test Team',
-      supervisor: 'CPBTest Supervisor [PS1 - PS - Other]',
+      name: 'Default Designated Transfer Team',
+      supervisor: 'Unallocated Unallocated',
       pdu: 'Northamptonshire',
     },
     { option: true },
