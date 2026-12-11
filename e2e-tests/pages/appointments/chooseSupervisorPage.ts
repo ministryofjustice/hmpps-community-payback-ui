@@ -15,15 +15,15 @@ export default class ChooseSupervisorPage extends AppointmentFormPage {
     this.supervisorInputLocator = page.getByLabel('Supervising officer')
   }
 
-  chooseSupervisingTeam(team: string) {
-    this.supervisingTeamInputLocator.selectOption({ label: team })
+  async chooseSupervisingTeam(team: string) {
+    await this.supervisingTeamInputLocator.selectOption({ label: team })
   }
 
-  clickSelectTeam() {
-    this.selectTeamLocator.click()
+  async clickSelectTeam() {
+    await this.selectTeamLocator.click()
   }
 
-  chooseSupervisor(supervisor: string) {
-    this.supervisorInputLocator.selectOption({ label: supervisor })
+  async chooseSupervisor(supervisor: string) {
+    await this.supervisorInputLocator.selectOption({ label: supervisor })
   }
 }
