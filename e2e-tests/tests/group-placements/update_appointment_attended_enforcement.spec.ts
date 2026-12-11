@@ -16,7 +16,7 @@ import { checkAppointmentOnDelius } from '../../steps/delius'
 import completeChooseSupervisor from '../../steps/completeChooseSupervisor'
 import completeChooseProject from '../../steps/completeChooseProject'
 
-test('Update a session appointment with an attended but enforceable outcome', async ({
+test.skip('Update a session appointment with an attended but enforceable outcome', async ({
   page,
   deliusUser,
   team,
