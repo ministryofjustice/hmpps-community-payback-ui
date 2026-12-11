@@ -12,6 +12,7 @@
     position: relative;
     text-decoration: none;
     margin: 0;
+    align-items: center;
 
     &:hover {
       text-decoration: underline;
@@ -24,48 +25,6 @@
       color: $govuk-focus-text-colour;
       box-shadow: 0 -2px $govuk-focus-colour, 0 4px $govuk-focus-text-colour;
       outline: none;
-    }
-
-    &:before,
-    &:after {
-      position: absolute;
-      right: 0;
-      font-size: 0.5em;
-    }
-
-    &:before {
-      content: " \25bc" / "";
-      top: 11px;
-    }
-
-    &:after {
-      content: " \25b2" / "";
-      top: 2px;
-    }
-  }
-
-  [aria-sort="ascending"] {
-    button, a {
-      &:before {
-        content: none;
-      }
-
-      &:after {
-        font-size: .8em;
-      }
-    }
-  }
-
-  [aria-sort="descending"] {
-    button, a {
-      &:after {
-        content: none;
-      }
-
-      &:before {
-        font-size: .8em;
-        top: 2px
-      }
     }
   }
 

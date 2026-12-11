@@ -1,6 +1,7 @@
 import qs from 'qs'
 import { createQueryString } from './utils'
 import { AriaSortDirection, SortDirection, TableCell } from '../@types/user-defined'
+import buildArrow from './sortArrow'
 
 function fieldEquals<T extends string>(targetField: T | T[], currentSortField: T | T[]): boolean {
   if (typeof targetField === 'string' && typeof currentSortField === 'string') {
@@ -58,7 +59,7 @@ export default function sortHeader<T extends string>(
   )
 
   return {
-    html: `<a class="moj-sortable-table__button" href="${basePath}?${formattedQueryString}${tableLocator}">${text}</a>`,
+    html: `<a class="moj-sortable-table__button" role="button" href="${basePath}?${formattedQueryString}${tableLocator}">${text} ${buildArrow(ariaSort)}</a>`,
     attributes: {
       'aria-sort': ariaSort,
       'data-cy-sort-field': targetField,
