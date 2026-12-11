@@ -30,7 +30,7 @@ export default base.extend<TestOptions>({
       provider: 'East of England',
       name: 'CPB Automated Test Team',
       supervisor: 'CPBTest Supervisor [PS1 - PS - Other]',
-      pdu: 'Northamptonshire',
+      pdu: 'Bedfordshire',
     },
     { option: true },
   ],
