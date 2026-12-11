@@ -11,6 +11,7 @@ import BaseAppointmentUpdatePage from './baseAppointmentUpdatePage'
 import { AppointmentPage } from './pathMap'
 
 interface ViewData {
+  providerCode: string
   teamItems: GovUkSelectOption[]
   supervisorItems: GovUkSelectOption[]
 }
@@ -28,6 +29,7 @@ export interface SupervisorPageBody {
 interface AppointmentDetailsQuery extends AppointmentUpdateQuery {
   supervisor?: string
   team?: string
+  provider?: string
 }
 
 export default class ChooseSupervisorPage extends BaseAppointmentUpdatePage<SupervisorPageBody, SupervisorPageContext> {
@@ -55,8 +57,10 @@ export default class ChooseSupervisorPage extends BaseAppointmentUpdatePage<Supe
   ): ViewData {
     const teamCode = query?.team || form.supervisingTeam?.code
     const supervisorCode = query?.supervisor ?? form.supervisor?.code
+    const providerCode = query?.provider ?? form.provider?.code
 
     return {
+      providerCode,
       teamItems: GovUkSelectInput.getOptions(teams.providers, 'name', 'code', 'Choose team', teamCode),
       supervisorItems: teamCode
         ? GovUkSelectInput.getOptions(supervisors, 'fullName', 'code', 'Choose supervisor', supervisorCode)
