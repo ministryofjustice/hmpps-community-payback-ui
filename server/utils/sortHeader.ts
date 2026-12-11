@@ -59,7 +59,7 @@ export default function sortHeader<T extends string>(
   )
 
   return {
-    html: `<a class="moj-sortable-table__button" role="button" href="${basePath}?${formattedQueryString}${tableLocator}">${text} ${buildArrow(ariaSort)}</a>`,
+    html: `<a class="moj-sortable-table__button" role="button" data-module="govuk-button" href="${basePath}?${formattedQueryString}${tableLocator}">${text} ${buildArrow(ariaSort)}</a>`,
     attributes: {
       'aria-sort': ariaSort,
       'data-cy-sort-field': targetField,
