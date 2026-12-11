@@ -2,25 +2,18 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { ApiResponseIssue } from './ApiResponseIssue';
-export type ErrorResponse = {
+import type { ApiResponseCreatedAppointmentDto } from './ApiResponseCreatedAppointmentDto';
+export type ErrorResponse = (ApiResponseCreatedAppointmentDto & {
     content?: any;
     /**
      * Included for backwards compatibility. Use 'errors' instead.
      * @deprecated
      */
     developerMessage?: string | null;
-    errors: Array<ApiResponseIssue>;
-    hasContent: boolean;
-    hasErrors: boolean;
-    hasWarnings: boolean;
-    status: number;
-    success: boolean;
     /**
      * Included for backwards compatibility. Use 'errors' instead.
      * @deprecated
      */
     userMessage?: string | null;
-    warnings: Array<ApiResponseIssue>;
-};
+});
 
