@@ -1,0 +1,12 @@
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{{ govukSelect({
+    label: {
+        text: "Supervising officer",
+        classes: "govuk-label--s"
+    },
+    id: "supervisor",
+    name: "supervisor",
+    items: supervisorItems,
+    errorMessage: errors.supervisor
+}) }}
