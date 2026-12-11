@@ -7,6 +7,7 @@ import { GovUkSelectOption } from '../@types/user-defined'
 import getTeams from './shared/getTeams'
 import ProjectService from '../services/projectService'
 import pagedModelProjectOutcomeSummaryFactory from '../testutils/factories/pagedModelProjectOutcomeSummaryFactory'
+import supervisorSummaryFactory from '../testutils/factories/supervisorSummaryFactory'
 
 jest.mock('./shared/getTeams')
 
@@ -78,6 +79,50 @@ describe('DataController', () => {
           ...projects.content.map(project => ({
             text: project.projectName,
             value: project.projectCode,
+            selected: false,
+          })),
+        ],
+      })
+    })
+  })
+
+  describe('supervisors', () => {
+    it('returns placeholder when no teamCode is provided', async () => {
+      const request = createMock<Request>({ params: { teamCode: '' } })
+      const response = createMock<Response>()
+
+      await dataController.supervisors()(request, response, next)
+
+      expect(providerService.getSupervisors).not.toHaveBeenCalled()
+      expect(response.send).toHaveBeenCalledWith({ options: [{ value: '', text: 'Choose supervisor' }] })
+    })
+
+    it('returns a list of supervisors', async () => {
+      const supervisors = supervisorSummaryFactory.buildList(2)
+      providerService.getSupervisors.mockResolvedValueOnce(supervisors)
+
+      const request = createMock<Request>({
+        params: { providerCode: 'P1', teamCode: 'T1' },
+        query: {},
+      })
+      const response = createMock<Response>({
+        locals: { user: { username: 'username' } },
+      })
+
+      await dataController.supervisors()(request, response, next)
+
+      expect(providerService.getSupervisors).toHaveBeenCalledWith({
+        providerCode: 'P1',
+        teamCode: 'T1',
+        username: 'username',
+      })
+
+      expect(response.send).toHaveBeenCalledWith({
+        options: [
+          { text: 'Choose supervisor', value: '', selected: true },
+          ...supervisors.map(supervisor => ({
+            text: supervisor.fullName,
+            value: supervisor.code,
             selected: false,
           })),
         ],
