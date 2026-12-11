@@ -50,4 +50,24 @@ export default class DataController {
       return res.send({ options })
     }
   }
+
+  supervisors(): RequestHandler {
+    return async (_req: Request, res: Response) => {
+      const { providerCode, teamCode } = _req.params
+
+      if (!teamCode) {
+        return res.send({ options: [{ value: '', text: 'Choose supervisor' }] })
+      }
+
+      const supervisors = await this.providerService.getSupervisors({
+        providerCode,
+        teamCode,
+        username: res.locals.user.username,
+      })
+
+      const options = GovUkSelectInput.getOptions(supervisors, 'fullName', 'code', 'Choose supervisor', undefined)
+
+      return res.send({ options })
+    }
+  }
 }

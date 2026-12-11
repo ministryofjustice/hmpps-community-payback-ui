@@ -22,6 +22,7 @@ const paths = {
   data: {
     teams: path('/data/regions/:provider/teams'),
     projects: path('/data/:providerCode/:teamCode/:projectTypeGroup/projects'),
+    supervisors: path('/data/:providerCode/:teamCode/supervisors'),
   },
   projects: {
     index: projectsIndividualPlacementsPath,

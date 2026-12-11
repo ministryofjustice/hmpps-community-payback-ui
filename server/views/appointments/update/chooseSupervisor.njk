@@ -5,22 +5,15 @@
 
 {% set pageTitle = 'Add supervisor details' %}
 
+{% set datamodule="cpb-supervisor-select" %}
+
 {% block beforeForm %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
-      <form action="{{ updatePath }}" method="get" class="govuk-!-margin-bottom-5">
+      <form action="{{ updatePath }}" method="get" class="govuk-!-margin-bottom-5" id="filter-supervisor-no-js">
         <input type="hidden" name="form" value="{{ form }}">
         <div class="search-and-filter__row">
-          {{ govukSelect({
-            label: {
-                text: "Supervising team",
-                classes: "govuk-label--s"
-            },
-            id: "team",
-            name: "team",
-            items: teamItems,
-            errorMessage: errors.team
-          }) }}
+          {% include "../../partials/selectSupervisor/_supervisorTeamInput.njk" %}
           {{ govukButton({
             "text": "Select team",
             preventDoubleClick: true,
@@ -30,20 +23,21 @@
       </form>
     </div>
   </div>
+
+  <template id="filter-supervisor-js">
+  <input type="hidden" name="provider" id="provider" value="{{ providerCode }}" />
+  {% include "../../partials/selectSupervisor/_supervisorTeamInput.njk" %}
+  {% include "../../partials/selectSupervisor/_supervisorInput.njk" %}
+  </template>
 {% endblock %}
 
+
+
 {% block formContent %}
-  {% if supervisorItems | length %}
-    <input type="hidden" name="team" value="{{ team }}">
-    {{ govukSelect({
-      label: {
-          text: "Supervising officer",
-          classes: "govuk-label--s"
-      },
-      id: "supervisor",
-      name: "supervisor",
-      items: supervisorItems,
-      errorMessage: errors.supervisor
-    }) }}
-  {% endif %}
+  <div id="filter-supervisor-row">
+    {% if supervisorItems | length %}
+      <input type="hidden" name="team" value="{{ team }}">
+      {% include "../../partials/selectSupervisor/_supervisorInput.njk" %}
+    {% endif %}
+  </div>
 {% endblock %}
