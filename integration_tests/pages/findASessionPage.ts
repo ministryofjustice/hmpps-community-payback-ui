@@ -51,6 +51,10 @@ export default class FindASessionPage extends Page {
     cy.get('a').contains('Inductions').click()
   }
 
+  clickOtherEteTab() {
+    cy.get('a').contains('ETE outside Community Campus').click()
+  }
+
   clickGroupsTab() {
     cy.get('a').contains('Group sessions').click()
   }

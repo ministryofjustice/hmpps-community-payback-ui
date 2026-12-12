@@ -34,6 +34,7 @@ const paths = {
     index: sessionsPath,
     search: sessionsPath.path('search'),
     inductions: sessionsPath.path('search/inductions'),
+    otherEte: sessionsPath.path('search/other-ete'),
     show: singleSessionPath,
     update: singleSessionPath.path('update/:page'),
     create: createAppointmentPaths(singleSessionPath),

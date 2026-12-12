@@ -127,6 +127,7 @@ export default {
     courseCompletionsEnabled: get('COURSE_COMPLETIONS_ENABLED', 'true') === 'true',
     adjustmentsEnabled: get('ADJUSTMENTS_ENABLED', 'true') === 'true',
     otherEteEnabled: get('OTHER_ETE_ENABLED', 'false') === 'true',
+    otherEteTabEnabled: get('OTHER_ETE_TAB_ENABLED', 'false') === 'true',
     documentUploadEnabled: get('DOCUMENT_UPLOAD_ENABLED', 'false') === 'true',
     displayHoursDetailsEnabled: get('DISPLAY_HOURS_DETAILS_ENABLED', 'false') === 'true',
     creditExcessHoursEnabled: get('CREDIT_EXCESS_HOURS_ENABLED', 'false') === 'true',
