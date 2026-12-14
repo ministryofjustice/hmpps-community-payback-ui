@@ -29,6 +29,7 @@ export default defineConfig<TestOptions>({
     },
     {
       name: 'dev',
+      testIgnore: /seed-data\/delete_offenders\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         baseURL: 'https://community-payback-dev.hmpps.service.justice.gov.uk',
@@ -44,6 +45,7 @@ export default defineConfig<TestOptions>({
     },
     {
       name: 'local',
+      testIgnore: /seed-data\/delete_offenders\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         baseURL: 'http://localhost:3000',
@@ -76,6 +78,13 @@ export default defineConfig<TestOptions>({
         baseURL: 'https://community-payback-dev.hmpps.service.justice.gov.uk',
       },
       dependencies: ['setupDev'],
+    },
+    {
+      name: 'delete-offenders',
+      testMatch: /seed-data\/delete_offenders\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+      },
     },
   ],
 })
