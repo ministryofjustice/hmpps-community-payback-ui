@@ -4,7 +4,6 @@ import base from '../../fixtures/test'
 import setupProject from '../../fixtures/project.fixture'
 import setupPersonOnProbation from '../../fixtures/personOnProbation.fixture'
 import signIn from '../../steps/signIn'
-import completeChooseSupervisor from '../../steps/completeChooseSupervisor'
 import FindAPersonPage from '../../pages/findAPersonPage'
 import PersonAppointmentsPage from '../../pages/people/personAppointmentsPage'
 import ChooseAppointmentTypePage from '../../pages/appointments/chooseAppointmentTypePage'
@@ -12,6 +11,10 @@ import DatePage from '../../pages/appointments/datePage'
 import ChooseRegionPage from '../../pages/appointments/chooseRegionPage'
 import ChooseSupervisorPage from '../../pages/appointments/chooseSupervisorPage'
 import AttendanceOutcomePage from '../../pages/appointments/attendanceOutcomePage'
+import ChooseProjectPage from '../../pages/appointments/chooseProjectPage'
+import { completeAttendedCompliedOutcome } from '../../steps/completeAttendanceOutcome'
+import completeCompliance from '../../steps/completeCompliance'
+import ConfirmPage from '../../pages/appointments/confirmPage'
 
 const test = base.extend<{
   setupData: {
@@ -71,15 +74,41 @@ test.describe('Without javascript', () => {
       await region.chooseRegion(team.provider)
       await region.continue()
 
-      const chooseProject = await completeChooseSupervisor(page, new ChooseSupervisorPage(page), team)
+      const supervisor = new ChooseSupervisorPage(page)
+      await supervisor.expect.toBeOnThePage()
+      await supervisor.supervisingTeamInputLocator.selectOption({ label: team.name })
+      await supervisor.selectTeamLocator.click()
+      await expect(supervisor.supervisorInputLocator).toBeVisible()
+      await supervisor.supervisorInputLocator.selectOption({ label: team.supervisor })
+      await supervisor.continue()
+
+      const chooseProject = await new ChooseProjectPage(page)
       await chooseProject.expect.toBeOnThePage()
 
       await chooseProject.form.selectTeam(team)
       await chooseProject.form.applyTeamButtonLocator.click()
       await chooseProject.form.selectProject(project.name)
-
       await chooseProject.continue()
-      await new AttendanceOutcomePage(page).expect.toBeOnThePage()
+
+      const attendanceOutcomePage = new AttendanceOutcomePage(page)
+
+      const logHoursPage = await completeAttendedCompliedOutcome(page, attendanceOutcomePage, true)
+      await logHoursPage.enterStartAndEndTime(project.availability)
+      await logHoursPage.continue()
+
+      await completeCompliance(page)
+
+      const confirmPage = new ConfirmPage(page)
+      await confirmPage.expect.toBeOnThePage()
+
+      await confirmPage.expect.toShowAnswers(team.supervisor, project.availability)
+      await confirmPage.expect.toShowOutcome('Attended \u2013 complied')
+      await confirmPage.expect.toShowComplianceAnswer()
+      await confirmPage.selectAlertPractitioner()
+
+      await confirmPage.confirmButtonLocator.click()
+
+      await appointments.expect.toBeOnThePage()
     },
   )
 })
