@@ -21,7 +21,7 @@ const seedDataPath = process.env.SEED_DATA_PATH
 const timeout = process.env.TIMEOUT_INTERVAL || 3600000 // One hour (or ~50 offenders)
 test.setTimeout(Number(timeout))
 
-const outputFile = path.join(__dirname, '../test_results/offenders.csv')
+const outputFile = path.join(__dirname, '../../test_results/offenders.csv')
 
 if (seedDataPath) {
   if (!fs.existsSync(path.dirname(outputFile))) {
