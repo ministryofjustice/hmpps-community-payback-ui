@@ -17,6 +17,7 @@ on:
           - inductions.yml
           - load_test.yml
           - load_test_individual_placements.yml
+          - group_session_training_data.yml
       project:
         description: 'Select the test project to run'
         required: true
