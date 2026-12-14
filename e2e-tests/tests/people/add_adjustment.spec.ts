@@ -26,7 +26,7 @@ test('Add an adjustment', { tag: '@use-group-placement-type' }, async ({ page, d
   await adjustHoursPage.expect.toBeOnThePage()
   await adjustHoursPage.datePickerComponent.openDatePicker()
   await adjustHoursPage.datePickerComponent.selectTodaysDate()
-  await adjustHoursPage.setReason(1)
+  await adjustHoursPage.setReason('Transfer from another provider')
   await adjustHoursPage.hoursAndMinutesComponent.enterHours('1', '00')
   await adjustHoursPage.continue()
 

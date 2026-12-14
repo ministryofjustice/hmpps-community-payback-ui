@@ -26,8 +26,8 @@ export default class AdjustHoursPage extends BasePage {
     this.continueButtonLocator = page.getByRole('button', { name: 'Continue' })
   }
 
-  async setReason(n: number) {
-    await this.reasonInputLocator.getByRole('radio').nth(n).check()
+  async setReason(reason: string) {
+    await this.reasonInputLocator.getByRole('radio', { name: reason, exact: true }).check()
   }
 
   async continue() {
