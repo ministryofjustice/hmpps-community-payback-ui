@@ -21,6 +21,5 @@ export default class ChooseSupervisorPage extends BaseAppointmentFormPage {
 
   selectTeam(teamCode: string) {
     this.teamInput.select(teamCode)
-    cy.get('button').contains('Select team').click()
   }
 }

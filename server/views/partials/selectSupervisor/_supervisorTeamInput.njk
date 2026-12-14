@@ -1,0 +1,16 @@
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{{ govukSelect({
+    label: {
+        text: "Supervising team",
+        classes: "govuk-label--s"
+    },
+    id: "team",
+    name: "team",
+    items: teamItems,
+    errorMessage: errors.team,
+    classes: "govuk-!-width-full",
+    formGroup: {
+        classes: "govuk-!-width-two-thirds"
+    }
+}) }}

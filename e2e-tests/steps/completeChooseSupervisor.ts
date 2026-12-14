@@ -5,8 +5,6 @@ import ChooseProjectPage from '../pages/appointments/chooseProjectPage'
 
 export default async (page: Page, chooseSupervisorPage: ChooseSupervisorPage, team: Team) => {
   await chooseSupervisorPage.chooseSupervisingTeam(team.name)
-  await Promise.all([page.waitForURL(/team=/), chooseSupervisorPage.clickSelectTeam()])
-
   await chooseSupervisorPage.chooseSupervisor(team.supervisor)
   await chooseSupervisorPage.continue()
 
