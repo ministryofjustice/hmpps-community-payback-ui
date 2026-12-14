@@ -42,6 +42,7 @@ if (seedDataPath) {
 
       for (const project of regionData.projects) {
         const projectName = project.isUniqueName ? uniqueProjectName(project.projectName) : project.projectName
+        const frequency = project.isUniqueName ? 'Weekly' : 'Daily'
         test(`Processing ${projectName}`, async ({ page }) => {
           const upwProjectExistsResult = await upwProjectExists(page, {
             projectName,
@@ -60,6 +61,7 @@ if (seedDataPath) {
                 projectAvailability: {
                   startTime: project.startTime,
                   endTime: project.endTime,
+                  frequency,
                 },
               })
             })
