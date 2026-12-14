@@ -27,6 +27,7 @@
     "test:e2e:ui": "npm run test:e2e -- --ui",
     "test:e2e:local": "script/generate-e2e-env.sh && npx playwright test --project=setupLocal --project=local",
     "test:e2e:local:ui": "script/generate-e2e-env.sh && npm run test:e2e:local -- --ui",
+    "e2e:delete-offenders": "script/generate-e2e-env.sh && npx playwright test --project=delete-offenders --workers=${DELETE_OFFENDER_WORKERS:-4}",
     "clean": "rm -rf dist test_results",
     "rebuild": "npm run clean && npm i && npm run build",
     "setup": "npm ci && hmpps-npm-script-run-allowlist"

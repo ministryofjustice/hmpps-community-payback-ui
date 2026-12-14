@@ -138,6 +138,18 @@ However, if you want to run them locally then you just need to add an environmen
 You can find a set of yaml files to use here in the [seed_data](seed_data) folder.
 It is important that you add the variable in the template file NOT the actual `.e2e.env`, as this is regenerated on every test run.
 
+### Deleting offenders from Delius
+
+`e2e-tests/tests/seed-data/delete_offenders.spec.ts` deletes offenders (and their events) from Delius. It never runs as part of the e2e suite - only via its own Playwright project:
+
+```bash
+DELETE_OFFENDER_CRNS="X123456,X654321" npm run e2e:delete-offenders
+# or, from a file with one CRN per line, or a CSV with a CRN column (e.g. offenders.csv from the project allocations seeder)
+DELETE_OFFENDER_CRNS_FILE=e2e-tests/test_results/offenders.csv npm run e2e:delete-offenders
+```
+
+Each CRN runs as its own test, in parallel across 4 workers by default (override with `DELETE_OFFENDER_WORKERS=8`), so one failure doesn't stop the rest (subject to the global `maxFailures` setting; pass `--max-failures=0` to disable it).
+
 ## Managing dependencies
 
 This app uses [hmpps-npm-script-allowlist](https://github.com/ministryofjustice/hmpps-typescript-lib/tree/main/packages/npm-script-allowlist) to restrict pre/post install scripts to help mitigate supply-chain attacks using this vector. Any `npm ci` that you would normally execute or put in scripts, should be replaced by `npm run setup` which ensures the allowlist checks are run.
