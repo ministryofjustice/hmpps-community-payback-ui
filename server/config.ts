@@ -130,6 +130,7 @@ export default {
     documentUploadEnabled: get('DOCUMENT_UPLOAD_ENABLED', 'false') === 'true',
     displayHoursDetailsEnabled: get('DISPLAY_HOURS_DETAILS_ENABLED', 'false') === 'true',
     creditExcessHoursEnabled: get('CREDIT_EXCESS_HOURS_ENABLED', 'false') === 'true',
+    courseCompletionsOver24HoursEnabled: get('COURSE_COMPLETIONS_OVER_24_HOURS_ENABLED', 'false') === 'true',
     incentivesSchemeEnabled: get('INCENTIVES_SCHEME_ENABLED', 'false') === 'true',
   },
 }

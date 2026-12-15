@@ -1,3 +1,4 @@
+import config from '../../../config'
 import paths from '../../../paths'
 import courseCompletionFactory from '../../../testutils/factories/courseCompletionFactory'
 import courseCompletionFormFactory from '../../../testutils/factories/courseCompletionFormFactory'
@@ -98,6 +99,28 @@ describe('OutcomePage', () => {
     })
 
     describe('validating total time is less than 24 hours', () => {
+      beforeEach(() => {
+        jest.replaceProperty(config, 'featureFlags', {
+          ...config.featureFlags,
+          courseCompletionsOver24HoursEnabled: false,
+        })
+      })
+
+      it('does not return an error when over 24 hours is enabled', () => {
+        jest.replaceProperty(config, 'featureFlags', {
+          ...config.featureFlags,
+          courseCompletionsOver24HoursEnabled: true,
+        })
+        const result = page.validationErrors({
+          hours: '25',
+          minutes: '26',
+          'date-day': '01',
+          'date-month': '05',
+          'date-year': '2025',
+        })
+        expect(result.errors).toEqual({})
+      })
+
       it('returns an error if hours is exactly 24', () => {
         const result = page.validationErrors({
           hours: '24',
