@@ -132,7 +132,10 @@ By default seed-data specs will not run - as they are for use via a GitHub workf
 However, if you want to run them locally then you just need to add an environment variable to your e2e test setup.
 
 1. Open `.e2e.env.template`
-2. Add: `SEED_DATA_PATH=relative_path_to_yml`
+2. Add one of the following:
+   - `SEED_DATA_PATH=relative_path_to_yml` if you want to run a spec other than the Incentives Scheme one
+   - `SEED_INCENTIVES_SCHEME_TEST_CASES=true` if you want to run the Incentives Scheme spec (this one does not take a
+     path to a seed data file)
 3. Run the tests
 
 You can find a set of yaml files to use here in the [seed_data](seed_data) folder.

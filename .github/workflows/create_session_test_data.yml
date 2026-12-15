@@ -4,11 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       seed_data_file:
-        description: 'The seed data file to use'
-        required: true
+        description: 'The seed data file to use (must be "none" for incentives-scheme, which does not use one)'
+        required: false
         default: 'seed_data.yml'
         type: choice
         options:
+          - none
           - seed_data.yml
           - group_session.yml
           - group_session_30_pops.yml
@@ -26,6 +27,7 @@ on:
         options:
           - project-allocations
           - course-completions
+          - incentives-scheme
 
 permissions:
   contents: read
@@ -35,6 +37,25 @@ jobs:
     runs-on: [self-hosted, Linux, X64, hmpps-github-actions-runner]
 
     steps:
+      - name: validate inputs and set seed data env vars
+        shell: bash
+        env:
+          PROJECT: ${{ inputs.project }}
+          SEED_DATA_FILE: ${{ inputs.seed_data_file }}
+        run: |
+          if [[ "$PROJECT" == "incentives-scheme" ]]; then
+            if [[ -n "$SEED_DATA_FILE" && "$SEED_DATA_FILE" != "none" ]]; then
+              echo "::error::The incentives-scheme project does not use a seed data file; select \"none\""
+              exit 1
+            fi
+            echo "SEED_INCENTIVES_SCHEME_TEST_CASES=true" >> "$GITHUB_ENV"
+          elif [[ -z "$SEED_DATA_FILE" || "$SEED_DATA_FILE" == "none" ]]; then
+            echo "::error::A seed data file is required for the $PROJECT project"
+            exit 1
+          else
+            echo "SEED_DATA_PATH=seed_data/$SEED_DATA_FILE" >> "$GITHUB_ENV"
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # Repository is specified to run the workflow from the API repository
@@ -71,7 +92,6 @@ jobs:
           DELIUS_USERNAME: ${{ secrets.DELIUS_USERNAME }}
           DELIUS_PASSWORD: ${{ secrets.DELIUS_PASSWORD }}
           DELIUS_URL: ${{ vars.DELIUS_URL }}
-          SEED_DATA_PATH: 'seed_data/${{ github.event.inputs.seed_data_file }}'
           TIMEOUT_INTERVAL: 3600000
         shell: bash
         run: |
