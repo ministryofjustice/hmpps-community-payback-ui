@@ -3,6 +3,7 @@ import { login as loginDelius } from '@ministryofjustice/hmpps-probation-integra
 import { deliusPerson } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/utils/person'
 import { createOffender } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/offender/create-offender'
 import { createRequirementForEvent } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/requirement/create-requirement'
+import { createCommunityEvent } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/event/create-event'
 import { createUpwProject } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/upw/create-upw-project'
 import { allocateCurrentCaseToUpwProject } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/upw/allocate-current-case-to-upw-project'
 import { slow } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/common/common'
@@ -23,7 +24,6 @@ import completeChooseProject from '../../../steps/completeChooseProject'
 import completeCompliance from '../../../steps/completeCompliance'
 import getProjectType from '../../../delius/projectType'
 import { IncentivesSchemeTestCase } from './test_cases'
-import { createCommunityEvent } from './vendored'
 import { AdjustmentToRecord, AppointmentToRecord, IncentivesSchemeTestCaseSchedule } from './scheduling'
 
 /**
