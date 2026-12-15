@@ -6,7 +6,7 @@ seed_data:
       supervisor: Unallocated
       pdu: Northamptonshire
     projects:
-      - projectName: St Mary's Churchyard
+      - projectName: St Anne's Churchyard
         isUniqueName: false
         projectType: Group Placement - Regional Project
         pickupPoint: Chelmsford
@@ -17,7 +17,7 @@ seed_data:
           percentage_with_pickup_specified: 1
           percentage_that_are_rescheduled: 0.1
           percentage_with_less_than_7_hours_remaining: 0.1
-      - projectName: Northfield Community Allotments
+      - projectName: Southfield Community Allotments
         isUniqueName: false
         projectType: Group Placement - Regional Project
         pickupPoint: Chelmsford
@@ -28,17 +28,6 @@ seed_data:
           percentage_with_pickup_specified: 1
           percentage_that_are_rescheduled: 0.1
           percentage_with_less_than_7_hours_remaining: 0.2
-      - projectName: Forestry England Woodland Maintenance
-        isUniqueName: false
-        projectType: Group Placement - Regional Project
-        pickupPoint: Chelmsford
-        startTime: 08:00
-        endTime: 15:00
-        allocations:
-          count: 7
-          percentage_with_pickup_specified: 1
-          percentage_that_are_rescheduled: 0
-          percentage_with_less_than_7_hours_remaining: 0
       - projectName: Oakwood Nature Reserve
         isUniqueName: false
         projectType: Group Placement - Regional Project
