@@ -9,6 +9,7 @@ describe('Audit service', () => {
 
   beforeEach(() => {
     jest.resetAllMocks()
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     auditClient = new AuditClient(null) as jest.Mocked<AuditClient>
     auditService = new AuditService(auditClient)
   })

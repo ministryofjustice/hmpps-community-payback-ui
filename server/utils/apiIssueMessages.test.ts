@@ -128,6 +128,7 @@ describe('apiIssueMessage', () => {
   })
 
   it('returns a generic message for an unknown code', () => {
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     expect(apiIssueMessage({ field: '', code: 'SOMETHING_NEW', data: undefined })).toEqual(
       "An unknown validation error with code 'SOMETHING_NEW' occurred",
     )

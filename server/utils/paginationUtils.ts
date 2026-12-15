@@ -71,6 +71,7 @@ export const paginationComponentParams = (
   } else {
     pages = [1, 2, 3, 4].slice(0, currentPage)
   }
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   const maxPage = Math.max(currentPage, pages.at(-1))
   if (maxPage === pageCount - 1) {
     pages.push(pageCount)

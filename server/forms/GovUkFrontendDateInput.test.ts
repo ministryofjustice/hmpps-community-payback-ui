@@ -194,6 +194,7 @@ describe('GovUkFrontendDateInput', () => {
     })
 
     it('returns false when empty object passed in', () => {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const result = GovukFrontendDateInput.dateIsValid(undefined, 'date')
 
       expect(result).toEqual(false)

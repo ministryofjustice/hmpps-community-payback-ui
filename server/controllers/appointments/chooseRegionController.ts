@@ -19,6 +19,7 @@ export default class ChooseRegionController extends BaseAppointmentController<Ch
   }
 
   protected async getContextData({ req }: AppointmentStepViewDataParams): Promise<RegionQuestionViewData> {
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const providers = await this.providerService.getProviders(req.user.username)
     return { providers }
   }

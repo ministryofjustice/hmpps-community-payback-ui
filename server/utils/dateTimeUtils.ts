@@ -149,6 +149,7 @@ export default class DateTimeFormats {
    */
   static hoursAndMinutesToMinutes(hours: string, minutes: string): number {
     if (!hours && !minutes) {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       return null
     }
 

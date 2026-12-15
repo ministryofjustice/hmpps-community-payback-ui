@@ -39,6 +39,7 @@ export default class ChooseProjectController extends BaseAppointmentController<C
       projectService: this.projectService,
       providerService: this.providerService,
       projectTypeGroup: form.projectTypeGroup,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       providerCode: form.provider.code,
       teamCode,
       projectCode,

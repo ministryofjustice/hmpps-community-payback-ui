@@ -102,6 +102,7 @@ describe('ConfirmPage', () => {
             text: 'Supervising officer',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             text: submitted.supervisor.fullName,
           },
           actions: {
@@ -119,6 +120,7 @@ describe('ConfirmPage', () => {
             text: 'Project team',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             text: submitted.projectTeam.name,
           },
           actions: {
@@ -136,6 +138,7 @@ describe('ConfirmPage', () => {
             text: 'Project',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             text: submitted.project.name,
           },
           actions: {
@@ -153,6 +156,7 @@ describe('ConfirmPage', () => {
             text: 'Outcome',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             html: `<p>${submitted.contactOutcome.name}</p><p>Hours credited: 0</p>`,
           },
           actions: {
@@ -248,6 +252,7 @@ describe('ConfirmPage', () => {
             text: 'Outcome',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             text: submitted.contactOutcome.name,
           },
           actions: {
@@ -306,6 +311,7 @@ describe('ConfirmPage', () => {
           text: 'Region',
         },
         value: {
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           text: submitted.provider.name,
         },
         actions: {
@@ -448,6 +454,7 @@ describe('ConfirmPage', () => {
             text: 'Supervising officer',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             text: submitted.supervisor.fullName,
           },
           actions: {
@@ -465,6 +472,7 @@ describe('ConfirmPage', () => {
             text: 'Project team',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             text: submitted.projectTeam.name,
           },
           actions: {
@@ -482,6 +490,7 @@ describe('ConfirmPage', () => {
             text: 'Project',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             text: submitted.project.name,
           },
           actions: {
@@ -499,6 +508,7 @@ describe('ConfirmPage', () => {
             text: 'Outcome',
           },
           value: {
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             html: `<p>${submitted.contactOutcome.name}</p><p>Hours credited: 0</p>`,
           },
           actions: {
@@ -621,6 +631,7 @@ describe('ConfirmPage', () => {
             items: [
               {
                 href: Utils.pathWithQuery(
+                  // strictNullChecks-todo -- From initial strictNullChecks audit
                   paths.projects.create.findAPerson({ projectCode: form.originalParams.projectCode }),
                   {
                     form: 'formId',
@@ -655,6 +666,7 @@ describe('ConfirmPage', () => {
             items: [
               {
                 href: Utils.pathWithQuery(
+                  // strictNullChecks-todo -- From initial strictNullChecks audit
                   paths.projects.create.findAPerson({ projectCode: form.originalParams.projectCode }),
                   {
                     form: 'formId',
@@ -694,7 +706,9 @@ describe('ConfirmPage', () => {
               {
                 href: Utils.pathWithQuery(
                   paths.sessions.create.findAPerson({
+                    // strictNullChecks-todo -- From initial strictNullChecks audit
                     projectCode: form.originalParams.projectCode,
+                    // strictNullChecks-todo -- From initial strictNullChecks audit
                     date: form.originalParams.date,
                   }),
                   { form: 'formId' },
@@ -741,6 +755,7 @@ describe('ConfirmPage', () => {
       expect(unpaidWorkSummaryItemSpy).toHaveBeenCalledWith(
         { details: requirement, count: 1 },
         Utils.pathWithQuery(
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           paths.projects.create.requirement({ projectCode: form.originalParams.projectCode, crn: form.crn }),
           {
             form: 'formId',
@@ -755,6 +770,7 @@ describe('ConfirmPage', () => {
             items: [
               {
                 href: Utils.pathWithQuery(
+                  // strictNullChecks-todo -- From initial strictNullChecks audit
                   paths.projects.create.findAPerson({ projectCode: form.originalParams.projectCode }),
                   {
                     form: 'formId',
@@ -804,7 +820,9 @@ describe('ConfirmPage', () => {
         { details: requirement, count: 1 },
         Utils.pathWithQuery(
           paths.sessions.create.requirement({
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             projectCode: form.originalParams.projectCode,
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             date: form.originalParams.date,
             crn: form.crn,
           }),
@@ -822,7 +840,9 @@ describe('ConfirmPage', () => {
               {
                 href: Utils.pathWithQuery(
                   paths.sessions.create.findAPerson({
+                    // strictNullChecks-todo -- From initial strictNullChecks audit
                     projectCode: form.originalParams.projectCode,
+                    // strictNullChecks-todo -- From initial strictNullChecks audit
                     date: form.originalParams.date,
                   }),
                   { form: 'formId' },
@@ -865,6 +885,7 @@ describe('ConfirmPage', () => {
       expect(unpaidWorkSummaryItemSpy).toHaveBeenCalledWith(
         { count: 1, details: undefined },
         Utils.pathWithQuery(
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           paths.projects.create.requirement({ projectCode: form.originalParams.projectCode, crn: form.crn }),
           {
             form: 'formId',
@@ -879,6 +900,7 @@ describe('ConfirmPage', () => {
             items: [
               {
                 href: Utils.pathWithQuery(
+                  // strictNullChecks-todo -- From initial strictNullChecks audit
                   paths.projects.create.findAPerson({ projectCode: form.originalParams.projectCode }),
                   {
                     form: 'formId',

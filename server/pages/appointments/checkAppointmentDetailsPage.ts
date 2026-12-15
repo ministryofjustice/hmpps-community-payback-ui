@@ -97,6 +97,7 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
       ),
       headerActionsMenuItems: this.buildHeaderActions(
         nextPath,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         processTravelTimePath,
         uploadFilePath,
         showActionsAsMenu,
@@ -170,7 +171,9 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
   private buildAppointmentDetails(appointment: AppointmentDto): Array<GovUkSummaryListItem> {
     return GovUKComponentUtils.buildSummaryListItems(
       [
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         { label: 'Notes detail', content: AppointmentUtils.formatNotesAsHtml(appointment.notes), contentIsHtml: true },
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         { label: 'Sensitive', content: yesNoDisplayValue(appointment.sensitive) },
       ],
       true,
@@ -187,6 +190,7 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
             ? DateTimeFormats.isoDateToUIDate(appointment.enforcementData.respondBy)
             : undefined,
         },
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         { label: 'Alert sent', content: yesNoDisplayValue(appointment.alertActive) },
       ],
       true,
@@ -244,7 +248,9 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
         },
         {
           label: 'Total travel time',
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           content: AdjustmentUtils.getTravelTimeAdjustmentText(
+            // strictNullChecks-todo -- From initial strictNullChecks audit
             AdjustmentUtils.getTravelTimeAdjustmentFromAppointment(appointment),
           ),
           actions: {
@@ -272,7 +278,9 @@ export default class CheckAppointmentDetailsPage extends BaseAppointmentUpdatePa
     if (appointment.attendanceData) {
       return GovUKComponentUtils.buildSummaryListItems(
         [
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           { label: 'Wore hi-vis', content: yesNoDisplayValue(appointment.attendanceData?.hiVisWorn) },
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           { label: 'Working intensively', content: yesNoDisplayValue(appointment.attendanceData?.workedIntensively) },
           {
             label: 'Work quality',

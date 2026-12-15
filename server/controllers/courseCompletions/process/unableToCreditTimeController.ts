@@ -85,6 +85,7 @@ export default class UnableToCreditTimeController extends BaseController<UnableT
           { id: courseCompletionId, username: res.locals.user.username },
           payload,
         )
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         const successMessage = this.getSuccessMessage(offender)
 
         req.flash('success', successMessage)
@@ -103,6 +104,7 @@ export default class UnableToCreditTimeController extends BaseController<UnableT
 
     return pathWithQuery(paths.courseCompletions.search({}), {
       provider: query.provider,
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       pdu: query.pdu,
     })
   }

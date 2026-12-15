@@ -9,6 +9,7 @@ import CourseCompletionService from './courseCompletionService'
 jest.mock('../data/courseCompletionClient')
 
 describe('CourseCompletionService', () => {
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   const courseCompletionClient = new CourseCompletionClient(null) as jest.Mocked<CourseCompletionClient>
   let courseCompletionService: CourseCompletionService
 

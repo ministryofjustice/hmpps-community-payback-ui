@@ -132,6 +132,7 @@ describe('CheckAppointmentDetailsPage', () => {
       const appointmentWithoutPickUp = appointmentFactory.build({ pickUpData: undefined })
 
       jest.spyOn(DateTimeFormats, 'isoDateToUIDate').mockReturnValue(date)
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       jest.spyOn(LocationUtils, 'locationToString').mockImplementation(val => (val ? location : undefined))
       jest.spyOn(DateTimeFormats, 'stripTime').mockImplementation(timeVal => {
         if (timeVal === appointmentWithoutPickUp.endTime) {
@@ -191,6 +192,7 @@ describe('CheckAppointmentDetailsPage', () => {
 
     describe('appointmentItems', () => {
       it('should return appointment items with formatted notes and sensitive values', () => {
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         jest.spyOn(AppointmentUtils, 'formatNotesAsHtml').mockReturnValue(appointment.notes)
 
         const result = page.viewData({
@@ -267,6 +269,7 @@ describe('CheckAppointmentDetailsPage', () => {
             GOOD: 'Good',
             EXCELLENT: 'Excellent',
           }
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           return ratingMap[rating]
         })
 
@@ -577,6 +580,7 @@ describe('CheckAppointmentDetailsPage', () => {
           originalPath,
         })
 
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         expect(result.fileItems[0].actions.items[0].href).toEqual(
           `${deleteFilePath(document)}?originalPath=${encodeURIComponent('/sessions/ABC/2026-10-15?page=2')}`,
         )

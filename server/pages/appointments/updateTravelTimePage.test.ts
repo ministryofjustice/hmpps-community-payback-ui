@@ -386,6 +386,7 @@ describe('UpdateTravelTimePage', () => {
       it('returns exit path when provider is present', () => {
         const originalSearch = { provider: 'provider' }
 
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         const result = page.exitPath(originalSearch, undefined, fromTravelTimeTasksPage, originalPath)
 
         expect(result).toEqual(pathWithQuery(paths.appointments.travelTime.filter({}), originalSearch))
@@ -394,6 +395,7 @@ describe('UpdateTravelTimePage', () => {
       it('returns exit path when provider is not present', () => {
         const originalSearch = {}
 
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         const result = page.exitPath(originalSearch, null, fromTravelTimeTasksPage, originalPath)
 
         expect(result).toEqual(paths.appointments.travelTime.index({}))

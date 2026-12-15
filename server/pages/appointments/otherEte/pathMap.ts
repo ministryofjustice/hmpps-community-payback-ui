@@ -5,6 +5,7 @@ import { pathWithQuery } from '../../../utils/utils'
 export type OtherEteFormPage = 'region' | 'project' | 'outcome' | 'compliance' | 'confirm'
 
 export function buildOtherEtePath(page: OtherEteFormPage, formId?: string): string {
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   return pathWithQuery(paths.appointments.otherEte({ page }), { form: formId })
 }
 

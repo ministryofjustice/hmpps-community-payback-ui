@@ -93,6 +93,7 @@ test.describe('Without javascript', () => {
       const attendanceOutcomePage = new AttendanceOutcomePage(page)
 
       const logHoursPage = await completeAttendedCompliedOutcome(page, attendanceOutcomePage, true)
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       await logHoursPage.enterStartAndEndTime(project.availability)
       await logHoursPage.continue()
 
@@ -101,6 +102,7 @@ test.describe('Without javascript', () => {
       const confirmPage = new ConfirmPage(page)
       await confirmPage.expect.toBeOnThePage()
 
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       await confirmPage.expect.toShowAnswers(team.supervisor, project.availability)
       await confirmPage.expect.toShowOutcome('Attended \u2013 complied')
       await confirmPage.expect.toShowComplianceAnswer()

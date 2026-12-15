@@ -35,6 +35,7 @@ export default class ChooseAppointmentTypeController {
       }
 
       const options = availableAppointmentTypes.map(value => ({
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         label: AppointmentUtils.appointmentTypeDescriptions[value],
         value,
       }))
@@ -86,6 +87,7 @@ export default class ChooseAppointmentTypeController {
           provider: providers.length === 1 ? providers[0] : undefined,
         })
 
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         const firstFormPage = data.options.showRegionQuestion ? 'region' : 'project'
 
         return res.redirect(pathWithOriginalPath(buildOtherEtePath(firstFormPage, key.id), req.originalUrl))

@@ -242,9 +242,11 @@ describe('ChooseProjectController', () => {
         projectService,
         providerService,
         projectTypeGroup: form.projectTypeGroup,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         providerCode: form.provider.code,
         teamCode: 'TEAM-1',
         response,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         project: { projectName: form.project.name, projectCode: form.project.code },
       })
 

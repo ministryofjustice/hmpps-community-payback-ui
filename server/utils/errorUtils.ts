@@ -32,6 +32,7 @@ export const generateErrorSummary = <T extends ValidationError>(validationErrors
 }
 
 export const generateErrorTextList = (errorMessages?: Array<string> | undefined) =>
+  // strictNullChecks-todo -- From initial strictNullChecks audit
   errorMessages?.length > 0 ? errorMessages.map((error: string) => ({ text: error })) : undefined
 
 /*

@@ -59,6 +59,7 @@ export default class ChooseSupervisorPage extends BaseAppointmentUpdatePage<Supe
     const providerCode = form.provider?.code
 
     return {
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       providerCode,
       teamItems: GovUkSelectInput.getOptions(teams.providers, 'name', 'code', 'Choose team', teamCode),
       supervisorItems: teamCode

@@ -25,9 +25,11 @@ export default class StartAndEndTimeQuestion {
 
   static getAnswerSummary(form: StartAndEndTimeQuestionBody): string {
     const { startTime, endTime } = form
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     const hours = DateTimeFormats.timeBetween(startTime, endTime)
 
     return HtmlUtils.getElementsWithContent(
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       [DateTimeFormats.timePeriod(startTime, endTime), `Hours credited: ${hours}`],
       'p',
     )
@@ -48,6 +50,7 @@ export default class StartAndEndTimeQuestion {
       errors.endTime = { text: 'Enter a valid end time, for example 17:00' }
     }
 
+    // strictNullChecks-todo -- From initial strictNullChecks audit
     if (!errors.startTime && !errors.endTime && !DateTimeFormats.timesAreOrdered(query.startTime, query.endTime)) {
       errors.startTime = { text: `Start time should be before ${query.endTime}` }
     }

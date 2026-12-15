@@ -21,6 +21,7 @@ describe('AdjustHoursPage', () => {
 
     it('returns an error when reasonCode is missing', () => {
       const page = new AdjustHoursPage()
+      // strictNullChecks-todo -- From initial strictNullChecks audit
       const req = { body: { minutes: '30', date: '01/01/2026', reasonCode: undefined as string } }
       expect(page.validationErrors(req.body).errors).toEqual({ reasonCode: { text: 'Select a reason' } })
     })
@@ -66,6 +67,7 @@ describe('AdjustHoursPage', () => {
 
         const view = page.viewData({
           offender,
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           body: null,
           adjustmentReasons: [],
           deliusEventNumber,
@@ -139,6 +141,7 @@ describe('AdjustHoursPage', () => {
 
         const view = page.viewData({
           offender,
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           body: null,
           adjustmentReasons,
           deliusEventNumber,
@@ -191,6 +194,7 @@ describe('AdjustHoursPage', () => {
 
         const view = page.viewData({
           offender,
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           body: null,
           adjustmentReasons,
           deliusEventNumber,
@@ -215,6 +219,7 @@ describe('AdjustHoursPage', () => {
 
         const view = page.viewData({
           offender,
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           body: null,
           adjustmentReasons,
           deliusEventNumber,
@@ -234,6 +239,7 @@ describe('AdjustHoursPage', () => {
 
         const view = page.viewData({
           offender,
+          // strictNullChecks-todo -- From initial strictNullChecks audit
           body: null,
           adjustmentReasons,
           deliusEventNumber,

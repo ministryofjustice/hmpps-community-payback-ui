@@ -106,6 +106,7 @@ export default class UpdateTravelTimePage extends PageWithValidation<ObjectWithT
     if (personalCircumstances.length) {
       return {
         ...view,
+        // strictNullChecks-todo -- From initial strictNullChecks audit
         personalCircumstances: personalCircumstances.map(this.formatPersonalCircumstancesDetails),
       }
     }
