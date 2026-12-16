@@ -8,7 +8,7 @@ import { calculateScheduleForTestCase } from './scheduling'
 import {
   addTimeTransferredFromAnotherProviderAdjustment,
   createAppointmentAndRecordOutcome,
-  createPersonOnProbationAndProject,
+  createPersonOnProbationAndProjectAndRecordNonCompliance,
 } from './steps'
 
 const seedIncentivesSchemeTestCases = process.env.SEED_INCENTIVES_SCHEME_TEST_CASES === 'true'
@@ -33,7 +33,12 @@ if (seedIncentivesSchemeTestCases) {
           const schedule = calculateScheduleForTestCase(testCase)
           test.info().annotations.push({ type: 'Schedule', description: JSON.stringify(schedule, null, 2) })
 
-          const { personOnProbation, project } = await createPersonOnProbationAndProject({
+          // (Note: if it turns out that recording the non-compliance before we record the transfer and the hours worked
+          // — which isn't a very realistic real-life sequence of events — causes problems, then split the
+          // non-compliance part out of createPersonOnProbationAndProjectAndRecordNonCompliance and put it at the end of
+          // the test case instead. For now I'm just keeping all the Delius actions in a single function for
+          // simplicity.)
+          const { personOnProbation, project } = await createPersonOnProbationAndProjectAndRecordNonCompliance({
             page,
             team,
             testCase,
@@ -70,10 +75,6 @@ if (seedIncentivesSchemeTestCases) {
               project,
               appointmentToRecord,
             })
-          }
-
-          if (schedule.dateOfAppointmentToNotAttend) {
-            // TODO: Record non-attendance (this requires me to get project allocation working first, though)
           }
 
           fs.appendFileSync(
