@@ -185,6 +185,9 @@ export type YesOrNo = 'yes' | 'no'
 
 export type ValidationErrors<T> = Partial<Record<keyof T, Record<'text', string>>>
 
+export type ValidatedDataOrValidationErrors<TBody, TValidated> =
+  { hasErrors: false; data: TValidated } | { hasErrors: true; errors: ValidationErrors<TBody> }
+
 // A utility type that allows us to define an object with a date attribute split into
 // date, month, year (and optionally, time) attributes. Designed for use with the GOV.UK
 // date input
