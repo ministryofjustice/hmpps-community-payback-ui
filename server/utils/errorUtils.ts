@@ -5,10 +5,6 @@ import { ValidationErrors } from '../@types/user-defined'
 import { ApiResponseIssue, ErrorResponse } from '../@types/shared'
 import apiIssueMessage from './apiIssueMessages'
 
-type ValidationError = {
-  [key: string]: { text: string }
-}
-
 export type ErrorSummaryItem = {
   text: string
   href: string
@@ -21,14 +17,20 @@ export interface ErrorViewData<T> {
   errorSummary: Array<ErrorSummaryItem>
 }
 
-export const generateErrorSummary = <T extends ValidationError>(validationErrors: T): Array<ErrorSummaryItem> => {
-  return Object.keys(validationErrors).map(k => ({
-    text: validationErrors[k].text,
-    href: `#${k}`,
-    attributes: {
-      [`data-cy-error-${k}`]: validationErrors[k].text,
-    },
-  }))
+export const generateErrorSummary = <T>(validationErrors: ValidationErrors<T>): Array<ErrorSummaryItem> => {
+  return Object.entries<{ text: string } | undefined>(validationErrors).flatMap(([k, validationError]) =>
+    validationError
+      ? [
+          {
+            text: validationError.text,
+            href: `#${k}`,
+            attributes: {
+              [`data-cy-error-${k}`]: validationError.text,
+            },
+          },
+        ]
+      : [],
+  )
 }
 
 export const generateErrorTextList = (errorMessages?: Array<string> | undefined) =>

@@ -9,7 +9,6 @@ export default abstract class PageWithValidation<TBody, TContext = unknown> {
   ): ErrorViewData<TBody> {
     const errors = getValidationErrors(query, additionalParams)
 
-    // strictNullChecks-todo -- From initial strictNullChecks audit
     const errorSummary = generateErrorSummary(errors)
 
     return { errors, hasErrors: Object.keys(errors).length > 0, errorSummary }

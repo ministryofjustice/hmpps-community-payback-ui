@@ -41,7 +41,6 @@ export default class ProjectIndexPage {
       errors.team = { text: 'Choose a team' }
     }
 
-    // strictNullChecks-todo -- From initial strictNullChecks audit
     const errorSummary = generateErrorSummary(errors)
 
     return { errors, hasErrors: Object.keys(errors).length > 0, errorSummary }
