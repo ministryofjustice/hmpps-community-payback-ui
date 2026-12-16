@@ -20,10 +20,6 @@
   {% set formButtonText = "Continue" %}
 {% endif %}
 
-{% if canConfirmWarnings and warningMessages | length %}
-  {% set formButtonText = "Confirm and continue" %}
-{% endif %}
-
 {% if showContinue is not defined %}
   {% set showContinue = true %}
 {% endif %}
@@ -55,8 +51,6 @@
 
   {{ showErrorSummary(errorSummary) }}
 
-  {% include "./warningAlert.njk" %}
-
   {% if successMessages %}
     {% for message in successMessages %}
       {{ govukNotificationBanner({
@@ -66,7 +60,6 @@
           }) }}
     {% endfor %}
   {% endif %}
-
 
   {% call pageHeader(heading) %}
     {% block headerCallToAction %}
@@ -81,7 +74,7 @@
     </div>
   {% endblock %}
 
-
+  {% include "./warningAlert.njk" %}
 
   <div class="govuk-grid-row">
     <div class="{{ columnWidthClass }}" {% if datamodule %} data-module="{{datamodule}}" {% endif %}>
