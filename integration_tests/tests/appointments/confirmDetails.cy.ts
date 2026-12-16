@@ -129,6 +129,7 @@ context('Confirm appointment details page', () => {
     cy.task('reset')
     cy.task('stubSignIn')
     cy.signIn()
+    cy.task('stubSaveAppointmentForm')
 
     const appointment = appointmentFactory.build({ id: 1001, sensitive: undefined })
     cy.wrap(appointment).as('appointment')
@@ -836,6 +837,18 @@ context('Confirm appointment details page', () => {
           ],
         })
 
+        // And the form will hold my alert selection once it is saved
+        const session = sessionFactory.build({ date: appointment.date, projectCode: appointment.projectCode })
+        const sessionPath = paths.sessions.show({ projectCode: appointment.projectCode, date: appointment.date })
+        cy.task(
+          'stubGetAppointmentForm',
+          appointmentOutcomeFormFactory.build({
+            deliusVersion: '1',
+            originalPath: encodeURIComponent(sessionPath),
+            alertActive: true,
+          }),
+        )
+
         // And I click confirm
         page.alertPractitionerQuestion.checkOptionWithValue('yes')
         page.clickSubmit('Confirm')
@@ -843,13 +856,10 @@ context('Confirm appointment details page', () => {
         // Then I can see the warning message
         page.shouldShowWarning('You have entered more hours than are remaining')
 
+        // And my alert selection is kept
+        page.alertPractitionerQuestion.shouldHaveSelectedValue('yes')
+
         // When I click confirm and continue
-        const session = sessionFactory.build({ date: appointment.date, projectCode: appointment.projectCode })
-        const sessionPath = paths.sessions.show({ projectCode: appointment.projectCode, date: appointment.date })
-        cy.task(
-          'stubGetAppointmentForm',
-          appointmentOutcomeFormFactory.build({ deliusVersion: '1', originalPath: encodeURIComponent(sessionPath) }),
-        )
         cy.task('stubFindSession', { session })
         cy.task('stubGetSupervisors', {
           providerCode: appointment.providerCode,
@@ -858,7 +868,6 @@ context('Confirm appointment details page', () => {
         })
         cy.task('stubUpdateAppointmentOutcome', { appointment, confirmWarnings: true })
 
-        page.alertPractitionerQuestion.checkOptionWithValue('yes')
         page.clickSubmit('Confirm and continue')
 
         // Then I can see the session page with success message

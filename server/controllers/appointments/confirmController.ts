@@ -1,4 +1,5 @@
 import type { Request, RequestHandler, Response } from 'express'
+import { NotFound } from 'http-errors'
 import AppointmentService from '../../services/appointmentService'
 import AppointmentFormService, {
   AppointmentOutcomeForm,
@@ -111,8 +112,12 @@ export default class ConfirmController implements IAppointmentFormPageController
   submitCreate(): RequestHandler {
     return async (req: Request, res: Response) => {
       const formId = req.query.form?.toString()
+
+      if (!formId) {
+        throw new NotFound()
+      }
+
       const form = (await this.appointmentFormService.getForm(
-        // strictNullChecks-todo -- From initial strictNullChecks audit
         formId,
         res.locals.user.username,
       )) as CreateAppointmentForm
@@ -138,7 +143,6 @@ export default class ConfirmController implements IAppointmentFormPageController
       const personItems = form.options?.showPersonQuestions
         ? page.personItems({
             form,
-            // strictNullChecks-todo -- From initial strictNullChecks audit
             formId,
             offenderSummary,
             projectType: form.projectTypeGroup,
@@ -164,12 +168,15 @@ export default class ConfirmController implements IAppointmentFormPageController
         })
       }
 
+      const alertActive = AlertPractitionerQuestion.isAlertSelected(req.body)
+      await this.appointmentFormService.saveForm(formId, res.locals.user.username, { ...form, alertActive })
+
       // strictNullChecks-todo -- From initial strictNullChecks audit
       const didAttend = form.contactOutcome.attended
 
       const payload = {
         ...NotesUtils.requestBody(form, undefined, true),
-        alertActive: AlertPractitionerQuestion.isAlertSelected(req.body),
+        alertActive,
         startTime: didAttend ? form.startTime : undefined,
         endTime: didAttend ? form.endTime : undefined,
         // strictNullChecks-todo -- From initial strictNullChecks audit
@@ -252,6 +259,10 @@ export default class ConfirmController implements IAppointmentFormPageController
       // strictNullChecks-todo -- From initial strictNullChecks audit
       const didAttend = form.contactOutcome.attended
       const isAlertSelected = AlertPractitionerQuestion.isAlertSelected(_req.body)
+      await this.appointmentFormService.saveForm(formId, res.locals.user.username, {
+        ...form,
+        alertActive: isAlertSelected,
+      })
 
       if (appointmentOrSession.appointment) {
         const { appointment } = appointmentOrSession

@@ -180,6 +180,17 @@ describe('ConfirmPage', () => {
       expect(result.showWillAlertPractitionerMessage).toBe(false)
       expect(result.alertDiaryText).toEqual('Would you like this to be sent to the alert diary?')
     })
+
+    it('checks the alert option saved on the form', () => {
+      const form = createAppointmentFormFactory.build({ alertActive: false })
+
+      const result = ConfirmPage.alertQuestionDetails(form)
+
+      expect(result.alertPractitionerItems).toEqual([
+        { text: 'Yes', value: 'yes', checked: false },
+        { text: 'No', value: 'no', checked: true },
+      ])
+    })
   })
 
   describe('isAlertSelected', () => {

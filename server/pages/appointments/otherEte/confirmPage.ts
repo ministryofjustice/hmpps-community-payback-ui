@@ -65,7 +65,7 @@ export default class ConfirmPage {
   }
 
   static alertQuestionDetails(form: CreateAppointmentForm): AlertPractitionerQuestionViewData {
-    return AlertPractitionerQuestion.viewData(form)
+    return AlertPractitionerQuestion.viewData(form, form.alertActive)
   }
 
   static isAlertSelected(body: ConfirmPageBody): boolean | null {

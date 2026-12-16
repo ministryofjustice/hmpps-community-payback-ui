@@ -132,6 +132,7 @@ context('Create appointment - Confirm details', () => {
     cy.task('reset')
     cy.task('stubSignIn')
     cy.signIn()
+    cy.task('stubSaveAppointmentForm')
 
     const project = projectFactory.build()
     cy.wrap(project).as('project')

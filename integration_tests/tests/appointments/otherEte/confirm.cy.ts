@@ -56,6 +56,7 @@ context('Other ETE activity - Confirm details', () => {
     cy.task('reset')
     cy.task('stubSignIn')
     cy.signIn()
+    cy.task('stubSaveAppointmentForm')
 
     const offender = offenderFullFactory.build()
     cy.wrap(offender).as('offender')
@@ -165,7 +166,6 @@ context('Other ETE activity - Confirm details', () => {
     cy.task('stubFindProject', { project })
 
     cy.task('stubGetContactOutcomes', { contactOutcomes: contactOutcomesFactory.build() })
-    cy.task('stubSaveAppointmentForm')
 
     // When I click confirm
     page.clickSubmit('Confirm')

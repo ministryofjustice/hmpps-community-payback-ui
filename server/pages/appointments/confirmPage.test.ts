@@ -50,6 +50,14 @@ describe('ConfirmPage', () => {
       expect(result).toEqual(viewData)
     })
 
+    it('prefers the alert value saved on the form over the appointment alert value', () => {
+      const formWithAlertValue = appointmentOutcomeFormFactory.build({ alertActive: false })
+
+      page.alertQuestionDetails({ appointment }, formWithAlertValue)
+
+      expect(AlertPractitionerQuestion.viewData).toHaveBeenCalledWith(formWithAlertValue, false)
+    })
+
     it('passes undefined as the current alert value when appointmentOrSession is a session', () => {
       const session = sessionFactory.build()
       const formWithSession = appointmentOutcomeFormFactory.build({
