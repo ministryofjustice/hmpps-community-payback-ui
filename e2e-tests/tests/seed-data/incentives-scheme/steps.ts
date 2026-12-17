@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test'
+import { Page, test } from '@playwright/test'
 import { login as loginDelius } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/login'
 import { deliusPerson } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/utils/person'
 import { createOffender } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/offender/create-offender'
@@ -274,6 +274,120 @@ export async function addTimeTransferredFromAnotherProviderAdjustment({
   const adjustHoursConfirmPage = new AdjustHoursConfirmPage(page, personOnProbation.getFullName())
   await adjustHoursConfirmPage.expect.toBeOnThePage()
   await adjustHoursConfirmPage.submit()
+}
+
+/**
+ * The Incentives Scheme details that our service displays for a person on probation.
+ *
+ * Example of the summary list these are read from:
+ *
+ * ```
+ * Current discount                 0 minutes
+ * Maximum discount                 25 hours
+ * Projected discount               0 minutes
+ * Qualifying threshold             25 hours
+ * Qualifying time worked           0 minutes
+ * Status                           INELIGIBLE
+ * Total requirement                100 hours
+ * Total time worked                0 minutes
+ * Discount percentage              50%
+ * Maximum discount percentage      25%
+ * Qualifying threshold percentage  25%
+ * ```
+ */
+export type IncentivesSchemeActualResult = {
+  currentDiscount: Temporal.Duration
+  maximumDiscount: Temporal.Duration
+  projectedDiscount: Temporal.Duration
+  qualifyingThreshold: Temporal.Duration
+  qualifyingTimeWorked: Temporal.Duration
+  status: string
+  totalRequirement: Temporal.Duration
+  totalTimeWorked: Temporal.Duration
+  discountPercentage: string
+  maximumDiscountPercentage: string
+  qualifyingThresholdPercentage: string
+}
+
+/**
+ * Uses our service to fetch the Incentives Scheme details displayed for the person on probation, and adds them to the
+ * current test's annotations.
+ *
+ * Precondition: You must be on the `PersonAppointmentsPage`.
+ */
+export async function getAndAnnotateActualResult({
+  page,
+  personFullName,
+}: {
+  page: Page
+  personFullName: string
+}): Promise<IncentivesSchemeActualResult> {
+  // Precondition
+  const personAppointmentsPage = new PersonAppointmentsPage(page, personFullName)
+  await personAppointmentsPage.expect.toBeOnThePage()
+
+  const details = await personAppointmentsPage.getIncentivesSchemeDetails()
+
+  const value = (label: string) => {
+    const result = details[label]
+    if (result === undefined) {
+      throw new Error(`Incentives Scheme details has no row "${label}"`)
+    }
+    return result
+  }
+
+  const durationValue = (label: string) => durationFromHumanReadable(value(label))
+
+  const actualResult: IncentivesSchemeActualResult = {
+    currentDiscount: durationValue('Current discount'),
+    maximumDiscount: durationValue('Maximum discount'),
+    projectedDiscount: durationValue('Projected discount'),
+    qualifyingThreshold: durationValue('Qualifying threshold'),
+    qualifyingTimeWorked: durationValue('Qualifying time worked'),
+    status: value('Status'),
+    totalRequirement: durationValue('Total requirement'),
+    totalTimeWorked: durationValue('Total time worked'),
+    discountPercentage: value('Discount percentage'),
+    maximumDiscountPercentage: value('Maximum discount percentage'),
+    qualifyingThresholdPercentage: value('Qualifying threshold percentage'),
+  }
+
+  test.info().annotations.push({ type: 'Actual result', description: JSON.stringify(actualResult, null, 2) })
+
+  return actualResult
+}
+
+/**
+ * Parses a duration formatted by the server's `DateTimeFormats.durationToHumanReadable` (e.g. "12 hours 30 minutes",
+ * "1 hour", "0 minutes") back into a `Temporal.Duration`.
+ */
+function durationFromHumanReadable(text: string): Temporal.Duration {
+  const units = {
+    hour: 'hours',
+    minute: 'minutes',
+    second: 'seconds',
+    millisecond: 'milliseconds',
+    microsecond: 'microseconds',
+    nanosecond: 'nanoseconds',
+  } as const
+
+  const tokens = text.trim().split(/\s+/)
+  if (tokens.length === 0 || tokens.length % 2 !== 0) {
+    throw new Error(`Unable to parse duration "${text}"`)
+  }
+
+  const durationLike: Partial<Record<(typeof units)[keyof typeof units], number>> = {}
+
+  for (let i = 0; i < tokens.length; i += 2) {
+    const [valueText, unitText] = [tokens[i], tokens[i + 1]]
+    const unit = units[unitText.replace(/s$/, '') as keyof typeof units]
+    if (!/^\d+$/.test(valueText) || unit === undefined || durationLike[unit] !== undefined) {
+      throw new Error(`Unable to parse duration "${text}"`)
+    }
+    durationLike[unit] = Number(valueText)
+  }
+
+  return Temporal.Duration.from(durationLike)
 }
 
 /**
