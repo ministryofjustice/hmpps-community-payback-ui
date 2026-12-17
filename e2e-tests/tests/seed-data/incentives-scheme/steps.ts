@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test'
+import { Page, test } from '@playwright/test'
 import { login as loginDelius } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/login'
 import { deliusPerson } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/utils/person'
 import { createOffender } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/offender/create-offender'
@@ -23,7 +23,7 @@ import completeChooseSupervisor from '../../../steps/completeChooseSupervisor'
 import completeChooseProject from '../../../steps/completeChooseProject'
 import completeCompliance from '../../../steps/completeCompliance'
 import getProjectType from '../../../delius/projectType'
-import { IncentivesSchemeTestCase } from './test_cases'
+import { IncentivesSchemeTestCase, IncentivesSchemeTestCaseExpectedResult } from './test_cases'
 import { AdjustmentToRecord, AppointmentToRecord, IncentivesSchemeTestCaseSchedule } from './scheduling'
 
 /**
@@ -252,6 +252,35 @@ export async function addTimeTransferredFromAnotherProviderAdjustment({
   const adjustHoursConfirmPage = new AdjustHoursConfirmPage(page, personOnProbation.getFullName())
   await adjustHoursConfirmPage.expect.toBeOnThePage()
   await adjustHoursConfirmPage.submit()
+}
+
+/**
+ * Uses our service to check that the Incentives Scheme details shown for the person on probation match
+ * `expectedResult`.
+ *
+ * Precondition: You must be on the `PersonAppointmentsPage`.
+ */
+export async function verifyExpectedResult({
+  page,
+  personOnProbation,
+  expectedResult,
+}: {
+  page: Page
+  personOnProbation: PersonOnProbation
+  expectedResult: IncentivesSchemeTestCaseExpectedResult
+}) {
+  // Precondition
+  const personAppointmentsPage = new PersonAppointmentsPage(page, personOnProbation.getFullName())
+  await personAppointmentsPage.expect.toBeOnThePage()
+
+  const incentivesSchemeDetails = await personAppointmentsPage.getIncentivesSchemeDetails()
+  test.info().annotations.push({
+    type: 'Incentives Scheme details',
+    description: JSON.stringify(incentivesSchemeDetails, null, 2),
+  })
+
+  // TODO: map `expectedResult` onto `incentivesSchemeDetails` and assert
+  test.info().annotations.push({ type: 'Expected result', description: JSON.stringify(expectedResult, null, 2) })
 }
 
 /**

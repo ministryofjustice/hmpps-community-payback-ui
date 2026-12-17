@@ -9,6 +9,7 @@ import {
   addTimeTransferredFromAnotherProviderAdjustment,
   createAppointmentAndRecordOutcome,
   createPersonOnProbationAndProjectAndRecordNonCompliance,
+  verifyExpectedResult,
 } from './steps'
 
 const seedIncentivesSchemeTestCases = process.env.SEED_INCENTIVES_SCHEME_TEST_CASES === 'true'
@@ -76,6 +77,9 @@ if (seedIncentivesSchemeTestCases) {
               appointmentToRecord,
             })
           }
+
+          // TODO: Make it so that you can choose whether to seed or just test
+          await verifyExpectedResult({ page, personOnProbation, expectedResult: testCase.expectedResult })
 
           fs.appendFileSync(
             outputFile,
