@@ -20,6 +20,36 @@ export type IncentivesSchemeTestCase = {
   hoursWorkedInEnglandAndWales: number
   /** Column "Non-compliance" (undefined when "N/A" in the spreadsheet) */
   nonCompliance?: boolean
+  /** The columns under "Expected result" */
+  expectedResult: IncentivesSchemeTestCaseExpectedResult
+}
+
+/**
+ * The "Expected result" columns of an {@link IncentivesSchemeTestCase}.
+ *
+ * This type reflects the fact that, in the spreadsheet, all these columns are "N/A" if and only if the requirement is
+ * not eligible.
+ */
+export type IncentivesSchemeTestCaseExpectedResult = (
+  | {
+      /** Column "Eligible requirement" */
+      eligibleRequirement: false
+    }
+  | {
+      /** Column "Eligible requirement" */
+      eligibleRequirement: true
+      /** Column "Qualifying hours" */
+      qualifyingHours: number
+      /** Column "Maximum discount" */
+      maximumDiscountHours: number
+      /** Column "Earning" */
+      earning: boolean
+      /** Column "Current credit" */
+      currentCreditHours: number
+      /** Column "Final adjustment" (undefined when "N/A" in the spreadsheet) */
+      finalAdjustmentHours?: number
+    }
+) & {
   /** Column "Rationale" */
   rationale: string
 }
@@ -37,7 +67,11 @@ export const testCases: IncentivesSchemeTestCase[] = [
     lengthHours: 100,
     transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 0,
-    rationale: 'Requirement given before start of the scheme. Not eligible therefore all scheme parameters irrelevant',
+    expectedResult: {
+      eligibleRequirement: false,
+      rationale:
+        'Requirement given before start of the scheme. Not eligible therefore all scheme parameters irrelevant',
+    },
   },
   {
     spreadsheetRowNumber: 5,
@@ -48,8 +82,11 @@ export const testCases: IncentivesSchemeTestCase[] = [
     lengthHours: 100,
     transferFromAnotherAdjustmentHours: 50,
     hoursWorkedInEnglandAndWales: 10,
-    rationale:
-      'Transfer. Requirement given before start of the scheme. Not eligible therefore all scheme parameters irrelevant',
+    expectedResult: {
+      eligibleRequirement: false,
+      rationale:
+        'Transfer. Requirement given before start of the scheme. Not eligible therefore all scheme parameters irrelevant',
+    },
   },
   {
     spreadsheetRowNumber: 6,
@@ -61,8 +98,15 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 0,
     nonCompliance: false,
-    rationale:
-      'Requirement given before start of the scheme. Eligible. Person has worked zero hours - must complete qualifying period',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 25,
+      maximumDiscountHours: 25,
+      earning: false,
+      currentCreditHours: 0,
+      rationale:
+        'Requirement given before start of the scheme. Eligible. Person has worked zero hours - must complete qualifying period',
+    },
   },
   {
     spreadsheetRowNumber: 7,
@@ -74,8 +118,15 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 20,
     nonCompliance: false,
-    rationale:
-      'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - has not completed qualifying hours',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 25,
+      maximumDiscountHours: 25,
+      earning: false,
+      currentCreditHours: 0,
+      rationale:
+        'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - has not completed qualifying hours',
+    },
   },
   {
     spreadsheetRowNumber: 8,
@@ -87,8 +138,15 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 20,
     nonCompliance: true,
-    rationale:
-      'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 20,
+      maximumDiscountHours: 20,
+      earning: false,
+      currentCreditHours: 0,
+      rationale:
+        'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
+    },
   },
   {
     spreadsheetRowNumber: 9,
@@ -100,8 +158,15 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 50,
     nonCompliance: false,
-    rationale:
-      'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - completed qualifying hours and accrued discount',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 25,
+      maximumDiscountHours: 25,
+      earning: true,
+      currentCreditHours: 12.5,
+      rationale:
+        'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - completed qualifying hours and accrued discount',
+    },
   },
   {
     spreadsheetRowNumber: 10,
@@ -113,8 +178,15 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 50,
     nonCompliance: true,
-    rationale:
-      'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 12.5,
+      maximumDiscountHours: 12.5,
+      earning: false,
+      currentCreditHours: 0,
+      rationale:
+        'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
+    },
   },
   {
     spreadsheetRowNumber: 11,
@@ -126,8 +198,15 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 70,
     nonCompliance: false,
-    rationale:
-      'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - completed qualifying hours and accrued discount',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 25,
+      maximumDiscountHours: 25,
+      earning: true,
+      currentCreditHours: 22.5,
+      rationale:
+        'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - completed qualifying hours and accrued discount',
+    },
   },
   {
     spreadsheetRowNumber: 12,
@@ -139,8 +218,15 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 70,
     nonCompliance: true,
-    rationale:
-      'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 7.5,
+      maximumDiscountHours: 7.5,
+      earning: false,
+      currentCreditHours: 0,
+      rationale:
+        'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
+    },
   },
   {
     spreadsheetRowNumber: 13,
@@ -152,8 +238,16 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 80,
     nonCompliance: false,
-    rationale:
-      'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - hours complete due to retrospective discount',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 25,
+      maximumDiscountHours: 25,
+      earning: true,
+      currentCreditHours: 27.5,
+      finalAdjustmentHours: 20,
+      rationale:
+        'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - hours complete due to retrospective discount',
+    },
   },
   {
     spreadsheetRowNumber: 14,
@@ -165,8 +259,15 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 80,
     nonCompliance: true,
-    rationale:
-      'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 5,
+      maximumDiscountHours: 5,
+      earning: false,
+      currentCreditHours: 0,
+      rationale:
+        'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
+    },
   },
   {
     spreadsheetRowNumber: 15,
@@ -178,8 +279,16 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 95,
     nonCompliance: false,
-    rationale:
-      'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - hours complete due to retrospective discount',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 25,
+      maximumDiscountHours: 25,
+      earning: true,
+      currentCreditHours: 35,
+      finalAdjustmentHours: 5,
+      rationale:
+        'Requirement given before start of the scheme. Eligible. No non-compliance - scheme applied retrospectively - hours complete due to retrospective discount',
+    },
   },
   {
     spreadsheetRowNumber: 16,
@@ -191,8 +300,15 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 0,
     hoursWorkedInEnglandAndWales: 95,
     nonCompliance: true,
-    rationale:
-      'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 1.25,
+      maximumDiscountHours: 1.25,
+      earning: false,
+      currentCreditHours: 0,
+      rationale:
+        'Requirement given before start of the scheme. Eligible. Previous non-compliance - fresh start - scheme applied to remaining hours - must complete qualifying hours',
+    },
   },
   {
     spreadsheetRowNumber: 17,
@@ -204,8 +320,15 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 20,
     hoursWorkedInEnglandAndWales: 10,
     nonCompliance: false,
-    rationale:
-      'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. No non-compliance - scheme applied retrospectively (hours worked in E&W) - has not completed qualifying hours',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 20,
+      maximumDiscountHours: 20,
+      earning: false,
+      currentCreditHours: 0,
+      rationale:
+        'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. No non-compliance - scheme applied retrospectively (hours worked in E&W) - has not completed qualifying hours',
+    },
   },
   {
     spreadsheetRowNumber: 18,
@@ -217,8 +340,15 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 20,
     hoursWorkedInEnglandAndWales: 10,
     nonCompliance: true,
-    rationale:
-      'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. Non-compliance - fresh start (hours worked in E&W) - must complete qualifying hours',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 17.5,
+      maximumDiscountHours: 17.5,
+      earning: false,
+      currentCreditHours: 0,
+      rationale:
+        'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. Non-compliance - fresh start (hours worked in E&W) - must complete qualifying hours',
+    },
   },
   {
     spreadsheetRowNumber: 19,
@@ -230,8 +360,15 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 20,
     hoursWorkedInEnglandAndWales: 50,
     nonCompliance: false,
-    rationale:
-      'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. No non-compliance - scheme applied retrospectively (hours worked in E&W) - completed qualifying hours and accrued discount',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 20,
+      maximumDiscountHours: 20,
+      earning: true,
+      currentCreditHours: 15,
+      rationale:
+        'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. No non-compliance - scheme applied retrospectively (hours worked in E&W) - completed qualifying hours and accrued discount',
+    },
   },
   {
     spreadsheetRowNumber: 20,
@@ -243,8 +380,15 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 20,
     hoursWorkedInEnglandAndWales: 50,
     nonCompliance: true,
-    rationale:
-      'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. Non-compliance - fresh start (hours worked in E&W) - must complete qualifying hours',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 7.5,
+      maximumDiscountHours: 7.5,
+      earning: false,
+      currentCreditHours: 0,
+      rationale:
+        'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. Non-compliance - fresh start (hours worked in E&W) - must complete qualifying hours',
+    },
   },
   {
     spreadsheetRowNumber: 21,
@@ -256,8 +400,16 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 20,
     hoursWorkedInEnglandAndWales: 70,
     nonCompliance: false,
-    rationale:
-      'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. No non-compliance - scheme applied retrospectively (hours worked in E&W) - hours complete due to retrospective discount',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 20,
+      maximumDiscountHours: 20,
+      earning: true,
+      currentCreditHours: 25,
+      finalAdjustmentHours: 10,
+      rationale:
+        'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. No non-compliance - scheme applied retrospectively (hours worked in E&W) - hours complete due to retrospective discount',
+    },
   },
   {
     spreadsheetRowNumber: 22,
@@ -269,7 +421,14 @@ export const testCases: IncentivesSchemeTestCase[] = [
     transferFromAnotherAdjustmentHours: 20,
     hoursWorkedInEnglandAndWales: 70,
     nonCompliance: true,
-    rationale:
-      'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. Non-compliance - fresh start (hours worked in E&W) - must complete qualifying hours',
+    expectedResult: {
+      eligibleRequirement: true,
+      qualifyingHours: 2.5,
+      maximumDiscountHours: 2.5,
+      earning: false,
+      currentCreditHours: 0,
+      rationale:
+        'Transfer. Requirement given before start of scheme. Eligible on portion of hours worked in England and Wales. Non-compliance - fresh start (hours worked in E&W) - must complete qualifying hours',
+    },
   },
 ]

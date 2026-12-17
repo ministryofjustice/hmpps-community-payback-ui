@@ -27,7 +27,7 @@ if (seedIncentivesSchemeTestCases) {
   test.describe('Seed Incentives Scheme test cases', async () => {
     for (const testCase of testCases) {
       test(
-        `Spreadsheet row ${testCase.spreadsheetRowNumber}: ${testCase.rationale}`,
+        `Spreadsheet row ${testCase.spreadsheetRowNumber}: ${testCase.expectedResult.rationale}`,
         { annotation: { type: 'Test case', description: JSON.stringify(testCase, null, 2) } },
         async ({ page, deliusUser, team }) => {
           const schedule = calculateScheduleForTestCase(testCase)
@@ -79,7 +79,7 @@ if (seedIncentivesSchemeTestCases) {
 
           fs.appendFileSync(
             outputFile,
-            `${testCase.spreadsheetRowNumber},${personOnProbation.crn},${personOnProbation.getFullName()},${schedule.sentenceDate},${schedule.sentenceDateWasAdjusted},${project.name},${project.code},${testCase.rationale}\n`,
+            `${testCase.spreadsheetRowNumber},${personOnProbation.crn},${personOnProbation.getFullName()},${schedule.sentenceDate},${schedule.sentenceDateWasAdjusted},${project.name},${project.code},${testCase.expectedResult.rationale}\n`,
           )
         },
       )
