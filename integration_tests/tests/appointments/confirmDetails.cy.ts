@@ -79,7 +79,7 @@
 //    And the API returns a 400 error with a warning
 //    And I click confirm
 //    Then I can see the warning message
-//    When I click confirm and continue
+//    When I click confirm
 //    Then I can see the session page with success message
 
 // Scenario: submitting a new appointment that fails validation
@@ -819,8 +819,7 @@ context('Confirm appointment details page', () => {
         page.clickSubmit('Confirm')
 
         // Then I can see every warning message
-        page.shouldShowWarning('First warning')
-        page.shouldShowWarning('Second warning')
+        page.shouldShowWarnings(['First warning', 'Second warning'])
       })
 
       // Scenario: Should be able to confirm API validation warnings and continue
@@ -854,12 +853,14 @@ context('Confirm appointment details page', () => {
         page.clickSubmit('Confirm')
 
         // Then I can see the warning message
-        page.shouldShowWarning('You have entered more hours than are remaining')
+        page.shouldShowWarnings([
+          'You have entered more hours than this person has left. Check this is correct before continuing.',
+        ])
 
         // And my alert selection is kept
         page.alertPractitionerQuestion.shouldHaveSelectedValue('yes')
 
-        // When I click confirm and continue
+        // When I click confirm
         cy.task('stubFindSession', { session })
         cy.task('stubGetSupervisors', {
           providerCode: appointment.providerCode,
@@ -868,7 +869,7 @@ context('Confirm appointment details page', () => {
         })
         cy.task('stubUpdateAppointmentOutcome', { appointment, confirmWarnings: true })
 
-        page.clickSubmit('Confirm and continue')
+        page.clickSubmit('Confirm')
 
         // Then I can see the session page with success message
         Page.verifyOnPage(ViewSessionPage, session).shouldShowSuccessMessage('Attendance recorded')

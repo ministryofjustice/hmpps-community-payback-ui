@@ -81,8 +81,11 @@ export default abstract class Page {
     cy.title().should('match', /^Error: /)
   }
 
-  shouldShowWarning(message: string): void {
-    cy.get('[data-testid="warning-alert"]').should('contain', message)
+  shouldShowWarnings(messages: Array<string>): void {
+    cy.get('[data-testid="warning-alert"]').should('have.length', messages.length)
+    messages.forEach((message, index) => {
+      cy.get('[data-testid="warning-alert"]').eq(index).should('contain', message)
+    })
   }
 
   shouldShowSuccessMessage(message: string): void {
