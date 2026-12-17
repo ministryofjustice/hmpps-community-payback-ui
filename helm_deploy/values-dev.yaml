@@ -19,3 +19,4 @@ generic-service:
     AUDIT_ENABLED: 'true'
     COURSE_COMPLETIONS_ENABLED: 'true'
     INCENTIVES_SCHEME_ENABLED: 'false'
+    TRAVEL_TIME_ENABLED: 'false'
