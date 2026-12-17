@@ -32,6 +32,7 @@ context('Group Session Bulk Update - Confirm appointment details page', () => {
     cy.task('reset')
     cy.task('stubSignIn')
     cy.signIn()
+    cy.task('stubSaveAppointmentForm')
 
     const project = projectFactory.build()
     cy.wrap(project).as('project')
@@ -151,8 +152,6 @@ context('Group Session Bulk Update - Confirm appointment details page', () => {
       })
 
       it('navigates to bulk update page via the People change link', function test() {
-        cy.task('stubSaveAppointmentForm')
-
         const page = ConfirmDetailsPage.visitForSession(this.session, this.form)
 
         page.clickChange('People')

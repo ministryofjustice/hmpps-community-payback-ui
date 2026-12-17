@@ -23,7 +23,7 @@ export default class AlertPractitionerQuestion {
 
   static viewData(
     form: { contactOutcome?: ContactOutcomeDto },
-    currentAlertValue?: boolean,
+    currentAlertValue?: boolean | null,
   ): AlertPractitionerQuestionViewData {
     const showWillAlertPractitionerMessage = form.contactOutcome?.willAlertEnforcementDiary ?? false
 

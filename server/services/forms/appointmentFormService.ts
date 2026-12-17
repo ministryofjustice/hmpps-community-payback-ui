@@ -50,6 +50,7 @@ export type AppointmentOutcomeForm = {
     showPersonQuestions?: boolean
   }
   originalPath?: string
+  alertActive?: boolean | null
 } & BodyWithNotes
 
 export type CreateAppointmentForm = Omit<AppointmentOutcomeForm, 'deliusVersion'> & {

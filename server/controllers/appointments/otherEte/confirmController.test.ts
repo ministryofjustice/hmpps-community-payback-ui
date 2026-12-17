@@ -1,5 +1,6 @@
 import { DeepMocked, createMock } from '@golevelup/ts-jest'
 import { SanitisedError } from '@ministryofjustice/hmpps-rest-client'
+import { NotFound } from 'http-errors'
 import type { NextFunction, Request, Response } from 'express'
 import ConfirmController from './confirmController'
 import ConfirmPage from '../../../pages/appointments/otherEte/confirmPage'
@@ -84,6 +85,16 @@ describe('ConfirmController', () => {
   })
 
   describe('submitUpdate', () => {
+    it('throws a NotFound error when no form id is present', async () => {
+      const request = createMock<Request>({ query: {}, body: { alertPractitioner: 'yes' } })
+      const response = createMock<Response>({ locals: { user: { username } } })
+
+      const requestHandler = controller.submitUpdate()
+
+      await expect(requestHandler(request, response, next)).rejects.toThrow(NotFound)
+      expect(appointmentService.createAppointment).not.toHaveBeenCalled()
+    })
+
     it('re-renders the template with errors when no alert selection is made', async () => {
       const form = createAppointmentFormFactory.build({ crn, deliusEventNumber })
       formService.getForm.mockResolvedValue(form)
@@ -99,6 +110,7 @@ describe('ConfirmController', () => {
       await requestHandler(request, response, next)
 
       expect(appointmentService.createAppointment).not.toHaveBeenCalled()
+      expect(formService.saveForm).not.toHaveBeenCalled()
       expect(response.render).toHaveBeenCalledWith(
         'appointments/update/confirm',
         expect.objectContaining({
@@ -187,6 +199,7 @@ describe('ConfirmController', () => {
       const requestHandler = controller.submitUpdate()
       await requestHandler(request, response, next)
 
+      expect(formService.saveForm).toHaveBeenCalledWith(formId, username, { ...form, alertActive: true })
       expect(request.flash).toHaveBeenCalledWith('error', ['Some validation error'])
       expect(response.redirect).toHaveBeenCalledWith(buildOtherEtePath('confirm', formId))
     })

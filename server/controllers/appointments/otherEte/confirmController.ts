@@ -1,4 +1,5 @@
 import type { Request, RequestHandler, Response, NextFunction } from 'express'
+import { NotFound } from 'http-errors'
 import { CreateAppointmentDto } from '../../../@types/shared'
 import { IFormPageController } from '../../../@types/user-defined'
 import config from '../../../config'
@@ -51,14 +52,19 @@ export default class ConfirmController implements IFormPageController {
       const formId = req.query.form?.toString()
       const { username } = res.locals.user
 
+      if (!formId) {
+        throw new NotFound()
+      }
+
       const validationResults = PageWithValidation.validate<ConfirmPageBody, unknown>(req.body, ConfirmPage.validate)
 
       if (validationResults.hasErrors) {
         return this.show(validationResults)(req, res, next)
       }
 
-      // strictNullChecks-todo -- From initial strictNullChecks audit
       const form = (await this.formService.getForm(formId, username)) as CreateAppointmentForm
+      const alertActive = ConfirmPage.isAlertSelected(req.body)
+      await this.formService.saveForm(formId, username, { ...form, alertActive })
 
       const payload: CreateAppointmentDto = {
         crn: form.crn,
@@ -73,7 +79,7 @@ export default class ConfirmController implements IFormPageController {
         // strictNullChecks-todo -- From initial strictNullChecks audit
         contactOutcomeCode: form.contactOutcome.code,
         attendanceData: form.attendanceData,
-        alertActive: ConfirmPage.isAlertSelected(req.body),
+        alertActive,
         ...NotesUtils.requestBody(form),
       }
 

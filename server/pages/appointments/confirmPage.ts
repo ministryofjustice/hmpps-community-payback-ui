@@ -58,9 +58,8 @@ export default class ConfirmPage extends BaseAppointmentUpdatePage<Query, Valida
     appointmentOrSession: AppointmentOrSession | undefined,
     form: AppointmentOutcomeForm,
   ): AlertPractitionerQuestionViewData {
-    const alertValue = this.appointmentAlertValue(appointmentOrSession)
+    const alertValue = form.alertActive ?? this.appointmentAlertValue(appointmentOrSession)
 
-    // strictNullChecks-todo -- From initial strictNullChecks audit
     return AlertPractitionerQuestion.viewData(form, alertValue)
   }
 

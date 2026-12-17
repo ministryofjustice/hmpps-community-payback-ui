@@ -13,7 +13,7 @@ export default class GovUkRadioGroup {
     }))
   }
 
-  static determineCheckedValue(value?: boolean): 'yes' | 'no' | null {
+  static determineCheckedValue(value?: boolean | null): 'yes' | 'no' | null {
     if (value === false) {
       return 'no'
     }

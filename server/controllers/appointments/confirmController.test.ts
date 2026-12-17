@@ -1,6 +1,7 @@
 import { DeepMocked, createMock } from '@golevelup/ts-jest'
 import type { NextFunction, Request, Response } from 'express'
 import { SanitisedError } from '@ministryofjustice/hmpps-rest-client'
+import { NotFound } from 'http-errors'
 import ConfirmPage from '../../pages/appointments/confirmPage'
 import ConfirmController from './confirmController'
 import AppointmentService from '../../services/appointmentService'
@@ -251,6 +252,15 @@ describe('ConfirmController', () => {
   })
 
   describe('submitCreate', () => {
+    it('throws a NotFound error when no form id is present', async () => {
+      const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
+
+      const requestHandler = confirmController.submitCreate()
+
+      await expect(requestHandler(createMock<Request>({ query: {} }), response, next)).rejects.toThrow(NotFound)
+      expect(appointmentService.createAppointment).not.toHaveBeenCalled()
+    })
+
     it('should create appointment data and redirect to checkAppointmentDetails page', async () => {
       const project = projectFactory.build({ projectCode })
       const nextPath = 'next'
@@ -493,6 +503,20 @@ describe('ConfirmController', () => {
       )
     })
 
+    it('saves the alert value selected by the user to the form, so it is kept if the API returns an issue', async () => {
+      jest.spyOn(AlertPractitionerQuestion, 'isAlertSelected').mockReturnValue(false)
+      const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
+      const form = createAppointmentFormFactory.build({
+        contactOutcome: contactOutcomeFactory.build({ attended: true }),
+      })
+      appointmentFormService.getForm.mockResolvedValue(form)
+
+      const requestHandler = confirmController.submitCreate()
+      await requestHandler(request, response, next)
+
+      expect(appointmentFormService.saveForm).toHaveBeenCalledWith(formId, 'user-name', { ...form, alertActive: false })
+    })
+
     it('calls catchApiValidationErrorOrPropagate when createAppointment throws a SanitisedError', async () => {
       jest.spyOn(ErrorUtils, 'catchApiValidationErrorOrPropagate')
       const error = Object.assign(new SanitisedError(), {
@@ -587,6 +611,7 @@ describe('ConfirmController', () => {
           projectType: form.projectTypeGroup,
         })
         expect(formItemsSpy).toHaveBeenCalledWith(form, undefined, undefined, formId, { includeDateItem: true })
+        expect(appointmentFormService.saveForm).not.toHaveBeenCalled()
         expect(response.render).toHaveBeenCalledWith('appointments/update/confirm', {
           heading: { title: 'Some Name', caption: 'X123456' },
           ...pageViewData,
@@ -957,6 +982,30 @@ describe('ConfirmController', () => {
             )
           },
         )
+
+        it('saves the user selected value to the form, so it is kept if the API returns an issue', async () => {
+          jest.spyOn(AlertPractitionerQuestion, 'isAlertSelected').mockReturnValue(false)
+          const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
+          const requestWithFormId = createMock<Request>({
+            params: { appointmentId, projectCode },
+            body: { form: formId },
+            flash: jest.fn(),
+          })
+
+          const appointment = appointmentFactory.build({ version: appointmentVersion, alertActive: true })
+          const form = appointmentOutcomeFormFactory.build({ deliusVersion: formAppointmentVersion })
+
+          appointmentService.getAppointment.mockResolvedValue(appointment)
+          appointmentFormService.getForm.mockResolvedValue(form)
+
+          const requestHandler = confirmController.submitUpdate()
+          await requestHandler(requestWithFormId, response, next)
+
+          expect(appointmentFormService.saveForm).toHaveBeenCalledWith(formId, 'user-name', {
+            ...form,
+            alertActive: false,
+          })
+        })
 
         it.each([true, false, undefined])(
           'sends original appointment value if user selected value is undefined',
@@ -1467,6 +1516,10 @@ describe('ConfirmController', () => {
             },
             'user-name',
           )
+          expect(appointmentFormService.saveForm).toHaveBeenCalledWith(expect.anything(), 'user-name', {
+            ...form,
+            alertActive: userSelectedValue,
+          })
         })
 
         it.each([true, false, undefined])(
