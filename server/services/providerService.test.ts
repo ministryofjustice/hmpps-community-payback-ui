@@ -1,3 +1,5 @@
+import { createMock } from '@golevelup/ts-jest'
+import type { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import ProviderClient from '../data/providerClient'
 import providerSummaryFactory from '../testutils/factories/providerSummaryFactory'
 import supervisorSummaryFactory from '../testutils/factories/supervisorSummaryFactory'
@@ -6,8 +8,7 @@ import ProviderService from './providerService'
 jest.mock('../data/providerClient')
 
 describe('ProviderService', () => {
-  // strictNullChecks-todo -- From initial strictNullChecks audit
-  const providerClient = new ProviderClient(null) as jest.Mocked<ProviderClient>
+  const providerClient = new ProviderClient(createMock<AuthenticationClient>()) as jest.Mocked<ProviderClient>
   let providerService: ProviderService
 
   beforeEach(() => {

@@ -1,3 +1,5 @@
+import { createMock } from '@golevelup/ts-jest'
+import type { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import CourseCompletionClient from '../data/courseCompletionClient'
 import courseCompletionFactory from '../testutils/factories/courseCompletionFactory'
 import courseCompletionHistoryFactory from '../testutils/factories/courseCompletionHistoryFactory'
@@ -9,8 +11,9 @@ import CourseCompletionService from './courseCompletionService'
 jest.mock('../data/courseCompletionClient')
 
 describe('CourseCompletionService', () => {
-  // strictNullChecks-todo -- From initial strictNullChecks audit
-  const courseCompletionClient = new CourseCompletionClient(null) as jest.Mocked<CourseCompletionClient>
+  const courseCompletionClient = new CourseCompletionClient(
+    createMock<AuthenticationClient>(),
+  ) as jest.Mocked<CourseCompletionClient>
   let courseCompletionService: CourseCompletionService
 
   beforeEach(() => {

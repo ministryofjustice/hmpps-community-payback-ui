@@ -1,3 +1,5 @@
+import { createMock } from '@golevelup/ts-jest'
+import type { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import ReferenceDataClient from '../data/referenceDataClient'
 import { ProjectTypesDto } from '../@types/shared'
 import adjustmentReasonFactory from '../testutils/factories/adjustmentReasonFactory'
@@ -9,8 +11,9 @@ import ReferenceDataService from './referenceDataService'
 jest.mock('../data/referenceDataClient')
 
 describe('ReferenceDataService', () => {
-  // strictNullChecks-todo -- From initial strictNullChecks audit
-  const referenceDataClient = new ReferenceDataClient(null) as jest.Mocked<ReferenceDataClient>
+  const referenceDataClient = new ReferenceDataClient(
+    createMock<AuthenticationClient>(),
+  ) as jest.Mocked<ReferenceDataClient>
   let referenceDataService: ReferenceDataService
 
   beforeEach(() => {

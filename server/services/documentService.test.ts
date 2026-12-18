@@ -1,3 +1,5 @@
+import { createMock } from '@golevelup/ts-jest'
+import type { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import { Readable } from 'stream'
 import DocumentClient from '../data/documentClient'
 import DocumentService from './documentService'
@@ -5,8 +7,7 @@ import DocumentService from './documentService'
 jest.mock('../data/documentClient')
 
 describe('DocumentService', () => {
-  // strictNullChecks-todo -- From initial strictNullChecks audit
-  const documentClient = new DocumentClient(null) as jest.Mocked<DocumentClient>
+  const documentClient = new DocumentClient(createMock<AuthenticationClient>()) as jest.Mocked<DocumentClient>
   let documentService: DocumentService
 
   beforeEach(() => {

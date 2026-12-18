@@ -1,3 +1,4 @@
+import type { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import { createMock } from '@golevelup/ts-jest'
 import OffenderClient from '../data/offenderClient'
 import OffenderService from './offenderService'
@@ -10,8 +11,7 @@ import createAdjustmentFactory from '../testutils/factories/createAdjustmentFact
 jest.mock('../data/offenderClient')
 
 describe('OffenderService', () => {
-  // strictNullChecks-todo -- From initial strictNullChecks audit
-  const offenderClient = new OffenderClient(null) as jest.Mocked<OffenderClient>
+  const offenderClient = new OffenderClient(createMock<AuthenticationClient>()) as jest.Mocked<OffenderClient>
   const referenceDataService = createMock<ReferenceDataService>()
   let offenderService: OffenderService
 

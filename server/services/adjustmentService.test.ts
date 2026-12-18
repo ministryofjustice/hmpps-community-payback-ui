@@ -1,3 +1,5 @@
+import { createMock } from '@golevelup/ts-jest'
+import type { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import { GetAdjustmentsRequest } from '../@types/user-defined'
 import AdjustmentClient from '../data/adjustmentClient'
 import pagedModelAdjustmentFactory from '../testutils/factories/pagedModelAdjustmentFactory'
@@ -7,8 +9,7 @@ import adjustmentFactory from '../testutils/factories/adjustmentFactory'
 jest.mock('../data/adjustmentClient')
 
 describe('AdjustmentService', () => {
-  // strictNullChecks-todo -- From initial strictNullChecks audit
-  const adjustmentClient = new AdjustmentClient(null) as jest.Mocked<AdjustmentClient>
+  const adjustmentClient = new AdjustmentClient(createMock<AuthenticationClient>()) as jest.Mocked<AdjustmentClient>
   let adjustmentService: AdjustmentService
 
   beforeEach(() => {
