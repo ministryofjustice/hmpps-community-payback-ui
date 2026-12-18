@@ -1057,8 +1057,7 @@ describe('ConfirmController', () => {
 
         it.each([false, undefined, null])(
           'sends the form value if the appointment value is not true',
-          // strictNullChecks-todo -- From initial strictNullChecks audit
-          async (appointmentIsSensitive?: boolean) => {
+          async (appointmentIsSensitive?: boolean | null) => {
             const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
 
             const appointment = appointmentFactory.build({ version: '1', sensitive: appointmentIsSensitive })
@@ -1562,38 +1561,40 @@ describe('ConfirmController', () => {
       })
 
       describe('bulk sensitive data', () => {
-        // strictNullChecks-todo -- From initial strictNullChecks audit
-        it.each([false, undefined, null, true])('uses appointment value', async (appointmentIsSensitive?: boolean) => {
-          const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
+        it.each([false, undefined, null, true])(
+          'uses appointment value',
+          async (appointmentIsSensitive?: boolean | null) => {
+            const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
 
-          const appointment = appointmentFactory.build({
-            version: appointmentVersion,
-            sensitive: appointmentIsSensitive,
-          })
-          const form = appointmentOutcomeFormFactory.build({
-            deliusVersion: formAppointmentVersion,
-            isSensitive: 'yes',
-            appointments: [{ id: 1, deliusVersion: formAppointmentVersion }],
-          })
+            const appointment = appointmentFactory.build({
+              version: appointmentVersion,
+              sensitive: appointmentIsSensitive,
+            })
+            const form = appointmentOutcomeFormFactory.build({
+              deliusVersion: formAppointmentVersion,
+              isSensitive: 'yes',
+              appointments: [{ id: 1, deliusVersion: formAppointmentVersion }],
+            })
 
-          appointmentService.getAppointment.mockResolvedValue(appointment)
-          appointmentFormService.getForm.mockResolvedValue(form)
+            appointmentService.getAppointment.mockResolvedValue(appointment)
+            appointmentFormService.getForm.mockResolvedValue(form)
 
-          const requestHandler = confirmController.submitUpdate()
-          await requestHandler(bulkRequest, response, next)
+            const requestHandler = confirmController.submitUpdate()
+            await requestHandler(bulkRequest, response, next)
 
-          expect(appointmentService.saveAppointments).toHaveBeenCalledWith(
-            projectCode,
-            {
-              updates: [
-                expect.objectContaining({
-                  sensitive: appointmentIsSensitive,
-                }),
-              ],
-            },
-            'user-name',
-          )
-        })
+            expect(appointmentService.saveAppointments).toHaveBeenCalledWith(
+              projectCode,
+              {
+                updates: [
+                  expect.objectContaining({
+                    sensitive: appointmentIsSensitive,
+                  }),
+                ],
+              },
+              'user-name',
+            )
+          },
+        )
       })
 
       it('should send appointment start and end times if undefined on form', async () => {

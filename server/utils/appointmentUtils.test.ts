@@ -68,8 +68,7 @@ describe('AppointmentUtils', () => {
 
     it.each([null, undefined])(
       'returns empty text if minutesCredited is null or undefined',
-      // strictNullChecks-todo -- From initial strictNullChecks audit
-      (minutesCredited?: number) => {
+      (minutesCredited?: number | null) => {
         const appointment = appointmentSummaryFactory.build({ minutesCredited })
         const result = AppointmentUtils.appointmentCard(appointment)
 
