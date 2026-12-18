@@ -5,8 +5,8 @@ import { createOffender } from '@ministryofjustice/hmpps-probation-integration-e
 import { createRequirementForEvent } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/requirement/create-requirement'
 import { createCommunityEvent } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/event/create-event'
 import { createUpwProject } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/upw/create-upw-project'
-import { allocateCurrentCaseToUpwProject } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/upw/allocate-current-case-to-upw-project'
 import { slow } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/common/common'
+import createUpwAppointment from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/upw/create-upw-appointment'
 import { Team } from '../../../fixtures/testOptions'
 import Project from '../../../delius/project'
 import PersonOnProbation from '../../../delius/personOnProbation'
@@ -41,12 +41,12 @@ const ordersRequiringSecondLength = new Set(['SA2020 Suspended Sentence Order'])
  * - an unpaid work project which allows the recording of appointments for any time and any day, starting from
  *  `schedule.sentenceDate` until `schedule.scheduleEndDate`
  *
- * - if `schedule.dateOfAppointmentToNotAttend` is populated, an automatically scheduled appointment for the person on
- *   probation for this date on the created project
+ * - if `schedule.dateOfAppointmentToNotAttend` is populated, an appointment for the person on probation for this date
+ *   on the created project, with a recorded outcome of unacceptable absence
  *
  * Adapted from https://github.com/ministryofjustice/hmpps-probation-integration-e2e-tests/blob/b57d23fe47128c622546a63abf17683414ab1be8/test-data-setup/create-case-with-unpaid-work-allocation/create-case-with-unpaid-work-allocation.spec.ts.
  */
-export async function createPersonOnProbationAndProject({
+export async function createPersonOnProbationAndProjectAndRecordNonCompliance({
   page,
   team,
   testCase,
@@ -109,24 +109,23 @@ export async function createPersonOnProbationAndProject({
     team,
   })
 
-  // If we want to be able to mark them as not attended, then we need an automatically-generated appointment and this
-  // means we need to create an allocation in Delius.
-  const DO_ALLOCATION = false // TODO: Allocation is not working; it submits a page that is, as far as I can tell, properly populated, but then upon submitting it gets a validation error. I need to investigate further.
-  if (DO_ALLOCATION && schedule.dateOfAppointmentToNotAttend) {
+  if (schedule.dateOfAppointmentToNotAttend) {
     await page.locator('a', { hasText: 'Personal Details' }).click()
 
-    await allocateCurrentCaseToUpwProject(page, {
+    // Adapted from our appointment.fixture.ts; I was having a lot of issues getting createUpwAppointment to work (when I
+    // use the page in Delius, selecting the project automatically populates start time / end time / availability but for
+    // some reason when Playwright selects it it's not happening, so I've just copied a known-good incantation)
+    await createUpwAppointment(page, {
       crn,
+      projectName: project.projectName,
+      date: dateFromPlainDate(schedule.dateOfAppointmentToNotAttend),
       providerName: team.provider,
       teamName: team.name,
-      projectName: project.projectName,
+      startTime: '0:00', // Arbitrary
+      endTime: '06:00', // Arbitrary
       ...getProjectType('individual'),
-
-      // These three together should give us an automatically scheduled appointment for
-      // dateOfAppointmentToNotAttend
-      day: dayNameForDate(schedule.dateOfAppointmentToNotAttend),
-      startDate: dateFromPlainDate(schedule.dateOfAppointmentToNotAttend),
-      frequency: 'Weekly',
+      allocation: `${dayNameForDate(schedule.dateOfAppointmentToNotAttend)}(00:00 - 23:59)`,
+      contactOutcome: 'Unacceptable Absence (CP Only)',
     })
   }
 
