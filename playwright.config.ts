@@ -73,7 +73,9 @@ export default defineConfig<TestOptions>({
       testMatch: /seed-data\/incentives-scheme\/incentives_scheme\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: 'https://community-payback-dev.hmpps.service.justice.gov.uk',
+        // Runs against a local UI (pointing at the dev API) because the Incentives Scheme details are only shown when
+        // INCENTIVES_SCHEME_ENABLED is true, which it isn't in the dev environment
+        baseURL: 'http://localhost:3000',
       },
       dependencies: ['setupDev'],
     },
