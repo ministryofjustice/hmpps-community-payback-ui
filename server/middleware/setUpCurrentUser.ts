@@ -24,7 +24,6 @@ export default function setUpCurrentUser() {
       res.locals.user = {
         ...res.locals.user,
         userId,
-        // strictNullChecks-todo -- From initial strictNullChecks audit
         name,
         displayName: convertToTitleCase(name),
         userRoles: roles.map(role => role.substring(role.indexOf('_') + 1)),
@@ -32,8 +31,7 @@ export default function setUpCurrentUser() {
       }
 
       if (res.locals.user.authSource === 'nomis') {
-        // strictNullChecks-todo -- From initial strictNullChecks audit
-        res.locals.user.staffId = parseInt(userId, 10) || undefined
+        res.locals.user.staffId = userId !== undefined ? parseInt(userId, 10) : undefined
       }
 
       next()
