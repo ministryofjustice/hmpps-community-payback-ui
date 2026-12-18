@@ -7,7 +7,10 @@
 {% block formHeader %}{% endblock %}
 
 {% block formContent %}
+
   <h2 class="govuk-heading-m">Log start and end time</h2>
+
+  <p class="govuk-body">Record the actual arrival and departure times. They cannot be the same.</p>
 
   {{ govukInput({
     name: "startTime",
@@ -17,6 +20,7 @@
       text: "Start time",
       classes: "govuk-label--s"
     },
+    hint: { text: "For example, 09:00 or 17:30" },
     classes: "govuk-input--width-3",
     errorMessage: errors.startTime
   }) }}
@@ -29,8 +33,10 @@
       text: "End time",
       classes: "govuk-label--s"
     },
+    hint: { text: "For example, 09:00 or 17:30" },
     classes: "govuk-input--width-3",
     errorMessage: errors.endTime
   }) }}
+
 
 {% endblock %}

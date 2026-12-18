@@ -7,9 +7,12 @@
   <div class="{{'govuk-form-group govuk-form-group--error' if hasErrors else 'govuk-form-group'}}">
     <fieldset class="govuk-fieldset" role="group" {% if hasErrors %}aria-describedby="start-and-end-time-errors"{% endif %}>
       <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
-        <h2 class="govuk-fieldset__heading">
+        <h2 class="govuk-fieldset__heading govuk-!-margin-bottom-3">
           {{ titleText }}
         </h2>
+        <div class="govuk-hint  govuk-!-margin-bottom-0">
+          For example, 09:00 or 17:30
+        </div>
       </legend>
       {% if hasErrors %}
         <p id="start-and-end-time-errors">
