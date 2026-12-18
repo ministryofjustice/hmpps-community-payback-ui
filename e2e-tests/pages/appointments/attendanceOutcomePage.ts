@@ -20,7 +20,7 @@ export default class AttendanceOutcomePage extends AppointmentFormPage {
     this.attendedCompliedOutcomeLocator = page.getByLabel('Attended \u2013 complied')
     this.attendedEnforceableOutcomeLocator = page.getByLabel('Attended \u2013 failed to comply')
     this.notAttendedNotEnforcementOutcomeLocator = page.getByLabel('Rescheduled \u2013 service request')
-    this.notesFieldLocator = page.getByLabel('Notes', { exact: true })
+    this.notesFieldLocator = page.getByLabel('Notes (optional)')
     this.isSensitiveOptionLocator = page.getByLabel('These notes contain sensitive information (optional)')
   }
 
