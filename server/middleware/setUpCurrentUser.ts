@@ -26,7 +26,6 @@ export default function setUpCurrentUser() {
         userId,
         // strictNullChecks-todo -- From initial strictNullChecks audit
         name,
-        // strictNullChecks-todo -- From initial strictNullChecks audit
         displayName: convertToTitleCase(name),
         userRoles: roles.map(role => role.substring(role.indexOf('_') + 1)),
         userUuid,
