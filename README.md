@@ -141,6 +141,25 @@ However, if you want to run them locally then you just need to add an environmen
 You can find a set of yaml files to use here in the [seed_data](seed_data) folder.
 It is important that you add the variable in the template file NOT the actual `.e2e.env`, as this is regenerated on every test run.
 
+## Outage banner
+
+A banner can be shown under the header on every page to warn users about planned maintenance. It is controlled with environment variables:
+
+| Variable | Value |
+|---|---|
+| `OUTAGE_BANNER_START` | Start of the outage as a local ISO datetime, e.g. `2027-01-09T18:00` |
+| `OUTAGE_BANNER_END` | End of the outage as a local ISO datetime, e.g. `2027-01-09T21:00` |
+
+Both must be set for the banner to show. It stays up until the variables are cleared.
+
+Set these in `helm_deploy/values-<env>.yaml` and deploy, or in an emergency:
+
+```bash
+kubectl -n <namespace> set env deployment/hmpps-community-payback-ui OUTAGE_BANNER_START=2027-01-09T18:00 OUTAGE_BANNER_END=2027-01-09T21:00
+```
+
+This restarts the pods. Set `OUTAGE_BANNER_START= OUTAGE_BANNER_END=` to remove the banner.
+
 ## Managing dependencies
 
 Pre and post install scripts are disabled by default with npm 12 and above to help mitigate supply-chain attacks using this vector.

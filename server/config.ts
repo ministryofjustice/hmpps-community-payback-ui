@@ -121,6 +121,10 @@ export default {
   environmentName: get('ENVIRONMENT_NAME', ''),
   requiredRole: 'CP_RECORD_PROGRESS',
   individualPlacementsOverdueDays: Number(get('INDIVIDUAL_PLACEMENTS_OVERDUE_DAYS', 45)),
+  outageBanner: {
+    start: get('OUTAGE_BANNER_START', ''),
+    end: get('OUTAGE_BANNER_END', ''),
+  },
   featureFlags: {
     findAPersonEnabled: get('FIND_A_PERSON_ENABLED', 'false') === 'true',
     travelTimeEnabled: get('TRAVEL_TIME_ENABLED', 'false') === 'true',

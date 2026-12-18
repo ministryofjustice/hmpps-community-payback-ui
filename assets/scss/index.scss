@@ -15,6 +15,7 @@ $govuk-page-width: $moj-page-width;
 @import './components/calculation-panel';
 @import './components/card';
 @import './components/metadata';
+@import './components/outage-banner';
 @import './pages/dashboard-index';
 @import './pages/course-completions-confirm';
 @import './pages/adjust-hours-confirm';
