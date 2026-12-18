@@ -20,7 +20,7 @@ export default class RecordActivityPage extends AppointmentFormPage {
     this.startTimeFieldLocator = page.getByLabel('Start time')
     this.endTimeFieldLocator = page.getByLabel('End time')
     this.attendedCompliedOutcomeLocator = page.getByLabel('Attended \u2013 complied')
-    this.notesFieldLocator = page.getByLabel('Notes')
+    this.notesFieldLocator = page.getByLabel('Notes (optional)', { exact: true })
   }
 
   async enterStartAndEndTime(availability: Pick<ProjectAvailability, 'startTime' | 'endTime'>) {
