@@ -3,18 +3,75 @@ import path from 'path'
 import test from '../../../fixtures/test'
 import FindAPersonPage from '../../../pages/findAPersonPage'
 import signIn from '../../../steps/signIn'
-import { testCases } from './test_cases'
+import { IncentivesSchemeTestCaseExpectedResult, testCases } from './test_cases'
 import { calculateScheduleForTestCase } from './scheduling'
 import {
   addTimeTransferredFromAnotherProviderAdjustment,
   createAppointmentAndRecordOutcome,
   createPersonOnProbationAndProjectAndRecordNonCompliance,
-  verifyExpectedResult,
+  getActualResult,
+  IncentivesSchemeActualResult,
 } from './steps'
 
 const seedIncentivesSchemeTestCases = process.env.SEED_INCENTIVES_SCHEME_TEST_CASES === 'true'
 
 const outputFile = path.join(__dirname, '../../../test_results/incentives_scheme.csv')
+
+const csvRow = (fields: (string | number | boolean)[]) =>
+  `${fields.map(field => (/[",\n]/.test(String(field)) ? `"${String(field).replace(/"/g, '""')}"` : field)).join(',')}\n`
+
+const yesNo = (value: boolean) => (value ? 'Yes' : 'No')
+
+const hours = (duration: Temporal.Duration) => duration.total({ unit: 'hours' })
+
+const expectedResultHeaders = [
+  'Expected: Eligible requirement',
+  'Expected: Qualifying hours',
+  'Expected: Maximum discount',
+  'Expected: Earning',
+  'Expected: Current credit',
+  'Expected: Final adjustment',
+]
+
+const expectedResultFields = (expectedResult: IncentivesSchemeTestCaseExpectedResult) => {
+  if (!expectedResult.eligibleRequirement) {
+    return [yesNo(false), 'N/A', 'N/A', 'N/A', 'N/A', 'N/A']
+  }
+  return [
+    yesNo(true),
+    expectedResult.qualifyingHours,
+    expectedResult.maximumDiscountHours,
+    yesNo(expectedResult.earning),
+    expectedResult.currentCreditHours,
+    expectedResult.finalAdjustmentHours ?? 'N/A',
+  ]
+}
+
+const actualResultHeaders = [
+  'Actual: Status',
+  'Actual: Current discount (hours)',
+  'Actual: Projected discount (hours)',
+  'Actual: Qualifying threshold (hours)',
+  'Actual: Qualifying time worked (hours)',
+  'Actual: Total requirement (hours)',
+  'Actual: Total time worked (hours)',
+  'Actual: Discount percentage',
+  'Actual: Maximum discount percentage',
+  'Actual: Qualifying threshold percentage',
+]
+
+const actualResultFields = (actualResult: IncentivesSchemeActualResult) => [
+  actualResult.status,
+  hours(actualResult.currentDiscount),
+  hours(actualResult.projectedDiscount),
+  hours(actualResult.qualifyingThreshold),
+  hours(actualResult.qualifyingTimeWorked),
+  hours(actualResult.totalRequirement),
+  hours(actualResult.totalTimeWorked),
+  actualResult.discountPercentage,
+  actualResult.maximumDiscountPercentage,
+  actualResult.qualifyingThresholdPercentage,
+]
 
 if (seedIncentivesSchemeTestCases) {
   if (!fs.existsSync(path.dirname(outputFile))) {
@@ -22,7 +79,18 @@ if (seedIncentivesSchemeTestCases) {
   }
   fs.writeFileSync(
     outputFile,
-    'Spreadsheet row,CRN,Name,Sentence date,Sentence date adjusted?,Project name,Project code,Rationale\n',
+    csvRow([
+      'Spreadsheet row',
+      'CRN',
+      'Name',
+      'Sentence date',
+      'Sentence date adjusted?',
+      'Project name',
+      'Project code',
+      ...expectedResultHeaders,
+      ...actualResultHeaders,
+      'Rationale',
+    ]),
   )
 
   test.describe('Seed Incentives Scheme test cases', async () => {
@@ -79,11 +147,23 @@ if (seedIncentivesSchemeTestCases) {
           }
 
           // TODO: Make it so that you can choose whether to seed or just test
-          await verifyExpectedResult({ page, personOnProbation, expectedResult: testCase.expectedResult })
+          const actualResult = await getActualResult({ page, personOnProbation })
+          test.info().annotations.push({ type: 'Actual result', description: JSON.stringify(actualResult, null, 2) })
 
           fs.appendFileSync(
             outputFile,
-            `${testCase.spreadsheetRowNumber},${personOnProbation.crn},${personOnProbation.getFullName()},${schedule.sentenceDate},${schedule.sentenceDateWasAdjusted},${project.name},${project.code},${testCase.expectedResult.rationale}\n`,
+            csvRow([
+              testCase.spreadsheetRowNumber,
+              personOnProbation.crn,
+              personOnProbation.getFullName(),
+              schedule.sentenceDate.toString(),
+              schedule.sentenceDateWasAdjusted,
+              project.name,
+              project.code,
+              ...expectedResultFields(testCase.expectedResult),
+              ...actualResultFields(actualResult),
+              testCase.expectedResult.rationale,
+            ]),
           )
         },
       )

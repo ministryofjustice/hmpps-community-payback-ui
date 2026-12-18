@@ -1,4 +1,4 @@
-import { Page, test } from '@playwright/test'
+import { Page } from '@playwright/test'
 import { login as loginDelius } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/login'
 import { deliusPerson } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/utils/person'
 import { createOffender } from '@ministryofjustice/hmpps-probation-integration-e2e-tests/steps/delius/offender/create-offender'
@@ -23,7 +23,7 @@ import completeChooseSupervisor from '../../../steps/completeChooseSupervisor'
 import completeChooseProject from '../../../steps/completeChooseProject'
 import completeCompliance from '../../../steps/completeCompliance'
 import getProjectType from '../../../delius/projectType'
-import { IncentivesSchemeTestCase, IncentivesSchemeTestCaseExpectedResult } from './test_cases'
+import { IncentivesSchemeTestCase } from './test_cases'
 import { AdjustmentToRecord, AppointmentToRecord, IncentivesSchemeTestCaseSchedule } from './scheduling'
 
 /**
@@ -255,32 +255,109 @@ export async function addTimeTransferredFromAnotherProviderAdjustment({
 }
 
 /**
- * Uses our service to check that the Incentives Scheme details shown for the person on probation match
- * `expectedResult`.
+ * The Incentives Scheme details that our service displays for a person on probation.
+ *
+ * Example of the summary list these are read from:
+ *
+ * ```
+ * Current discount                 0 minutes
+ * Projected discount               0 minutes
+ * Qualifying threshold             25 hours
+ * Qualifying time worked           0 minutes
+ * Status                           INELIGIBLE
+ * Total requirement                100 hours
+ * Total time worked                0 minutes
+ * Discount percentage              50%
+ * Maximum discount percentage      25%
+ * Qualifying threshold percentage  25%
+ * ```
+ */
+export type IncentivesSchemeActualResult = {
+  currentDiscount: Temporal.Duration
+  projectedDiscount: Temporal.Duration
+  qualifyingThreshold: Temporal.Duration
+  qualifyingTimeWorked: Temporal.Duration
+  status: string
+  totalRequirement: Temporal.Duration
+  totalTimeWorked: Temporal.Duration
+  discountPercentage: string
+  maximumDiscountPercentage: string
+  qualifyingThresholdPercentage: string
+}
+
+/**
+ * Uses our service to fetch the Incentives Scheme details displayed for the person on probation.
  *
  * Precondition: You must be on the `PersonAppointmentsPage`.
  */
-export async function verifyExpectedResult({
+export async function getActualResult({
   page,
   personOnProbation,
-  expectedResult,
 }: {
   page: Page
   personOnProbation: PersonOnProbation
-  expectedResult: IncentivesSchemeTestCaseExpectedResult
-}) {
+}): Promise<IncentivesSchemeActualResult> {
   // Precondition
   const personAppointmentsPage = new PersonAppointmentsPage(page, personOnProbation.getFullName())
   await personAppointmentsPage.expect.toBeOnThePage()
 
-  const incentivesSchemeDetails = await personAppointmentsPage.getIncentivesSchemeDetails()
-  test.info().annotations.push({
-    type: 'Incentives Scheme details',
-    description: JSON.stringify(incentivesSchemeDetails, null, 2),
-  })
+  const details = await personAppointmentsPage.getIncentivesSchemeDetails()
 
-  // TODO: map `expectedResult` onto `incentivesSchemeDetails` and assert
-  test.info().annotations.push({ type: 'Expected result', description: JSON.stringify(expectedResult, null, 2) })
+  const value = (label: string) => {
+    const result = details[label]
+    if (result === undefined) {
+      throw new Error(`Incentives Scheme details has no row "${label}"`)
+    }
+    return result
+  }
+
+  const durationValue = (label: string) => durationFromHumanReadable(value(label))
+
+  return {
+    currentDiscount: durationValue('Current discount'),
+    projectedDiscount: durationValue('Projected discount'),
+    qualifyingThreshold: durationValue('Qualifying threshold'),
+    qualifyingTimeWorked: durationValue('Qualifying time worked'),
+    status: value('Status'),
+    totalRequirement: durationValue('Total requirement'),
+    totalTimeWorked: durationValue('Total time worked'),
+    discountPercentage: value('Discount percentage'),
+    maximumDiscountPercentage: value('Maximum discount percentage'),
+    qualifyingThresholdPercentage: value('Qualifying threshold percentage'),
+  }
+}
+
+/**
+ * Parses a duration formatted by the server's `DateTimeFormats.durationToHumanReadable` (e.g. "12 hours 30 minutes",
+ * "1 hour", "0 minutes") back into a `Temporal.Duration`.
+ */
+export function durationFromHumanReadable(text: string): Temporal.Duration {
+  const units = {
+    hour: 'hours',
+    minute: 'minutes',
+    second: 'seconds',
+    millisecond: 'milliseconds',
+    microsecond: 'microseconds',
+    nanosecond: 'nanoseconds',
+  } as const
+
+  const tokens = text.trim().split(/\s+/)
+  if (tokens.length === 0 || tokens.length % 2 !== 0) {
+    throw new Error(`Unable to parse duration "${text}"`)
+  }
+
+  const durationLike: Partial<Record<(typeof units)[keyof typeof units], number>> = {}
+
+  for (let i = 0; i < tokens.length; i += 2) {
+    const [valueText, unitText] = [tokens[i], tokens[i + 1]]
+    const unit = units[unitText.replace(/s$/, '') as keyof typeof units]
+    if (!/^\d+$/.test(valueText) || unit === undefined || durationLike[unit] !== undefined) {
+      throw new Error(`Unable to parse duration "${text}"`)
+    }
+    durationLike[unit] = Number(valueText)
+  }
+
+  return Temporal.Duration.from(durationLike)
 }
 
 /**
