@@ -13,6 +13,7 @@ import GovUkRadioGroup from '../forms/GovUkRadioGroup'
 import { paginationComponentParams } from './paginationUtils'
 import GovUKComponentUtils from './govUkComponentUtils'
 import CourseCompletionUtils from './courseCompletionUtils'
+import { outageBannerText } from './outageBannerUtils'
 
 export default function nunjucksSetup(app: express.Express): void {
   app.set('view engine', 'njk')
@@ -24,6 +25,7 @@ export default function nunjucksSetup(app: express.Express): void {
   app.locals.supportEmailAddress = config.supportEmailAddress
   app.locals.productGuidanceUrl = config.productGuidanceUrl
   app.locals.applicationInsightsConnectionString = process.env.APPLICATIONINSIGHTS_CONNECTION_STRING || undefined
+  app.locals.outageBannerText = outageBannerText(config.outageBanner)
   let assetManifest: Record<string, string> = {}
 
   try {
