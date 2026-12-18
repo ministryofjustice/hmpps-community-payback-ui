@@ -18,13 +18,6 @@
 {% if isSensitiveItem | length %}
   {{ govukCheckboxes({
     name: 'isSensitive',
-    fieldset: {
-      legend: {
-        text: 'Do these notes include sensitive information?',
-        classes: 'govuk-fieldset__legend--s',
-        isPageHeading: false
-      }
-    },
     items: isSensitiveItem
   }) }}
 {% else %}
