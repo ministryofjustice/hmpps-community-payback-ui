@@ -118,9 +118,10 @@ export default class CourseCompletionsController {
         response: res,
       })
 
-      const validationErrors = page.validationErrors()
+      const validationResult = page.validate()
 
-      if (Object.keys(validationErrors).length !== 0) {
+      if (validationResult.hasErrors === true) {
+        const validationErrors = validationResult.errors
         const errorSummary = Object.keys(validationErrors).map(k => ({
           // strictNullChecks-todo -- From initial strictNullChecks audit
           text: validationErrors[k as keyof CourseCompletionPageInput].text,
@@ -151,8 +152,7 @@ export default class CourseCompletionsController {
 
       const courseCompletions = await this.courseCompletionService.searchCourseCompletions({
         username: res.locals.user.username,
-        // strictNullChecks-todo -- From initial strictNullChecks audit
-        providerCode,
+        providerCode: validationResult.data.provider,
         pduId,
         page: pageNumber,
         sort,

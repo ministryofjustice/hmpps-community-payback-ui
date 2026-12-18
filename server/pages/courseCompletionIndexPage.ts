@@ -1,5 +1,10 @@
 import { EteCourseCompletionEventDto } from '../@types/shared'
-import { CourseCompletionSortField, SortDirection, TableCell, ValidationErrors } from '../@types/user-defined'
+import {
+  CourseCompletionSortField,
+  SortDirection,
+  TableCell,
+  ValidatedDataOrValidationErrors,
+} from '../@types/user-defined'
 import paths from '../paths'
 import CourseCompletionUtils from '../utils/courseCompletionUtils'
 import DateTimeFormats from '../utils/dateTimeUtils'
@@ -19,14 +24,12 @@ export default class CourseCompletionIndexPage {
     this.query = query
   }
 
-  validationErrors() {
-    const errors: ValidationErrors<CourseCompletionPageInput> = {}
-
+  validate(): ValidatedDataOrValidationErrors<CourseCompletionPageInput, { provider: string }> {
     if (!this.query.provider) {
-      errors.provider = { text: 'Select a region' }
+      return { hasErrors: true, errors: { provider: { text: 'Select a region' } } }
     }
 
-    return errors
+    return { hasErrors: false, data: { provider: this.query.provider } }
   }
 
   courseCompletionTableHeaders(

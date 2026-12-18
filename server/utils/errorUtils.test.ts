@@ -16,6 +16,7 @@ import { ApiResponseIssue, ErrorResponse } from '../@types/shared'
 import errorResponseFactory from '../testutils/factories/errorResponseFactory'
 import config from '../config'
 import type { Request, Response } from 'express'
+import { ValidationErrors } from '../@types/user-defined'
 
 describe('errorUtils', () => {
   describe('generateErrorSummary', () => {
@@ -42,6 +43,25 @@ describe('errorUtils', () => {
           href: '#inputField',
           attributes: {
             'data-cy-error-inputField': 'Provide an answer',
+          },
+        },
+      ])
+    })
+
+    it('skips keys whose value is undefined', () => {
+      const validationErrors: ValidationErrors<{ field1: unknown; field2: unknown }> = {
+        field1: {
+          text: 'Select an answer',
+        },
+        field2: undefined,
+      }
+
+      expect(generateErrorSummary(validationErrors)).toEqual([
+        {
+          text: 'Select an answer',
+          href: '#field1',
+          attributes: {
+            'data-cy-error-field1': 'Select an answer',
           },
         },
       ])
