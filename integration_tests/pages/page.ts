@@ -77,8 +77,14 @@ export default abstract class Page {
     this.shouldHaveErrorPageTitle()
   }
 
+  private static readonly errorPageTitlePattern = /^Error: /
+
   shouldHaveErrorPageTitle() {
-    cy.title().should('match', /^Error: /)
+    cy.title().should('match', Page.errorPageTitlePattern)
+  }
+
+  shouldNotHaveErrorPageTitle() {
+    cy.title().should('not.match', Page.errorPageTitlePattern)
   }
 
   shouldShowWarnings(messages: Array<string>): void {
