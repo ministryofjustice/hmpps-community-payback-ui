@@ -112,6 +112,7 @@ export default class ViewAppointmentsPage extends Page {
   shouldShowIncentivesSchemeData(details: IncentivesSchemeDetails, metadata: IncentivesSchemeMetadata) {
     const expectedRowValues = [
       ['Current discount', DateTimeFormats.isoDurationToHumanReadable(details.currentDiscount)],
+      ['Maximum discount', DateTimeFormats.isoDurationToHumanReadable(details.maximumDiscount)],
       ['Projected discount', DateTimeFormats.isoDurationToHumanReadable(details.projectedDiscount)],
       ['Qualifying threshold', DateTimeFormats.isoDurationToHumanReadable(details.qualifyingThreshold)],
       ['Qualifying time worked', DateTimeFormats.isoDurationToHumanReadable(details.qualifyingTimeWorked)],

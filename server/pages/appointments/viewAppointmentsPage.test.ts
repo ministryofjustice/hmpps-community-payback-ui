@@ -426,6 +426,7 @@ describe('ViewAppointmentsPage', () => {
     it('returns the correct arguments', () => {
       const details = incentivesSchemeDetailsFactory.build({
         currentDiscount: 'PT20M',
+        maximumDiscount: 'PT7H30M',
         projectedDiscount: 'PT5H10M',
         qualifyingTimeWorked: 'PT2H3M',
         qualifyingThreshold: 'PT1H',
@@ -444,6 +445,10 @@ describe('ViewAppointmentsPage', () => {
           {
             key: { text: 'Current discount' },
             value: { text: '20 minutes' },
+          },
+          {
+            key: { text: 'Maximum discount' },
+            value: { text: '7 hours 30 minutes' },
           },
           {
             key: { text: 'Projected discount' },
