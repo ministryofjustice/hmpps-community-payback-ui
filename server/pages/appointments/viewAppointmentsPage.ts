@@ -217,6 +217,10 @@ export class ViewAppointmentsPage {
           value: { text: DateTimeFormats.isoDurationToHumanReadable(details.currentDiscount) },
         },
         {
+          key: { text: 'Maximum discount' },
+          value: { text: DateTimeFormats.isoDurationToHumanReadable(details.maximumDiscount) },
+        },
+        {
           key: { text: 'Projected discount' },
           value: { text: DateTimeFormats.isoDurationToHumanReadable(details.projectedDiscount) },
         },
