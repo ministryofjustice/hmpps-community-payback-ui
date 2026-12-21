@@ -4,6 +4,7 @@
 /* eslint-disable */
 export type IncentivesSchemeDetails = {
     currentDiscount: string;
+    maximumDiscount: string;
     projectedDiscount: string;
     qualifyingThreshold: string;
     qualifyingTimeWorked: string;
