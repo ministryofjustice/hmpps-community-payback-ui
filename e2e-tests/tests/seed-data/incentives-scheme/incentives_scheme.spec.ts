@@ -19,10 +19,7 @@ if (seedIncentivesSchemeTestCases) {
   if (!fs.existsSync(path.dirname(outputFile))) {
     fs.mkdirSync(path.dirname(outputFile), { recursive: true })
   }
-  fs.writeFileSync(
-    outputFile,
-    'Spreadsheet row,CRN,Name,Sentence date,Sentence date adjusted?,Project name,Project code,Rationale\n',
-  )
+  fs.writeFileSync(outputFile, 'Spreadsheet row,CRN,Name,Sentence date,Project name,Project code,Rationale\n')
 
   test.describe('Seed Incentives Scheme test cases', async () => {
     for (const testCase of testCases) {
@@ -79,7 +76,7 @@ if (seedIncentivesSchemeTestCases) {
 
           fs.appendFileSync(
             outputFile,
-            `${testCase.spreadsheetRowNumber},${personOnProbation.crn},${personOnProbation.getFullName()},${schedule.sentenceDate},${schedule.sentenceDateWasAdjusted},${project.name},${project.code},${testCase.rationale}\n`,
+            `${testCase.spreadsheetRowNumber},${personOnProbation.crn},${personOnProbation.getFullName()},${schedule.sentenceDate},${project.name},${project.code},${testCase.rationale}\n`,
           )
         },
       )
