@@ -1,9 +1,7 @@
-import fs from 'fs'
 import path from 'path'
 import test from '../../../fixtures/test'
 import FindAPersonPage from '../../../pages/findAPersonPage'
 import signIn from '../../../steps/signIn'
-import { csvRow } from '../../../utils/csv'
 import { testCases } from './test_cases'
 import { calculateScheduleForTestCase } from './scheduling'
 import {
@@ -11,19 +9,14 @@ import {
   createAppointmentAndRecordOutcome,
   createPersonOnProbationAndProjectAndRecordNonCompliance,
 } from './steps'
+import { appendOutputFileRow, writeOutputFileHeader } from './csv'
 
 const seedIncentivesSchemeTestCases = process.env.SEED_INCENTIVES_SCHEME_TEST_CASES === 'true'
 
 const outputFile = path.join(__dirname, '../../../test_results/incentives_scheme.csv')
 
 if (seedIncentivesSchemeTestCases) {
-  if (!fs.existsSync(path.dirname(outputFile))) {
-    fs.mkdirSync(path.dirname(outputFile), { recursive: true })
-  }
-  fs.writeFileSync(
-    outputFile,
-    csvRow(['Spreadsheet row', 'CRN', 'Name', 'Sentence date', 'Project name', 'Project code', 'Rationale']),
-  )
+  writeOutputFileHeader(outputFile)
 
   test.describe('Seed Incentives Scheme test cases', async () => {
     for (const testCase of testCases) {
@@ -78,18 +71,7 @@ if (seedIncentivesSchemeTestCases) {
             })
           }
 
-          fs.appendFileSync(
-            outputFile,
-            csvRow([
-              testCase.spreadsheetRowNumber,
-              personOnProbation.crn,
-              personOnProbation.getFullName(),
-              schedule.sentenceDate.toString(),
-              project.name,
-              project.code,
-              testCase.rationale,
-            ]),
-          )
+          appendOutputFileRow(outputFile, { testCase, personOnProbation, schedule, project })
         },
       )
     }
