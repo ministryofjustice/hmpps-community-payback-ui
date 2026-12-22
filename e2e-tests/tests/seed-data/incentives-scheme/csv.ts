@@ -42,7 +42,7 @@ export function appendOutputFileRow(
       schedule.sentenceDate.toString(),
       project.name,
       project.code,
-      testCase.rationale,
+      testCase.expectedResult.rationale,
     ]),
   )
 }
