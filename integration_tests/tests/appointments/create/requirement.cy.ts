@@ -54,6 +54,32 @@ context('Create session appointment - requirement', () => {
     cy.task('stubSearchPerson', probationSearchResponse)
   })
 
+  it('shows search results when searching with a search term', () => {
+    // Given I am on the find a person page
+    const findAPersonPage = FindAPersonPage.visitForSession(session)
+
+    // When I search for a person
+    findAPersonPage.personSearchComponent.enterSearchTerm('crn')
+    findAPersonPage.personSearchComponent.submitSearch()
+
+    // Then I see the search results
+    findAPersonPage.personSearchComponent.shouldShowResult(crn)
+
+    // And the page title should not indicate an error
+    findAPersonPage.shouldNotHaveErrorPageTitle()
+  })
+
+  it('shows an error page title when searching without a search term', () => {
+    // Given I am on the find a person page
+    const findAPersonPage = FindAPersonPage.visitForSession(session)
+
+    // When I search without entering a search term
+    findAPersonPage.personSearchComponent.submitSearch()
+
+    // Then the page title should indicate an error
+    findAPersonPage.shouldHaveErrorPageTitle()
+  })
+
   it('validates a requirement is selected', () => {
     // Given a person on probation has multiple requirements
     const upwDetails = unpaidWorkDetailsFactory.build()
@@ -363,6 +389,32 @@ context('Create project appointment - requirement', () => {
 
     cy.task('stubSearchPerson', probationSearchResponse)
     cy.task('stubFindProject', { project })
+  })
+
+  it('shows search results when searching with a search term', () => {
+    // Given I am on the find a person page
+    const findAPersonPage = FindAPersonPage.visitForProject(project)
+
+    // When I search for a person
+    findAPersonPage.personSearchComponent.enterSearchTerm('crn')
+    findAPersonPage.personSearchComponent.submitSearch()
+
+    // Then I see the search results
+    findAPersonPage.personSearchComponent.shouldShowResult(crn)
+
+    // And the page title should not indicate an error
+    findAPersonPage.shouldNotHaveErrorPageTitle()
+  })
+
+  it('shows an error page title when searching without a search term', () => {
+    // Given I am on the find a person page
+    const findAPersonPage = FindAPersonPage.visitForProject(project)
+
+    // When I search without entering a search term
+    findAPersonPage.personSearchComponent.submitSearch()
+
+    // Then the page title should indicate an error
+    findAPersonPage.shouldHaveErrorPageTitle()
   })
 
   it('validates a requirement is selected', () => {

@@ -20,6 +20,17 @@
 //    And the offender has no requirement
 //    Then I see the no requirement page
 
+//  Scenario: Searching with a search term
+//    Given I am on the form page
+//    When I search for a person
+//    Then I see the search results
+//    And the page title should not indicate an error
+
+//  Scenario: Submitting the form without a search term
+//    Given I am on the form page
+//    When I search without entering a search term
+//    Then the page title should indicate an error
+
 //  Scenario: Navigating back
 //    Given I am on the form page
 //    When I click back
@@ -150,6 +161,34 @@ context('Crn Page', () => {
 
     // Then I see the no requirement page
     Page.verifyOnPage(NoRequirementsPage, new Offender(offenderWithNoRequirements).name)
+  })
+
+  // Scenario: Searching with a search term
+  it('shows search results when searching with a search term', () => {
+    //  Given I am on the form page
+    const page = CrnPage.visit(courseCompletion, '12')
+
+    //  When I search for a person
+    page.personSearchComponent.enterSearchTerm(offender.crn)
+    page.personSearchComponent.submitSearch()
+
+    // Then I see the search results
+    page.personSearchComponent.shouldShowResult(offender.crn)
+
+    // And the page title should not indicate an error
+    page.shouldNotHaveErrorPageTitle()
+  })
+
+  // Scenario: Submitting the form without a search term
+  it('shows an error page title when searching without a search term', () => {
+    //  Given I am on the form page
+    const page = CrnPage.visit(courseCompletion, '12')
+
+    //  When I search without entering a search term
+    page.personSearchComponent.submitSearch()
+
+    // Then the page title should indicate an error
+    page.shouldHaveErrorPageTitle()
   })
 
   // Scenario: Navigating back

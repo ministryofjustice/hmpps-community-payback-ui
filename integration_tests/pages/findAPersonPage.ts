@@ -11,6 +11,10 @@ export default class FindAPersonPage extends Page {
     super('Find a person with a community payback requirement')
   }
 
+  static visit(): FindAPersonPage {
+    return this.visitAndCheck(paths.people.find({}))
+  }
+
   static visitForSession(session: Session): FindAPersonPage {
     return this.visitAndCheck(
       paths.sessions.create.findAPerson({ projectCode: session.projectCode, date: session.date }),

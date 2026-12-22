@@ -5,6 +5,10 @@
 {% extends "./layout.njk" %}
 
 {% set pageTitle = 'Match with CRN' %}
+{# This is a bit hacky — probation-search-frontend doesn't document the shape of searchResults, which it treats as an
+opaque value to be passed to the caseSearch component. But we need to know whether there was an error in order to set
+the page title correctly. #}
+{% set forceErrorInTitle = searchResults.errorMessage is defined %}
 {% set showOffender = false %}
 
 {% block beforeForm %}
