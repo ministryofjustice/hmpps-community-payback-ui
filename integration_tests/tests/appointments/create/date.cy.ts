@@ -8,6 +8,12 @@
 //    When I submit the form with no date
 //    Then I see the same page with errors
 
+// Scenario: Entering a future date on the 'date' page yields an error
+//    Given I am on the 'date' page for a new appointment
+//    And I enter a future date
+//    When I submit the form with no date
+//    Then I see the same page with errors
+
 // Scenario: can complete the form and navigate to the next page
 //    Given I am on the 'date' page for a new appointment
 //    And I enter a valid date
@@ -124,6 +130,23 @@ context('Create appointment - Date', () => {
 
     // Then I see the same page with errors
     page.shouldShowErrorSummary('date', 'Enter or select a date')
+  })
+
+  // Scenario: Entering a future date on the 'date' page yields an error
+  it('shows validation message for future date', function test() {
+    // Given I am on the 'date' page for a new appointment
+    const page = DatePage.visitForCreateAppointment(this.offender)
+
+    const futureDate = DateTimeFormats.getTodaysDatePlusDays(10).formattedDate
+
+    // And I enter a future date
+    page.enterDate(DateTimeFormats.isoDateToUIDate(futureDate, { format: 'short' }))
+
+    // When I submit the form
+    page.clickSubmit()
+
+    // Then I see the same page with errors
+    page.shouldShowErrorSummary('date', 'The date must be today or in the past')
   })
 
   // Scenario: can complete the form and navigate to the next page

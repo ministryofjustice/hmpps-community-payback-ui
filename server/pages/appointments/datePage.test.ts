@@ -12,7 +12,11 @@ import config from '../../config'
 import { ViewAppointmentsPage } from './viewAppointmentsPage'
 
 jest.mock('../../forms/mojDateInput')
-jest.mock('../../utils/dateTimeUtils')
+
+jest.mock('../../utils/dateTimeUtils', () => ({
+  __esModule: true,
+  ...jest.requireActual('../../utils/dateTimeUtils'),
+}))
 
 describe('DatePage', () => {
   beforeEach(() => {
@@ -20,24 +24,29 @@ describe('DatePage', () => {
   })
 
   describe('viewData', () => {
+    beforeEach(() => {
+      jest.spyOn(DateTimeFormats, 'dateObjtoUIDate').mockReturnValue('02/01/2026')
+    })
+
     it.each(['2026-01-01', ''])('should return the date from the body when present', (date: string) => {
       const page = new DatePage()
       const form = appointmentOutcomeFormFactory.build({ date: '2026-01-01' })
 
       const result = page.viewData(form, { date })
 
-      expect(result).toEqual({ date })
+      expect(result).toEqual({ date, maxDate: '02/01/2026' })
     })
 
     it('should return the date from the form when the body value is undefined', () => {
       jest.spyOn(DateTimeFormats, 'isoDateToUIDate').mockReturnValue('01/01/2026')
+
       const page = new DatePage()
       const form = appointmentOutcomeFormFactory.build({ date: '2026-01-01' })
 
       const result = page.viewData(form, {})
 
       expect(DateTimeFormats.isoDateToUIDate).toHaveBeenCalledWith('2026-01-01', { format: 'short' })
-      expect(result).toEqual({ date: '01/01/2026' })
+      expect(result).toEqual({ date: '01/01/2026', maxDate: '02/01/2026' })
     })
 
     it.each(['', undefined])(
@@ -48,7 +57,7 @@ describe('DatePage', () => {
 
         const result = page.viewData(form, {})
 
-        expect(result).toEqual({ date: '' })
+        expect(result).toEqual({ date: '', maxDate: '02/01/2026' })
       },
     )
   })
@@ -166,6 +175,27 @@ describe('DatePage', () => {
       expect(errorSummary).toEqual([
         { text: dateError.text, href: '#date', attributes: { 'data-cy-error-date': dateError.text } },
       ])
+    })
+
+    it('should return an error when the date is in the future', () => {
+      jest.restoreAllMocks()
+
+      jest
+        .spyOn(MojDateInput, 'validate')
+        .mockReturnValue({ hasErrors: false, data: { date: '2026-02-02' as IsoDate } })
+
+      const page = new DatePage()
+
+      const futureDate = DateTimeFormats.getTodaysDatePlusDays(10).formattedDate
+
+      const req = {
+        body: {
+          date: DateTimeFormats.isoDateToUIDate(futureDate, { format: 'short' }),
+        },
+      }
+      expect(page.validationErrors(req.body).errors).toEqual({
+        date: { text: 'The date must be today or in the past' },
+      })
     })
   })
 
