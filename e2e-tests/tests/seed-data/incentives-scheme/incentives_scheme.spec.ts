@@ -3,6 +3,7 @@ import path from 'path'
 import test from '../../../fixtures/test'
 import FindAPersonPage from '../../../pages/findAPersonPage'
 import signIn from '../../../steps/signIn'
+import { csvRow } from '../../../utils/csv'
 import { testCases } from './test_cases'
 import { calculateScheduleForTestCase } from './scheduling'
 import {
@@ -19,7 +20,10 @@ if (seedIncentivesSchemeTestCases) {
   if (!fs.existsSync(path.dirname(outputFile))) {
     fs.mkdirSync(path.dirname(outputFile), { recursive: true })
   }
-  fs.writeFileSync(outputFile, 'Spreadsheet row,CRN,Name,Sentence date,Project name,Project code,Rationale\n')
+  fs.writeFileSync(
+    outputFile,
+    csvRow(['Spreadsheet row', 'CRN', 'Name', 'Sentence date', 'Project name', 'Project code', 'Rationale']),
+  )
 
   test.describe('Seed Incentives Scheme test cases', async () => {
     for (const testCase of testCases) {
@@ -76,7 +80,15 @@ if (seedIncentivesSchemeTestCases) {
 
           fs.appendFileSync(
             outputFile,
-            `${testCase.spreadsheetRowNumber},${personOnProbation.crn},${personOnProbation.getFullName()},${schedule.sentenceDate},${project.name},${project.code},${testCase.rationale}\n`,
+            csvRow([
+              testCase.spreadsheetRowNumber,
+              personOnProbation.crn,
+              personOnProbation.getFullName(),
+              schedule.sentenceDate.toString(),
+              project.name,
+              project.code,
+              testCase.rationale,
+            ]),
           )
         },
       )
