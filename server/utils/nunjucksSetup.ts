@@ -11,6 +11,7 @@ import paths from '../paths'
 import HtmlUtils from './htmlUtils'
 import GovUkRadioGroup from '../forms/GovUkRadioGroup'
 import { paginationComponentParams } from './paginationUtils'
+import { buildDocumentTitle } from './documentTitleUtils'
 import GovUKComponentUtils from './govUkComponentUtils'
 import CourseCompletionUtils from './courseCompletionUtils'
 import { outageBannerText } from './outageBannerUtils'
@@ -61,6 +62,7 @@ export default function nunjucksSetup(app: express.Express): void {
   njkEnv.addGlobal('dateTimeUtils', DateTimeUtils)
   njkEnv.addGlobal('courseCompletionUtils', CourseCompletionUtils)
   njkEnv.addGlobal('paginationComponentParams', paginationComponentParams)
+  njkEnv.addGlobal('buildDocumentTitle', buildDocumentTitle)
   njkEnv.addGlobal('mergeObjects', (obj1: Record<string, unknown>, obj2: Record<string, unknown>) => {
     return { ...(obj1 ?? {}), ...(obj2 ?? {}) }
   })
