@@ -414,6 +414,7 @@ context('View appointments page', () => {
 
     // Then I see pagination controls
     page.appointmentsList.shouldShowPaginationControls()
+    page.shouldShowPageNumberInDocumentTitle(1, 2)
 
     // When I click to the next page of results
     const nextPageAppointments = appointmentSummaryFactory.buildList(1)
@@ -434,6 +435,7 @@ context('View appointments page', () => {
 
     // Then I see the next page of results
     page.shouldShowAppointmentsList(nextPageAppointments)
+    page.shouldShowPageNumberInDocumentTitle(2, 2)
   })
 
   // Scenario: showing adjustments

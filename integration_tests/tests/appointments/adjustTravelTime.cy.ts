@@ -164,6 +164,7 @@ context('Update travel time page', () => {
 
     // Then I see pagination controls
     page.appointmentsTable.shouldShowPaginationControls()
+    page.shouldShowPageNumberInDocumentTitle(1, 2)
 
     // When I click to the next page of results
     const nextAppointmentTasks = appointmentTaskSummaryFactory.buildList(11)
@@ -183,6 +184,7 @@ context('Update travel time page', () => {
 
     // Then I see the next page of results
     page.shouldShowAttendedAppointments(nextAppointmentTasks)
+    page.shouldShowPageNumberInDocumentTitle(2, 2)
   })
 
   // Scenario: Updating travel time

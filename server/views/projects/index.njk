@@ -8,6 +8,7 @@
 {%- from "moj/components/pagination/macro.njk" import mojPagination -%}
 
 {% set pageTitle = "Find an Individual Placement" %}
+{% set documentTitlePagination = { pageNumber: pageNumber, totalPages: totalPages } %}
 {% set mainClasses = "app-container govuk-body" %}
 
 {% block beforeContent %}

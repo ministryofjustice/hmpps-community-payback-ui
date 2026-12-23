@@ -9,6 +9,7 @@
 {% extends "../partials/layout.njk" %}
 
 {% set pageTitle = project.name %}
+{% set documentTitlePagination = { pageNumber: pageNumber, totalPages: totalPages } %}
 {% set mainClasses = "app-container govuk-body" %}
 
 {% block beforeContent %}

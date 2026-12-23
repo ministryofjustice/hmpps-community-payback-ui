@@ -41,6 +41,10 @@ export default abstract class Page {
     this.customCheckOnPage()
   }
 
+  shouldShowPageNumberInDocumentTitle(pageNumber: number, totalPages: number): void {
+    cy.title().should('contain', `(Page ${pageNumber} of ${totalPages})`)
+  }
+
   shouldNotHavePopNameInDocumentTitle(): void {
     const containsWord = (text: string, word: string) =>
       new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text)

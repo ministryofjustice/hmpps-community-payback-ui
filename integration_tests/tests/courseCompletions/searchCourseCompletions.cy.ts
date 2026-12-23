@@ -203,6 +203,7 @@ context('Search course completions', () => {
 
     // Then I see pagination controls
     page.shouldShowPaginationControls()
+    page.shouldShowPageNumberInDocumentTitle(1, 2)
 
     // When I click to the next page of results
     const nextPageCourseCompletions = courseCompletionFactory.buildList(1)
@@ -231,6 +232,7 @@ context('Search course completions', () => {
 
     // Then I see the next page of results
     page.shouldShowSearchResults(nextPageCourseCompletions[0])
+    page.shouldShowPageNumberInDocumentTitle(2, 2)
   })
 
   //  Scenario: search returns no results
