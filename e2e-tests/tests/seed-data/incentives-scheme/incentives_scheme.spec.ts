@@ -1,6 +1,5 @@
 import path from 'path'
 import test from '../../../fixtures/test'
-import FindAPersonPage from '../../../pages/findAPersonPage'
 import signIn from '../../../steps/signIn'
 import { testCases } from './test_cases'
 import { calculateScheduleForTestCase } from './scheduling'
@@ -8,6 +7,7 @@ import {
   addTimeTransferredFromAnotherProviderAdjustment,
   createAppointmentAndRecordOutcome,
   createPersonOnProbationAndProjectAndRecordNonCompliance,
+  navigateToPersonOnProbation,
 } from './steps'
 import { appendOutputFileRow, writeOutputFileHeader } from './csv'
 
@@ -39,15 +39,8 @@ if (seedIncentivesSchemeTestCases) {
             schedule,
           })
 
-          const homePage = await signIn(page, deliusUser)
-
-          await homePage.findAPersonLinkLocator.click()
-
-          const findAPersonPage = new FindAPersonPage(page)
-          await findAPersonPage.expect.toBeOnThePage()
-          await findAPersonPage.search.enterSearchTerm(personOnProbation.crn)
-          await findAPersonPage.search.submitForm()
-          await findAPersonPage.people.clickPersonLink(personOnProbation.crn)
+          await signIn(page, deliusUser)
+          await navigateToPersonOnProbation({ page, crn: personOnProbation.crn })
 
           // Record the hours transferred from another provider
           for (const adjustmentToRecord of schedule.timeTransferredFromAnotherProviderAdjustmentsToRecord) {

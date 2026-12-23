@@ -18,6 +18,8 @@ import DatePage from '../../../pages/appointments/datePage'
 import ChooseSupervisorPage from '../../../pages/appointments/chooseSupervisorPage'
 import ChooseAppointmentTypePage from '../../../pages/appointments/chooseAppointmentTypePage'
 import PersonAppointmentsPage from '../../../pages/people/personAppointmentsPage'
+import HomePage from '../../../pages/homePage'
+import FindAPersonPage from '../../../pages/findAPersonPage'
 import { completeAttendedCompliedOutcome } from '../../../steps/completeAttendanceOutcome'
 import completeChooseSupervisor from '../../../steps/completeChooseSupervisor'
 import completeChooseProject from '../../../steps/completeChooseProject'
@@ -146,6 +148,23 @@ export async function createPersonOnProbationAndProjectAndRecordNonCompliance({
       })
     })(),
   }
+}
+
+/**
+ * Uses our service to navigate to the person on probation's page.
+ *
+ * Precondition: You must be on the `HomePage`.
+ * Postcondition: When this method returns, you will be on the `PersonAppointmentsPage`.
+ */
+export async function navigateToPersonOnProbation({ page, crn }: { page: Page; crn: string }) {
+  const homePage = new HomePage(page)
+  await homePage.findAPersonLinkLocator.click()
+
+  const findAPersonPage = new FindAPersonPage(page)
+  await findAPersonPage.expect.toBeOnThePage()
+  await findAPersonPage.search.enterSearchTerm(crn)
+  await findAPersonPage.search.submitForm()
+  await findAPersonPage.people.clickPersonLink(crn)
 }
 
 /**
