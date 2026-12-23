@@ -70,6 +70,14 @@ jobs:
     uses: ministryofjustice/hmpps-github-actions/.github/workflows/node_unit_tests.yml@7ad2baf9691297bf1052df0d33d65fdd01165ebf # v2.23.10
     needs: [node_build]
     secrets: inherit
+    with:
+      # This workflow's "publish test report" step intermittently fails with a 404 when trying to download the artifact
+      # uploaded by the preceding "upload the artifacts" step. I guess the artifact isn't guaranteed to be immediately
+      # available? Anyway, it seems the test-report-continue-on-error flag is designed for precisely this scenario
+      # ("Whether a failure to publish the test report (e.g. a transient 404 downloading the artifact) should leave the
+      # job passing") and we lose very little by the report not being published (it's just some text added to the
+      # workflow run's summary page).
+      test-report-continue-on-error: true
   node_integration_tests:
     name: node integration tests
     uses: ./.github/workflows/integration_tests.yml
