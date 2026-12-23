@@ -1,3 +1,4 @@
+import { parse } from 'date-fns'
 import { CommonCaseDetailsSummaryDto, ProjectTypeDto } from '../../@types/shared'
 import { AppointmentOrSessionParams, ValidationErrors } from '../../@types/user-defined'
 import config from '../../config'
@@ -12,6 +13,7 @@ import { ViewAppointmentsPage } from './viewAppointmentsPage'
 
 interface ViewData {
   date: string
+  maxDate: string
 }
 
 interface DateBody {
@@ -41,21 +43,27 @@ export default class DatePage extends BaseAppointmentUpdatePage<DateBody> {
 
     if (dateResult.hasErrors === true) {
       errors.date = dateResult.error
+    } else {
+      const parsedDate = parse((body.date || '').trim(), 'd/M/yyyy', new Date())
+      if (DateTimeFormats.dateIsInFuture(DateTimeFormats.dateObjToIsoString(parsedDate))) {
+        errors.date = { text: 'The date must be today or in the past' }
+      }
     }
 
     return errors
   }
 
   viewData(form: AppointmentOutcomeForm, body: DateBody = {}): ViewData {
+    const maxDate = DateTimeFormats.dateObjtoUIDate(new Date(), { format: 'short' })
     if (body.date !== undefined) {
-      return { date: body.date }
+      return { date: body.date, maxDate }
     }
 
     if (form.date) {
-      return { date: DateTimeFormats.isoDateToUIDate(form.date, { format: 'short' }) }
+      return { date: DateTimeFormats.isoDateToUIDate(form.date, { format: 'short' }), maxDate }
     }
 
-    return { date: '' }
+    return { date: '', maxDate }
   }
 
   protected backPage(_pathData: AppointmentOrSessionParams): AppointmentFormPage {

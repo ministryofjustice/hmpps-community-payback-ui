@@ -61,7 +61,7 @@ describe('DateController', () => {
       const offenderSummary = caseDetailsSummaryFactory.build()
       const pathsResult = { backLink: 'paths-back-link', updatePath: 'update-path', form: formId }
       const heading = { title: 'heading-title', caption: 'heading-caption' }
-      const viewData = { date: '01/01/2026' }
+      const viewData = { date: '01/01/2026', maxDate: '02/01/2026' }
       const backLink = 'back-link-from-getBackPath'
 
       formService.getForm.mockResolvedValue(form)
@@ -96,7 +96,7 @@ describe('DateController', () => {
       const offenderSummary = caseDetailsSummaryFactory.build()
       const pathsResult = { backLink: 'paths-back-link', updatePath: 'update-path', form: formId }
       const heading = { title: 'heading-title', caption: 'heading-caption' }
-      const viewData = { date: 'invalid-date' }
+      const viewData = { date: 'invalid-date', maxDate: '02/01/2026' }
       const backLink = 'back-link-from-getBackPath'
       const errors = { date: { text: 'Enter a real date' } }
       const errorSummary = [
