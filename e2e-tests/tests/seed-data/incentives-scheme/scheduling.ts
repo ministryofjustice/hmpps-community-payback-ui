@@ -1,6 +1,15 @@
 import { IncentivesSchemeTestCase } from './test_cases'
 
 /**
+ * The date that we expect the API to be using for the Incentives Scheme start date (a temporary value in place of the
+ * real scheme start date of 4 May 2027). We need to know this here since we have test cases that require certain events
+ * to happen before or after this date.
+ *
+ * We've hardcoded this here for now but it might be added to the API in the future.
+ */
+const SCHEME_START_DATE = Temporal.PlainDate.from('2026-12-15')
+
+/**
  * Describes the sequence of events that need to be recorded in order to simulate the scenario described in an {@link IncentivesSchemeTestCase}.
  */
 export interface IncentivesSchemeTestCaseSchedule {
@@ -14,11 +23,6 @@ export interface IncentivesSchemeTestCaseSchedule {
   sentenceDate: Temporal.PlainDate
 
   /**
-   * Whether `sentenceDate` differs from the `sentenceDate` given in the test case.
-   */
-  sentenceDateWasAdjusted: boolean
-
-  /**
    * "Transfer from another provider" adjustments to record.
    */
   timeTransferredFromAnotherProviderAdjustmentsToRecord: AdjustmentToRecord[]
@@ -30,9 +34,9 @@ export interface IncentivesSchemeTestCaseSchedule {
   compliantAppointmentsToRecord: AppointmentToRecord[]
 
   /**
-   * The date of an appointment that the person on probation should be recorded as having not attended, if any.
+   * The dates of appointments that the person on probation should be recorded as having not attended, if any.
    */
-  dateOfAppointmentToNotAttend?: Temporal.PlainDate
+  datesOfAppointmentsToNotAttend: Temporal.PlainDate[]
 
   /**
    * A date until which, at the earliest, the unpaid work project must be available.
@@ -60,35 +64,75 @@ export function calculateScheduleForTestCase(testCase: IncentivesSchemeTestCase)
    * 1. Appointments must be on or after the sentence date.
    * 2. Appointments must not be in the future.
    *
-   * So, we'll record attendance at a sequence of appointments on consecutive days to make up the needed number of hours
-   * worked, starting on the sentence date, and then if we need to record a non-compliance we'll record an absence the
-   * day after these appointments. We will not record any appointment outcomes for today.
+   * So, for the hours worked before the Incentives Scheme start date, we'll record attendance at a sequence of
+   * appointments on consecutive days to make up the needed number of hours worked, starting on the sentence date, and
+   * then if we need to record a non-compliance before the scheme start date we'll record an absence the day after these
+   * appointments.
+   *
+   * Similarly, for the hours after the Incentives Scheme start date, we'll record attendance at a sequence of
+   * appointments on consecutive days to make up the needed number of hours worked, starting the day after the scheme
+   * start date, and then if we need to record a non-compliance after the scheme start date we'll record an absence the
+   * day after these appointments.
+   *
+   * We will not record any appointment outcomes for today.
    */
-  const appointmentsToRecordWithoutDate = calculateAppointmentsToRecord(testCase.hoursWorkedInEnglandAndWales)
-  const numberOfDaysSentenceDateMustBeInPast = appointmentsToRecordWithoutDate.length + (testCase.nonCompliance ? 1 : 0)
-  const sentenceDate = adjustedSentenceDate({
-    testCaseSentenceDate: testCase.sentenceDate,
-    minNumberOfDaysSentenceDateMustBeInPast: numberOfDaysSentenceDateMustBeInPast,
+
+  // Schedule the appointments that the person on probation will attend before the Incentives Scheme start date.
+  const {
+    appointments: appointmentsToRecordBeforeSchemeStart,
+    dayAfter: dayAfterAppointmentsToRecordBeforeSchemeStart,
+  } = calculateAppointmentsToRecord({
+    hoursToHaveWorked: testCase.hoursWorkedInEnglandAndWalesBeforeSchemeStart,
+    startingOn: testCase.sentenceDate,
   })
 
+  // Validate that these appointments are indeed before the Incentives Scheme start date.
+  for (const appointment of appointmentsToRecordBeforeSchemeStart) {
+    if (Temporal.PlainDate.compare(appointment.date, SCHEME_START_DATE) !== -1) {
+      throw new Error(
+        `Compliant appointment with date ${appointment.date} is meant to be before scheme start date ${SCHEME_START_DATE}`,
+      )
+    }
+  }
+
+  // Schedule the appointments that the person on probation will attend after the Incentives Scheme start date.
+  const { appointments: appointmentsToRecordAfterSchemeStart, dayAfter: dayAfterAppointmentsToRecordAfterSchemeStart } =
+    calculateAppointmentsToRecord({
+      hoursToHaveWorked: testCase.hoursWorkedAfterSchemeStart,
+      startingOn: SCHEME_START_DATE.add({ days: 1 }),
+    })
+
+  const compliantAppointmentsToRecord = [
+    ...appointmentsToRecordBeforeSchemeStart,
+    ...appointmentsToRecordAfterSchemeStart,
+  ]
+
+  // Schedule the adjustment for the transferred hours.
   const adjustmentsToRecord: AdjustmentToRecord[] =
     testCase.transferFromAnotherAdjustmentHours > 0
       ? [
           {
-            date: sentenceDate,
+            date: testCase.sentenceDate,
             duration: Temporal.Duration.from({ hours: testCase.transferFromAnotherAdjustmentHours }),
           },
         ]
       : []
 
-  const appointmentsToRecord = appointmentsToRecordWithoutDate.map((appointmentWithoutDate, index) => ({
-    ...appointmentWithoutDate,
-    date: sentenceDate.add({ days: index }),
-  }))
+  // Schedule the appointments that the person on probation will not attend.
+  const datesOfAppointmentsToNotAttend: Temporal.PlainDate[] = []
+  if (testCase.nonComplianceBeforeSchemeStart) {
+    // Validate that this appointment is indeed before the Incentives Scheme start date.
+    if (Temporal.PlainDate.compare(dayAfterAppointmentsToRecordBeforeSchemeStart, SCHEME_START_DATE) !== -1) {
+      throw new Error(
+        `Non-compliant appointment with date ${dayAfterAppointmentsToRecordBeforeSchemeStart} is meant to be before scheme start date ${SCHEME_START_DATE}`,
+      )
+    }
 
-  const dateOfAppointmentToNotAttend = testCase.nonCompliance
-    ? sentenceDate.add({ days: numberOfDaysSentenceDateMustBeInPast - 1 })
-    : undefined
+    datesOfAppointmentsToNotAttend.push(dayAfterAppointmentsToRecordBeforeSchemeStart)
+  }
+  if (testCase.nonComplianceAfterSchemeStart) {
+    datesOfAppointmentsToNotAttend.push(dayAfterAppointmentsToRecordAfterSchemeStart)
+  }
 
   /**
    * Constraints:
@@ -99,41 +143,53 @@ export function calculateScheduleForTestCase(testCase: IncentivesSchemeTestCase)
    */
   const scheduleEndDate = todayInUK().add({ days: 1 })
 
+  // Validate that all of the appointments are before today.
+  const allAppointmentDates = [
+    ...compliantAppointmentsToRecord.map(appointment => appointment.date),
+    ...datesOfAppointmentsToNotAttend,
+  ]
+  for (const appointmentDate of allAppointmentDates) {
+    if (Temporal.PlainDate.compare(appointmentDate, todayInUK()) !== -1) {
+      throw new Error(
+        `Appointment with date ${dayAfterAppointmentsToRecordBeforeSchemeStart} is meant to be before today`,
+      )
+    }
+  }
+
   return {
-    sentenceDate,
-    sentenceDateWasAdjusted: !sentenceDate.equals(testCase.sentenceDate),
+    sentenceDate: testCase.sentenceDate,
     timeTransferredFromAnotherProviderAdjustmentsToRecord: adjustmentsToRecord,
-    compliantAppointmentsToRecord: appointmentsToRecord,
-    dateOfAppointmentToNotAttend,
+    compliantAppointmentsToRecord,
+    datesOfAppointmentsToNotAttend,
     scheduleEndDate,
   }
 }
 
 /**
- * Calculates the date to use for the Delius event given an {@link IncentiveSchemeTestCase}'s `sentenceDate`.
- *
- * Note that this might be earlier than the `sentenceDate` given in the test case, since we may have had to make it
- * earlier than that date to handle the fact that Delius does not allow an event's date to be in the future. We can
- * revisit this approach as we evolve the set of test cases, but it'll do for now.
- *
- * `minNumberOfDaysSentenceDateMustBeInPast` sets an upper bound on how recent the returned value may be. A value of 0
- * means that the returned value may be today, 1 that it may be yesterday, etc.
+ * The result of {@link calculateAppointmentsToRecord}.
  */
-function adjustedSentenceDate({
-  testCaseSentenceDate,
-  minNumberOfDaysSentenceDateMustBeInPast,
-}: {
-  testCaseSentenceDate: Temporal.PlainDate
-  minNumberOfDaysSentenceDateMustBeInPast: number
-}) {
-  const latestAllowed = todayInUK().subtract({ days: minNumberOfDaysSentenceDateMustBeInPast })
-  return Temporal.PlainDate.compare(latestAllowed, testCaseSentenceDate) < 0 ? latestAllowed : testCaseSentenceDate
+interface CalculatedAppointments {
+  /**
+   * The appointments to record.
+   */
+  appointments: AppointmentToRecord[]
+  /**
+   * The day after the last appointment in `appointments`, or `startingOn` if there are no appointments.
+   */
+  dayAfter: Temporal.PlainDate
 }
 
 /**
- * Calculates a sequence of appointments whose total duration equals `hoursToHaveWorked`.
+ * Calculates a sequence of appointments, one per day, whose total duration equals `hoursToHaveWorked`, the first
+ * appointment being on `startingOn`.
  */
-function calculateAppointmentsToRecord(hoursToHaveWorked: number): Omit<AppointmentToRecord, 'date'>[] {
+function calculateAppointmentsToRecord({
+  hoursToHaveWorked,
+  startingOn,
+}: {
+  hoursToHaveWorked: number
+  startingOn: Temporal.PlainDate
+}): CalculatedAppointments {
   // I haven't thought through whether the algorithm below works with non-integer number of hours so let's just forbid
   // it for now
   if (!Number.isInteger(hoursToHaveWorked)) {
@@ -160,22 +216,27 @@ function calculateAppointmentsToRecord(hoursToHaveWorked: number): Omit<Appointm
   )
 
   // Turn fullDaysToHaveWorked and durationToHaveWorkedOnNonFullDay into a list of appointments to record.
-  const result: Omit<AppointmentToRecord, 'date'>[] = []
+  const appointmentsWithoutDate: Omit<AppointmentToRecord, 'date'>[] = []
 
   // First, full days...
   for (let fullDayNumber = 1; fullDayNumber <= fullDaysToHaveWorked; fullDayNumber += 1) {
-    result.push({ startTime: FULL_DAY_START_TIME, endTime: FULL_DAY_END_TIME })
+    appointmentsWithoutDate.push({ startTime: FULL_DAY_START_TIME, endTime: FULL_DAY_END_TIME })
   }
 
   // ...then the remaining time.
   if (durationToHaveWorkedOnNonFullDay.sign !== 0) {
-    result.push({
+    appointmentsWithoutDate.push({
       startTime: FULL_DAY_START_TIME,
       endTime: FULL_DAY_START_TIME.add(durationToHaveWorkedOnNonFullDay),
     })
   }
 
-  return result
+  const appointments = appointmentsWithoutDate.map((appointmentWithoutDate, index) => ({
+    ...appointmentWithoutDate,
+    date: startingOn.add({ days: index }),
+  }))
+
+  return { appointments, dayAfter: startingOn.add({ days: appointments.length }) }
 }
 
 /**

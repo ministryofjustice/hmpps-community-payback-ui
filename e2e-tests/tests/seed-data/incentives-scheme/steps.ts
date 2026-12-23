@@ -41,7 +41,7 @@ const ordersRequiringSecondLength = new Set(['SA2020 Suspended Sentence Order'])
  * - an unpaid work project which allows the recording of appointments for any time and any day, starting from
  *  `schedule.sentenceDate` until `schedule.scheduleEndDate`
  *
- * - if `schedule.dateOfAppointmentToNotAttend` is populated, an appointment for the person on probation for this date
+ * - for each date in `schedule.dateOfAppointmentToNotAttend` (if any), an appointment for the person on probation for this date
  *   on the created project, with a recorded outcome of unacceptable absence
  *
  * Adapted from https://github.com/ministryofjustice/hmpps-probation-integration-e2e-tests/blob/b57d23fe47128c622546a63abf17683414ab1be8/test-data-setup/create-case-with-unpaid-work-allocation/create-case-with-unpaid-work-allocation.spec.ts.
@@ -109,24 +109,27 @@ export async function createPersonOnProbationAndProjectAndRecordNonCompliance({
     team,
   })
 
-  if (schedule.dateOfAppointmentToNotAttend) {
-    await page.locator('a', { hasText: 'Personal Details' }).click()
+  for (const dateOfAppointmentToNotAttend of schedule.datesOfAppointmentsToNotAttend) {
+    // eslint-disable-next-line no-await-in-loop -- These need to happen in serial
+    await (async () => {
+      await page.locator('a', { hasText: 'Personal Details' }).click()
 
-    // Adapted from our appointment.fixture.ts; I was having a lot of issues getting createUpwAppointment to work (when I
-    // use the page in Delius, selecting the project automatically populates start time / end time / availability but for
-    // some reason when Playwright selects it it's not happening, so I've just copied a known-good incantation)
-    await createUpwAppointment(page, {
-      crn,
-      projectName: project.projectName,
-      date: dateFromPlainDate(schedule.dateOfAppointmentToNotAttend),
-      providerName: team.provider,
-      teamName: team.name,
-      startTime: '0:00', // Arbitrary
-      endTime: '06:00', // Arbitrary
-      ...getProjectType('individual'),
-      allocation: `${dayNameForDate(schedule.dateOfAppointmentToNotAttend)}(00:00 - 23:59)`,
-      contactOutcome: 'Unacceptable Absence (CP Only)',
-    })
+      // Adapted from our appointment.fixture.ts; I was having a lot of issues getting createUpwAppointment to work (when I
+      // use the page in Delius, selecting the project automatically populates start time / end time / availability but for
+      // some reason when Playwright selects it it's not happening, so I've just copied a known-good incantation)
+      await createUpwAppointment(page, {
+        crn,
+        projectName: project.projectName,
+        date: dateFromPlainDate(dateOfAppointmentToNotAttend),
+        providerName: team.provider,
+        teamName: team.name,
+        startTime: '0:00', // Arbitrary
+        endTime: '06:00', // Arbitrary
+        ...getProjectType('individual'),
+        allocation: `${dayNameForDate(dateOfAppointmentToNotAttend)}(00:00 - 23:59)`,
+        contactOutcome: 'Unacceptable Absence (CP Only)',
+      })
+    })()
   }
 
   return {
