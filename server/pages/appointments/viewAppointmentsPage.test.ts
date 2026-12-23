@@ -20,6 +20,17 @@ describe('ViewAppointmentsPage', () => {
     jest.restoreAllMocks()
   })
 
+  describe('pageTitle', () => {
+    it.each([
+      ['upcoming', 'Upcoming appointments'],
+      ['missing-outcomes', 'Missing outcomes'],
+      ['past', 'Past appointments'],
+      ['adjustments', 'Adjustments'],
+    ] as const)('returns the title for the %s section', (appointmentSection, expectedTitle) => {
+      expect(ViewAppointmentsPage.pageTitle(appointmentSection)).toEqual(expectedTitle)
+    })
+  })
+
   describe('buildAppointmentList', () => {
     it('returns the correct rows', () => {
       const appointments = appointmentSummaryFactory.buildList(5)

@@ -347,6 +347,7 @@ export default class AppointmentsController {
         : undefined
 
       return res.render('appointments/show', {
+        pageTitle: ViewAppointmentsPage.pageTitle(appointmentSection),
         person,
         unpaidWorkDetail,
         withChangeLink,

@@ -355,6 +355,7 @@ describe('AppointmentsController', () => {
         await requestHandler(req, response, next)
 
         expect(response.render).toHaveBeenCalledWith('appointments/show', {
+          pageTitle: 'Upcoming appointments',
           person: new Offender(caseDetailsSummary.offender),
           unpaidWorkDetail: caseDetailsSummary.unpaidWorkDetails[0],
           changeLink: paths.people.requirement({ crn }),
@@ -588,6 +589,7 @@ describe('AppointmentsController', () => {
         await requestHandler(req, response, next)
 
         expect(response.render).toHaveBeenCalledWith('appointments/show', {
+          pageTitle: 'Upcoming appointments',
           person: new Offender(caseDetailsSummary.offender),
           unpaidWorkDetail: caseDetailsSummary.unpaidWorkDetails[0],
           changeLink: paths.people.requirement({ crn }),

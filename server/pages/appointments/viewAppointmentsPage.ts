@@ -42,6 +42,16 @@ export const ViewAppointmentsNavigationTabs = {
 export class ViewAppointmentsPage {
   static defaultSection = ViewAppointmentsNavigationTabs.upcoming.path
 
+  static pageTitle(appointmentSection: ViewAppointmentsNavigationTabValues['path']) {
+    const tab = Object.values(ViewAppointmentsNavigationTabs).find(({ path }) => path === appointmentSection)
+
+    if (!tab) {
+      throw new Error(`Unhandled appointment section: ${appointmentSection}`)
+    }
+
+    return tab.name
+  }
+
   static buildAppointmentList(appointments: AppointmentSummaryDto[], originalPath: string) {
     return appointments.map(appointment => {
       const outcome = appointment.contactOutcome
