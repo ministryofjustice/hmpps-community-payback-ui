@@ -67,7 +67,7 @@ describe('SearchTravelTimePage', () => {
         ),
       )
 
-      expect(HtmlUtils.getHiddenText).toHaveBeenCalledWith(` ${offenderName} on ${date}`)
+      expect(HtmlUtils.getHiddenText).toHaveBeenCalledWith(HtmlUtils.escape(` ${offenderName} on ${date}`))
     })
 
     it('does not contain an update link if the offender is limited', () => {
