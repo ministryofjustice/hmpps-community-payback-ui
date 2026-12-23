@@ -1,7 +1,5 @@
-import fs from 'fs'
 import path from 'path'
 import test from '../../../fixtures/test'
-import FindAPersonPage from '../../../pages/findAPersonPage'
 import signIn from '../../../steps/signIn'
 import { testCases } from './test_cases'
 import { calculateScheduleForTestCase } from './scheduling'
@@ -9,22 +7,28 @@ import {
   addTimeTransferredFromAnotherProviderAdjustment,
   createAppointmentAndRecordOutcome,
   createPersonOnProbationAndProjectAndRecordNonCompliance,
+  getAndAnnotateActualResult,
+  navigateToPersonOnProbation,
 } from './steps'
+import { appendOutputFileRow, readSeededTestCases, writeOutputFileHeader } from './csv'
+import { loadIncentivesSchemeSeedingConfig } from './config'
 
-const seedIncentivesSchemeTestCases = process.env.SEED_INCENTIVES_SCHEME_TEST_CASES === 'true'
+const config = loadIncentivesSchemeSeedingConfig()
 
-const outputFile = path.join(__dirname, '../../../test_results/incentives_scheme.csv')
+const outputFile = path.join(
+  __dirname,
+  '../../../test_results',
+  config.mode === 'checkSeededData' ? 'incentives_scheme_check.csv' : 'incentives_scheme.csv',
+)
 
-if (seedIncentivesSchemeTestCases) {
-  if (!fs.existsSync(path.dirname(outputFile))) {
-    fs.mkdirSync(path.dirname(outputFile), { recursive: true })
-  }
-  fs.writeFileSync(outputFile, 'Spreadsheet row,CRN,Name,Sentence date,Project name,Project code,Rationale\n')
+if (config.mode === 'seed') {
+  const { checkAfterSeeding } = config
+  writeOutputFileHeader(outputFile, { includeActualResult: checkAfterSeeding })
 
   test.describe('Seed Incentives Scheme test cases', async () => {
     for (const testCase of testCases) {
       test(
-        `Spreadsheet row ${testCase.spreadsheetRowNumber}: ${testCase.rationale}`,
+        `Spreadsheet row ${testCase.spreadsheetRowNumber}: ${testCase.expectedResult.rationale}`,
         { annotation: { type: 'Test case', description: JSON.stringify(testCase, null, 2) } },
         async ({ page, deliusUser, team }) => {
           const schedule = calculateScheduleForTestCase(testCase)
@@ -42,15 +46,8 @@ if (seedIncentivesSchemeTestCases) {
             schedule,
           })
 
-          const homePage = await signIn(page, deliusUser)
-
-          await homePage.findAPersonLinkLocator.click()
-
-          const findAPersonPage = new FindAPersonPage(page)
-          await findAPersonPage.expect.toBeOnThePage()
-          await findAPersonPage.search.enterSearchTerm(personOnProbation.crn)
-          await findAPersonPage.search.submitForm()
-          await findAPersonPage.people.clickPersonLink(personOnProbation.crn)
+          await signIn(page, deliusUser)
+          await navigateToPersonOnProbation({ page, crn: personOnProbation.crn })
 
           // Record the hours transferred from another provider
           for (const adjustmentToRecord of schedule.timeTransferredFromAnotherProviderAdjustmentsToRecord) {
@@ -74,10 +71,50 @@ if (seedIncentivesSchemeTestCases) {
             })
           }
 
-          fs.appendFileSync(
-            outputFile,
-            `${testCase.spreadsheetRowNumber},${personOnProbation.crn},${personOnProbation.getFullName()},${schedule.sentenceDate},${project.name},${project.code},${testCase.rationale}\n`,
-          )
+          const actualResult = checkAfterSeeding
+            ? await getAndAnnotateActualResult({ page, personFullName: personOnProbation.getFullName() })
+            : null
+
+          appendOutputFileRow(outputFile, {
+            testCase,
+            seededTestCase: {
+              spreadsheetRowNumber: testCase.spreadsheetRowNumber,
+              crn: personOnProbation.crn,
+              name: personOnProbation.getFullName(),
+              sentenceDate: schedule.sentenceDate.toString(),
+              projectName: project.name,
+              projectCode: project.code,
+            },
+            actualResult,
+          })
+        },
+      )
+    }
+  })
+} else if (config.mode === 'checkSeededData') {
+  const seededTestCases = readSeededTestCases(config.seededDataFile)
+  writeOutputFileHeader(outputFile, { includeActualResult: true })
+
+  test.describe('Check seeded Incentives Scheme test cases', async () => {
+    for (const seededTestCase of seededTestCases) {
+      const testCase = testCases.find(
+        candidate => candidate.spreadsheetRowNumber === seededTestCase.spreadsheetRowNumber,
+      )
+
+      test(
+        `Spreadsheet row ${seededTestCase.spreadsheetRowNumber} (${seededTestCase.crn}): ${testCase?.expectedResult.rationale ?? 'unknown test case'}`,
+        { annotation: { type: 'Test case', description: JSON.stringify(testCase, null, 2) } },
+        async ({ page, deliusUser }) => {
+          if (!testCase) {
+            throw new Error(`There is no test case for spreadsheet row ${seededTestCase.spreadsheetRowNumber}`)
+          }
+
+          await signIn(page, deliusUser)
+          await navigateToPersonOnProbation({ page, crn: seededTestCase.crn })
+
+          const actualResult = await getAndAnnotateActualResult({ page, personFullName: seededTestCase.name })
+
+          appendOutputFileRow(outputFile, { testCase, seededTestCase, actualResult })
         },
       )
     }
@@ -85,7 +122,10 @@ if (seedIncentivesSchemeTestCases) {
 } else {
   test.describe('Seed Data', () => {
     test('Seed Incentives Scheme test cases (skipped)', async () => {
-      test.skip(true, 'SEED_INCENTIVES_SCHEME_TEST_CASES environment variable is not "true"')
+      test.skip(
+        true,
+        'Neither SEED_INCENTIVES_SCHEME_TEST_CASES is "true" nor CHECK_INCENTIVES_SCHEME_TEST_CASES_SEEDED_DATA_FILE is set',
+      )
     })
   })
 }

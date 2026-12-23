@@ -135,7 +135,15 @@ However, if you want to run them locally then you just need to add an environmen
 2. Add one of the following:
    - `SEED_DATA_PATH=relative_path_to_yml` if you want to run a spec other than the Incentives Scheme one
    - `SEED_INCENTIVES_SCHEME_TEST_CASES=true` if you want to run the Incentives Scheme spec (this one does not take a
-     path to a seed data file)
+     path to a seed data file). It writes the seeded test cases to `e2e-tests/test_results/incentives_scheme.csv`.
+     - Also add `CHECK_INCENTIVES_SCHEME_TEST_CASES_WHEN_SEEDING=true` if you want it to then check the Incentives
+       Scheme calculations that the UI displays for each test case against the expected result. This requires the UI to
+       have `INCENTIVES_SCHEME_ENABLED=true`, which at the time of writing is not the case for any deployed environment,
+       so you'll need to run it against your local UI (i.e. change the `baseURL` for the `incentives-scheme` project in
+       `playwright.config.ts` to `http://localhost:3000`)
+   - `CHECK_INCENTIVES_SCHEME_TEST_CASES_SEEDED_DATA_FILE=absolute_path_to_csv` if you want to check the calculations
+     for Incentives Scheme test cases seeded by a previous run, using the `incentives_scheme.csv` that it output. This
+     writes its results to `e2e-tests/test_results/incentives_scheme_check.csv`.
 3. Run the tests
 
 You can find a set of yaml files to use here in the [seed_data](seed_data) folder.

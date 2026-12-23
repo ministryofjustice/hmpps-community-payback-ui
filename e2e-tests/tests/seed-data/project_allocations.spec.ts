@@ -16,6 +16,7 @@ import path from 'path'
 import test from '../../fixtures/test'
 import loadSeedData, { SeedData, uniqueProjectName } from '../../utils/seed_utils'
 import DateTimeUtils from '../../utils/DateTimeUtils'
+import { csvRow } from '../../utils/csv'
 
 const seedDataPath = process.env.SEED_DATA_PATH
 const timeout = process.env.TIMEOUT_INTERVAL || 3600000 // One hour (or ~50 offenders)
@@ -27,7 +28,7 @@ if (seedDataPath) {
   if (!fs.existsSync(path.dirname(outputFile))) {
     fs.mkdirSync(path.dirname(outputFile), { recursive: true })
   }
-  fs.writeFileSync(outputFile, 'Region,Project,CRN,Rescheduled?,Pickup Location\n')
+  fs.writeFileSync(outputFile, csvRow(['Region', 'Project', 'CRN', 'Rescheduled?', 'Pickup Location']))
 
   const seedData: SeedData = loadSeedData(seedDataPath)
 
@@ -115,7 +116,7 @@ if (seedDataPath) {
               }
               fs.appendFileSync(
                 outputFile,
-                `${regionData.region},${project.projectName},${crn},${isRescheduled},${hasPickupPoint || ''}\n`,
+                csvRow([regionData.region, project.projectName, crn, isRescheduled, hasPickupPoint || '']),
               )
             })
           }
