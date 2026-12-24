@@ -63,10 +63,8 @@ export default class AttendanceOutcomePage extends BaseAppointmentUpdatePage<
 
     if (additionalParams) {
       const { form, contactOutcomes } = additionalParams
-      if (
-        this.outcomeIsAttendedOrEnforceable(body.attendanceOutcome, contactOutcomes) &&
-        this.appointmentIsInFuture(form)
-      ) {
+      const outcome = contactOutcomes.filter(o => o.code === body.attendanceOutcome)[0]
+      if (!this.isOutcomeAllowed({ outcome, form })) {
         validationErrors.attendanceOutcome = {
           text: 'The outcome entered must be: acceptable absence',
         }
@@ -113,20 +111,24 @@ export default class AttendanceOutcomePage extends BaseAppointmentUpdatePage<
     contactOutcomes: ContactOutcomeDto[],
     query?: AttendanceOutcomeQuery,
   ): { text: string; value: string }[] {
-    let outcomes = contactOutcomes
-
-    if (this.appointmentIsInFuture(form)) {
-      outcomes = outcomes.filter(outcome => !outcome.attended && !outcome.enforceable)
-    }
+    const allowedOutcomes = contactOutcomes.filter(outcome => this.isOutcomeAllowed({ outcome, form }))
 
     const code = query?.attendanceOutcome ?? form.contactOutcome?.code
 
-    return outcomes.map(outcome => ({
+    return allowedOutcomes.map(outcome => ({
       text: outcome.name,
       value: outcome.code,
       hint: outcome.hintText ? { text: outcome.hintText } : undefined,
       checked: outcome.code === code,
     }))
+  }
+
+  private isOutcomeAllowed({ outcome, form }: { outcome: ContactOutcomeDto; form: AppointmentOutcomeForm }) {
+    if (this.appointmentIsInFuture(form)) {
+      return !(outcome.attended || outcome.enforceable)
+    }
+
+    return true
   }
 
   private appointmentIsInFuture(form: AppointmentOutcomeForm) {
