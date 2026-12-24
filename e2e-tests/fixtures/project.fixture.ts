@@ -65,16 +65,14 @@ export default async ({ page, team, placementType }: ProjectFixtureSetup): Promi
     })
 
     return base.step(`Caching project: ${project.projectName}`, async () => {
+      const { startTime, endTime } = project.projectAvailability
+      if (!startTime || !endTime) {
+        throw new Error(`Project ${project.projectCode} was created without an availability start and end time`)
+      }
       const cachedProject: Project = {
         name: project.projectName,
         code: project.projectCode,
-        // strictNullChecks-todo -- From initial strictNullChecks audit
-        availability: project.projectAvailability
-          ? {
-              startTime: project.projectAvailability.startTime,
-              endTime: project.projectAvailability.endTime,
-            }
-          : undefined,
+        availability: { startTime, endTime },
       }
       projectCache[placementType] = cachedProject
       return cachedProject
