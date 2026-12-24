@@ -308,6 +308,7 @@ context('Home', () => {
 
     // Then I see pagination controls
     page.shouldShowPaginationControls()
+    page.shouldShowPageNumberInDocumentTitle(1, 2)
 
     // When I click to the next page of results
     page.clickNextPage()
@@ -315,6 +316,7 @@ context('Home', () => {
     // Then I see the next page of results
     page.shouldShowSearchResults(sessionSummary)
     page.shouldShowPopulatedDate()
+    page.shouldShowPageNumberInDocumentTitle(2, 2)
   })
 
   // Scenario: search returns no results

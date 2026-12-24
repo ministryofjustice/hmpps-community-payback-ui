@@ -185,12 +185,14 @@ context('Individual placements', () => {
 
     // Then I see pagination controls
     page.individualPlacementsTable.shouldShowPaginationControls()
+    page.shouldShowPageNumberInDocumentTitle(1, 2)
 
     // When I click to the next page of results
     page.clickNextPage()
 
     // Then I see the next page of results
     page.shouldShowIndividualPlacements([project])
+    page.shouldShowPageNumberInDocumentTitle(2, 2)
   })
 
   // Scenario: showing empty results for individual placements

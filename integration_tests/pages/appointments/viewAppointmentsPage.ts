@@ -66,6 +66,10 @@ export default class ViewAppointmentsPage extends Page {
     cy.get('a.moj-sub-navigation__link').contains('Adjustments').click()
   }
 
+  clickNextPage() {
+    cy.get('.govuk-pagination__next').contains('Next').click()
+  }
+
   clickDeleteAdjustment(adjustment: AdjustmentDto) {
     cy.contains('tr', adjustment.reason).within(() => {
       cy.get('a').contains('Delete').click()

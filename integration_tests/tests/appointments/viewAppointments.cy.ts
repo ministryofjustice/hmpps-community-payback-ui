@@ -62,6 +62,13 @@ import RestrictedPersonPage from '../../pages/restrictedPersonPage'
 //   Then I can navigate to that tab
 //   And I should see the appropriate appointments
 
+// Scenario: navigating through paginated results
+//   Given I am on the view appointments page
+//   And there are multiple pages of results
+//   Then I see pagination controls
+//   When I click to the next page of results
+//   Then I see the next page of results
+
 // Scenario: showing adjustments
 //   Given I am on the view appointments page
 //   And I want to see adjustments
@@ -365,6 +372,70 @@ context('View appointments page', () => {
 
     // And I should see the appropriate appointments
     page.shouldShowAppointmentsList(pastAppointments)
+  })
+
+  // Scenario: navigating through paginated results
+  it('shows pagination controls and allows navigating to next page of results', function test() {
+    const caseDetailsSummary = caseDetailsSummaryFactory.build({
+      offender,
+      unpaidWorkDetails: [unpaidWorkDetailsFactory.build({ eventNumber: 1 })],
+    })
+
+    cy.task('stubGetOffenderSummary', {
+      caseDetailsSummary,
+    })
+    cy.task('stubGetAppointments', {
+      request: noOutcomeRequest,
+      pagedAppointments: pagedModelAppointmentSummaryFactory.build({ content: [] }),
+    })
+    cy.task('stubGetIncentivesSchemeDetails', {
+      details: incentivesSchemeDetailsFactory.build(),
+      crn,
+      deliusEventNumber: '1',
+    })
+    cy.task('stubGetIncentivesSchemeMetadata', { metadata: incentivesSchemeMetadataFactory.build() })
+
+    // Given I am on the view appointments page
+    // And there are multiple pages of results
+    cy.task('stubGetAppointments', {
+      request: { ...request, page: 0 },
+      pagedAppointments: pagedModelAppointmentSummaryFactory.build({
+        content: appointmentSummaryFactory.buildList(10),
+        page: pagedMetadataFactory.build({
+          size: 10,
+          number: 0,
+          totalElements: 11,
+          totalPages: 2,
+        }),
+      }),
+    })
+
+    const page = ViewAppointmentsPage.visit(offender, '1', 'upcoming')
+
+    // Then I see pagination controls
+    page.appointmentsList.shouldShowPaginationControls()
+    page.shouldShowPageNumberInDocumentTitle(1, 2)
+
+    // When I click to the next page of results
+    const nextPageAppointments = appointmentSummaryFactory.buildList(1)
+    cy.task('stubGetAppointments', {
+      request: { ...request, page: 1 },
+      pagedAppointments: pagedModelAppointmentSummaryFactory.build({
+        content: nextPageAppointments,
+        page: pagedMetadataFactory.build({
+          size: 10,
+          number: 1,
+          totalElements: 11,
+          totalPages: 2,
+        }),
+      }),
+    })
+
+    page.clickNextPage()
+
+    // Then I see the next page of results
+    page.shouldShowAppointmentsList(nextPageAppointments)
+    page.shouldShowPageNumberInDocumentTitle(2, 2)
   })
 
   // Scenario: showing adjustments
