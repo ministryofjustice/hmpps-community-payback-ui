@@ -9,7 +9,6 @@ import {
 import { AppointmentOutcomeForm } from '../../services/forms/appointmentFormService'
 import { AppointmentDto, ContactOutcomeDto } from '../../@types/shared'
 import BaseAppointmentUpdatePage from './baseAppointmentUpdatePage'
-import DateTimeFormats from '../../utils/dateTimeUtils'
 import NotesUtils from '../../utils/components/notesUtils'
 import { AppointmentPage } from './pathMap'
 
@@ -64,10 +63,9 @@ export default class AttendanceOutcomePage extends BaseAppointmentUpdatePage<
 
     if (additionalParams) {
       const { form, contactOutcomes } = additionalParams
-      if (
-        this.outcomeIsAttendedOrEnforceable(body.attendanceOutcome, contactOutcomes) &&
-        DateTimeFormats.dateIsInFuture(form.date)
-      ) {
+      const outcome = contactOutcomes.filter(o => o.code === body.attendanceOutcome)[0]
+
+      if (!this.isOutcomeAllowed({ outcome, form })) {
         validationErrors.attendanceOutcome = {
           text: 'The outcome entered must be: acceptable absence',
         }
@@ -114,8 +112,11 @@ export default class AttendanceOutcomePage extends BaseAppointmentUpdatePage<
     contactOutcomes: ContactOutcomeDto[],
     query?: AttendanceOutcomeQuery,
   ): { text: string; value: string }[] {
+    const allowedOutcomes = contactOutcomes.filter(outcome => this.isOutcomeAllowed({ outcome, form }))
+
     const code = query?.attendanceOutcome ?? form.contactOutcome?.code
-    return contactOutcomes.map(outcome => ({
+
+    return allowedOutcomes.map(outcome => ({
       text: outcome.name,
       value: outcome.code,
       hint: outcome.hintText ? { text: outcome.hintText } : undefined,
@@ -123,11 +124,18 @@ export default class AttendanceOutcomePage extends BaseAppointmentUpdatePage<
     }))
   }
 
-  private outcomeIsAttendedOrEnforceable(outcomeCode: string, contactOutcomes: ContactOutcomeDto[]): boolean {
-    if (!outcomeCode) return false
+  private isOutcomeAllowed({ outcome, form }: { outcome: ContactOutcomeDto; form: AppointmentOutcomeForm }) {
+    if (this.appointmentIsInFuture(form)) {
+      return !(outcome.attended || outcome.enforceable)
+    }
+    return true
+  }
 
-    const outcome = contactOutcomes.filter(o => o.code === outcomeCode)[0]
-
-    return outcome.attended || outcome.enforceable
+  private appointmentIsInFuture(form: AppointmentOutcomeForm) {
+    if (form.startTime && form.date) {
+      const startTime = new Date(`${form.date}T${form.startTime}`)
+      return startTime > new Date()
+    }
+    return false
   }
 }
