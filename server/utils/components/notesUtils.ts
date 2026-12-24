@@ -1,5 +1,5 @@
 import { AppointmentDto } from '../../@types/shared'
-import { BodyWithNotes, GovUkSummaryListItem, ViewDataWithNotes, YesOrNo } from '../../@types/user-defined'
+import { BodyWithNotes, GovUkSummaryListItem, GovUKValue, ViewDataWithNotes, YesOrNo } from '../../@types/user-defined'
 import GovUkRadioGroup from '../../forms/GovUkRadioGroup'
 
 export default class NotesUtils {
@@ -145,10 +145,13 @@ export default class NotesUtils {
 
   private static isSensitiveItem(
     isSensitive?: YesOrNo,
-  ): { text: string; value: 'yes'; checked: boolean; label?: Record<string, unknown> }[] {
+  ): { text: string; value: 'yes'; checked: boolean; label?: Record<string, unknown>; hint?: GovUKValue }[] {
     return [
       {
-        text: 'This is information that you believe must be recorded but not shared with a person on probation. If they make a request for their record, the Data Protection Team will decide whether the information can be shared.',
+        hint: {
+          text: 'This is information that you believe must be recorded but not shared with a person on probation. If they make a request for their record, the Data Protection Team will decide whether the information can be shared.',
+        },
+        text: 'These notes contain sensitive information (optional)',
         value: 'yes',
         checked: isSensitive === 'yes',
         label: { classes: 'govuk-!-padding-top-0' },

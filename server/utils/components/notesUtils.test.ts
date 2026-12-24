@@ -28,8 +28,11 @@ describe('NotesUtils', () => {
 
   describe('questionItems', () => {
     const isSensitiveItem = {
+      hint: {
+        text: 'This is information that you believe must be recorded but not shared with a person on probation. If they make a request for their record, the Data Protection Team will decide whether the information can be shared.',
+      },
+      text: 'These notes contain sensitive information (optional)',
       checked: true,
-      text: 'This is information that you believe must be recorded but not shared with a person on probation. If they make a request for their record, the Data Protection Team will decide whether the information can be shared.',
       value: 'yes',
       label: { classes: 'govuk-!-padding-top-0' },
     }
