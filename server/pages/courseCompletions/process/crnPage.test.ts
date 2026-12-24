@@ -19,7 +19,6 @@ describe('CrnPage', () => {
     it('returns the next page path', () => {
       const id = '1'
       const result = page.nextPath(id, undefined)
-      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect(result).toBe(paths.courseCompletions.process({ page: nextPath, id }))
     })
 
@@ -27,7 +26,6 @@ describe('CrnPage', () => {
       const id = '1'
       const form = '23'
       const result = page.nextPath(id, form)
-      // strictNullChecks-todo -- From initial strictNullChecks audit
       expect(result).toBe(pathWithQuery(paths.courseCompletions.process({ page: nextPath, id }), { form }))
     })
   })

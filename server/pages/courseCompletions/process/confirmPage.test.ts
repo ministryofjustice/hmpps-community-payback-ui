@@ -39,7 +39,6 @@ describe('ConfirmPage', () => {
 
       expect(result).toEqual({
         communityCampusPerson: { name: expectedPerson },
-        // strictNullChecks-todo -- From initial strictNullChecks audit
         backLink: paths.courseCompletions.process({ page: backPath, id: courseCompletion.id }),
         updatePath: paths.courseCompletions.process({ page: pageName, id: courseCompletion.id }),
         courseName: courseCompletion.courseName,
@@ -56,7 +55,6 @@ describe('ConfirmPage', () => {
       const result = page.viewData(courseCompletion, form)
 
       expect(result.backLink).toEqual(
-        // strictNullChecks-todo -- From initial strictNullChecks audit
         pathWithQuery(paths.courseCompletions.process({ page: backPath, id: courseCompletion.id }), { form }),
       )
 
