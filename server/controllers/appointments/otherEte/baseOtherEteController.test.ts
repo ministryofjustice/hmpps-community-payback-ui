@@ -14,10 +14,12 @@ import * as Utils from '../../../utils/utils'
 const templatePath = 'appointments/test'
 const stepViewData = { stepKey: 'step value' }
 
-class TestOtherEteController extends BaseOtherEteController<unknown> {
+class TestOtherEteController extends BaseOtherEteController<unknown, unknown> {
   protected pageName: OtherEteFormPage = 'project'
 
-  readonly validateMock = jest.fn().mockReturnValue({})
+  readonly validateMock = jest.fn()
+
+  readonly updateFormMock = jest.fn()
 
   protected nextPage(): OtherEteFormPage {
     return 'outcome'
@@ -41,8 +43,8 @@ class TestOtherEteController extends BaseOtherEteController<unknown> {
     return this.validateMock(query, contextData)
   }
 
-  protected updateForm(form: CreateAppointmentForm): CreateAppointmentForm {
-    return form
+  protected updateForm(form: CreateAppointmentForm, data: unknown, contextData: unknown): CreateAppointmentForm {
+    return this.updateFormMock(form, data, contextData)
   }
 }
 
@@ -148,7 +150,7 @@ describe('BaseOtherEteController', () => {
       formService.getForm.mockResolvedValue(form)
       offenderService.getOffenderSummary.mockResolvedValue(caseDetailsSummary)
       jest.spyOn(Utils, 'pathWithOriginalPath').mockReturnValue(backLink)
-      controller.validateMock.mockReturnValue({ project: { text: 'Choose a project' } })
+      controller.validateMock.mockReturnValue({ hasErrors: true, errors: { project: { text: 'Choose a project' } } })
 
       const requestHandler = controller.submitUpdate()
       await requestHandler(request, response, next)
@@ -169,16 +171,23 @@ describe('BaseOtherEteController', () => {
     })
 
     it('saves the updated form and redirects to the next page when validation succeeds', async () => {
-      const request = createMock<Request>({ query: { form: formId }, body: {} })
+      const body = { project: 'PROJECT-1' }
+      const request = createMock<Request>({ query: { form: formId }, body })
       const response = createMock<Response>({ locals: { user: { username } } })
       const form = createAppointmentFormFactory.build()
+      const updatedForm = createAppointmentFormFactory.build()
+      const validatedData = { project: 'validated project' }
 
       formService.getForm.mockResolvedValue(form)
+      controller.validateMock.mockReturnValue({ hasErrors: false, data: validatedData })
+      controller.updateFormMock.mockReturnValue(updatedForm)
 
       const requestHandler = controller.submitUpdate()
       await requestHandler(request, response, next)
 
-      expect(formService.saveForm).toHaveBeenCalledWith(formId, username, form)
+      expect(controller.validateMock).toHaveBeenCalledWith(body, {})
+      expect(controller.updateFormMock).toHaveBeenCalledWith(form, validatedData, {})
+      expect(formService.saveForm).toHaveBeenCalledWith(formId, username, updatedForm)
       expect(response.redirect).toHaveBeenCalledWith(buildOtherEtePath('outcome', formId))
     })
   })

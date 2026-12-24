@@ -23,12 +23,20 @@ export default abstract class PageWithValidatedData<TBody, TValidated, TContext 
   TBody,
   TContext
 > {
-  validate(query: TBody, additionalParams?: TContext): ValidatedDataOrErrorViewData<TBody, TValidated> {
-    const result = this.validateImpl(query, additionalParams)
+  static validateUsing<TBody, TValidated, TContext = unknown>(
+    query: TBody,
+    validateImpl: (query: TBody, additionalParams?: TContext) => ValidatedDataOrValidationErrors<TBody, TValidated>,
+    additionalParams?: TContext,
+  ): ValidatedDataOrErrorViewData<TBody, TValidated> {
+    const result = validateImpl(query, additionalParams)
     if (result.hasErrors === false) {
       return result
     }
     return { hasErrors: true, errors: result.errors, errorSummary: generateErrorSummary(result.errors) }
+  }
+
+  validate(query: TBody, additionalParams?: TContext): ValidatedDataOrErrorViewData<TBody, TValidated> {
+    return PageWithValidatedData.validateUsing(query, (q, a) => this.validateImpl(q, a), additionalParams)
   }
 
   /**

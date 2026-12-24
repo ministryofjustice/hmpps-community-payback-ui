@@ -1,4 +1,4 @@
-import { ValidationErrors } from '../../@types/user-defined'
+import { ValidatedDataOrValidationErrors, ValidationErrors } from '../../@types/user-defined'
 import DateTimeFormats from '../dateTimeUtils'
 import HtmlUtils from '../htmlUtils'
 
@@ -11,6 +11,9 @@ export type StartAndEndTimeQuestionViewData = {
   startTime: string
   endTime: string
 }
+
+type TimeValidationResult =
+  { hasErrors: false; data: { time: string } } | { hasErrors: true; error: Record<'text', string> }
 
 export default class StartAndEndTimeQuestion {
   static viewData(
@@ -35,26 +38,49 @@ export default class StartAndEndTimeQuestion {
     )
   }
 
-  static validate(query: StartAndEndTimeQuestionBody): ValidationErrors<StartAndEndTimeQuestionBody> {
-    const errors: ValidationErrors<StartAndEndTimeQuestionBody> = {}
+  static validate(
+    query: StartAndEndTimeQuestionBody,
+  ): ValidatedDataOrValidationErrors<StartAndEndTimeQuestionBody, Required<StartAndEndTimeQuestionBody>> {
+    const startTimeResult = StartAndEndTimeQuestion.validateTime(query.startTime, {
+      missing: 'Enter a start time',
+      invalid: 'Enter a valid start time, for example 09:00',
+    })
+    const endTimeResult = StartAndEndTimeQuestion.validateTime(query.endTime, {
+      missing: 'Enter an end time',
+      invalid: 'Enter a valid end time, for example 17:00',
+    })
 
-    if (!query.startTime) {
-      errors.startTime = { text: 'Enter a start time' }
-    } else if (!DateTimeFormats.isValidTime(query.startTime)) {
-      errors.startTime = { text: 'Enter a valid start time, for example 09:00' }
+    if (startTimeResult.hasErrors === true || endTimeResult.hasErrors === true) {
+      const errors: ValidationErrors<StartAndEndTimeQuestionBody> = {}
+      if (startTimeResult.hasErrors === true) {
+        errors.startTime = startTimeResult.error
+      }
+      if (endTimeResult.hasErrors === true) {
+        errors.endTime = endTimeResult.error
+      }
+      return { hasErrors: true, errors }
     }
 
-    if (!query.endTime) {
-      errors.endTime = { text: 'Enter an end time' }
-    } else if (!DateTimeFormats.isValidTime(query.endTime)) {
-      errors.endTime = { text: 'Enter a valid end time, for example 17:00' }
+    const startTime = startTimeResult.data.time
+    const endTime = endTimeResult.data.time
+
+    if (!DateTimeFormats.timesAreOrdered(startTime, endTime)) {
+      return { hasErrors: true, errors: { startTime: { text: `Start time should be before ${endTime}` } } }
     }
 
-    // strictNullChecks-todo -- From initial strictNullChecks audit
-    if (!errors.startTime && !errors.endTime && !DateTimeFormats.timesAreOrdered(query.startTime, query.endTime)) {
-      errors.startTime = { text: `Start time should be before ${query.endTime}` }
-    }
+    return { hasErrors: false, data: { startTime, endTime } }
+  }
 
-    return errors
+  private static validateTime(
+    time: string | undefined,
+    messages: { missing: string; invalid: string },
+  ): TimeValidationResult {
+    if (!time) {
+      return { hasErrors: true, error: { text: messages.missing } }
+    }
+    if (!DateTimeFormats.isValidTime(time)) {
+      return { hasErrors: true, error: { text: messages.invalid } }
+    }
+    return { hasErrors: false, data: { time } }
   }
 }

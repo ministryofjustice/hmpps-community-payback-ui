@@ -4,10 +4,14 @@ import AppointmentFormService, { CreateAppointmentForm } from '../../../services
 import OffenderService from '../../../services/offenderService'
 import ProviderService from '../../../services/providerService'
 import RegionQuestion, { RegionQuestionBody, RegionQuestionViewData } from '../../../utils/components/regionQuestion'
-import { ValidationErrors } from '../../../@types/user-defined'
+import { ValidatedDataOrValidationErrors } from '../../../@types/user-defined'
 import BaseOtherEteController, { OtherEteStepViewDataParams } from './baseOtherEteController'
 
-export default class RegionController extends BaseOtherEteController<RegionQuestionBody, RegionQuestionViewData> {
+export default class RegionController extends BaseOtherEteController<
+  RegionQuestionBody,
+  Required<RegionQuestionBody>,
+  RegionQuestionViewData
+> {
   protected pageName: OtherEteFormPage = 'region'
 
   protected templatePath = 'appointments/update/chooseRegion'
@@ -34,7 +38,9 @@ export default class RegionController extends BaseOtherEteController<RegionQuest
     return { providers }
   }
 
-  protected validate(query: RegionQuestionBody): ValidationErrors<RegionQuestionBody> {
+  protected validate(
+    query: RegionQuestionBody,
+  ): ValidatedDataOrValidationErrors<RegionQuestionBody, Required<RegionQuestionBody>> {
     return RegionQuestion.validate(query)
   }
 
@@ -48,9 +54,9 @@ export default class RegionController extends BaseOtherEteController<RegionQuest
 
   protected updateForm(
     form: CreateAppointmentForm,
-    body: RegionQuestionBody,
+    data: Required<RegionQuestionBody>,
     contextData: RegionQuestionViewData,
   ): CreateAppointmentForm {
-    return RegionQuestion.updateFormData(form, body, contextData)
+    return RegionQuestion.updateFormData(form, data, contextData)
   }
 }

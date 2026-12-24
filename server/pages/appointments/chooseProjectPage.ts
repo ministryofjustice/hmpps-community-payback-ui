@@ -27,6 +27,7 @@ export default class ChooseProjectPage extends BaseAppointmentUpdatePage<Query, 
   }
 
   protected getValidationErrors(query: Query, _additionalParams?: unknown): ValidationErrors<Query> {
-    return SelectProjectComponent.getValidationErrors(query)
+    const result = SelectProjectComponent.validate(query)
+    return result.hasErrors === true ? result.errors : {}
   }
 }

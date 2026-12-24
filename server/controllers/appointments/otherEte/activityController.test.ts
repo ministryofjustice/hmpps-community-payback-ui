@@ -1,6 +1,7 @@
 import { DeepMocked, createMock } from '@golevelup/ts-jest'
 import type { NextFunction, Request, Response } from 'express'
 import ActivityController from './activityController'
+import { IsoDate } from '../../../@types/user-defined'
 import AppointmentFormService from '../../../services/forms/appointmentFormService'
 import OffenderService from '../../../services/offenderService'
 import ReferenceDataService from '../../../services/referenceDataService'
@@ -75,10 +76,16 @@ describe('ActivityController', () => {
       const form = createAppointmentFormFactory.build({ crn, deliusEventNumber })
       const updatedForm = createAppointmentFormFactory.build()
       formService.getForm.mockResolvedValue(form)
-      jest.spyOn(RecordActivityPage, 'validate').mockReturnValue({})
       jest.spyOn(RecordActivityPage, 'updateFormData').mockReturnValue(updatedForm)
 
       const body = { date: '15/1/2026', startTime: '09:00', endTime: '17:00', attendanceOutcome: attendedOutcome.code }
+      const data = {
+        date: '2026-01-15' as IsoDate,
+        startTime: '09:00',
+        endTime: '17:00',
+        attendanceOutcome: attendedOutcome.code,
+      }
+      jest.spyOn(RecordActivityPage, 'validate').mockReturnValue({ hasErrors: false, data })
       const request = createMock<Request>({ params: { crn, deliusEventNumber }, query: { form: formId }, body })
       const response = createMock<Response>({ locals: { user: { username } } })
 
@@ -86,7 +93,7 @@ describe('ActivityController', () => {
       await requestHandler(request, response, next)
 
       expect(RecordActivityPage.validate).toHaveBeenCalledWith(body)
-      expect(RecordActivityPage.updateFormData).toHaveBeenCalledWith(form, body, {
+      expect(RecordActivityPage.updateFormData).toHaveBeenCalledWith(form, data, {
         contactOutcomes: [attendedOutcome],
         unpaidWorkDetails: [requirement],
       })
@@ -98,7 +105,7 @@ describe('ActivityController', () => {
       const form = createAppointmentFormFactory.build({ crn, deliusEventNumber })
       const errors = { date: { text: 'Enter or select a date' } }
       formService.getForm.mockResolvedValue(form)
-      jest.spyOn(RecordActivityPage, 'validate').mockReturnValue(errors)
+      jest.spyOn(RecordActivityPage, 'validate').mockReturnValue({ hasErrors: true, errors })
 
       const request = createMock<Request>({
         params: { crn, deliusEventNumber },
