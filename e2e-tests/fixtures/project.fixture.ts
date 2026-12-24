@@ -32,7 +32,12 @@ export default async ({ page, team, placementType }: ProjectFixtureSetup): Promi
     // allow incomplete appointments to be rescheduled a week later
     const endDate = DateTimeUtils.plusDays(startDate, 8)
     if (placementType === 'ete') {
-      return { name: 'ETE Automated Test Bucket', code: 'N56ETEAUT' }
+      return {
+        name: 'ETE Automated Test Bucket',
+        code: 'N56ETEAUT',
+        // Copied from the values configured in Delius
+        availability: { startTime: '00:00', endTime: '23:59' },
+      }
     }
     const existingProject = projectCache[placementType]
     if (existingProject) {

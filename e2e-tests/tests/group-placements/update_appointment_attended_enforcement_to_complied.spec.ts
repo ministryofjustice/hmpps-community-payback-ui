@@ -51,7 +51,6 @@ test.skip('Update a session appointment: failed to comply => complied', async ({
 
   let confirmPage = new ConfirmPage(page)
 
-  // strictNullChecks-todo -- From initial strictNullChecks audit
   await confirmPage.expect.toShowAnswers(team.supervisor, project.availability)
   await confirmPage.expect.toShowOutcome('Attended \u2013 failed to comply')
   await confirmPage.expect.toShowComplianceAnswer()
@@ -76,7 +75,6 @@ test.skip('Update a session appointment: failed to comply => complied', async ({
 
   confirmPage = new ConfirmPage(page)
 
-  // strictNullChecks-todo -- From initial strictNullChecks audit
   await confirmPage.expect.toShowAnswers(team.supervisor, project.availability)
   await confirmPage.expect.toShowOutcome('Attended \u2013 complied')
   await confirmPage.expect.toShowComplianceAnswer()
@@ -89,9 +87,7 @@ test.skip('Update a session appointment: failed to comply => complied', async ({
 
   const contactOutcome = {
     outcome: 'Attended - Complied',
-    // strictNullChecks-todo -- From initial strictNullChecks audit
     startTime: project.availability.startTime,
-    // strictNullChecks-todo -- From initial strictNullChecks audit
     endTime: project.availability.endTime,
   }
 
