@@ -10,17 +10,11 @@
 //    When I submit the form
 //    Then I see the attendance outcome page with errors
 
-//  Scenario: Validating updating a future appointment with an attended outcome
+//  Scenario: Validating updating a future appointment with an unattended, unenforceable outcome
 //    Given I am on the attendance outcome page for an appointment in the future
-//    And I complete the form with an outcome that is attended
+//    And I complete the form with an outcome that is not attended and not enforceable
 //    When I submit the form
-//    Then I see the attendance outcome page with errors
-
-//  Scenario: Validating updating a future appointment with an enforceable outcome
-//    Given I am on the attendance outcome page for an appointment in the future
-//    And I complete the form with an outcome that is enforceable
-//    When I submit the form
-//    Then I see the attendance outcome page with errors
+//    Then I see the confirm details page
 
 //  Scenario: Completing the attendance outcome page (attended)
 //    Given I am on the attendance outcome page for an appointment
@@ -48,7 +42,6 @@ import {
 } from '../../../server/testutils/factories/contactOutcomeFactory'
 import appointmentFactory from '../../../server/testutils/factories/appointmentFactory'
 import DateTimeFormats from '../../../server/utils/dateTimeUtils'
-import { ContactOutcomeDto } from '../../../server/@types/shared'
 import appointmentOutcomeFormFactory from '../../../server/testutils/factories/appointmentOutcomeFormFactory'
 import projectFactory from '../../../server/testutils/factories/projectFactory'
 import ConfirmDetailsPage from '../../pages/appointments/confirmDetailsPage'
@@ -102,37 +95,13 @@ context('Attendance outcome', () => {
     page.notesQuestions.shouldShowIsSensitiveValue()
   })
 
-  // Scenario: Validating updating a future appointment with an attended outcome
-  it('validates updating a future appointment with an attended outcome', function test() {
-    const contactOutcomes = contactOutcomesFactory.build({
-      contactOutcomes: [contactOutcomeFactory.build({ attended: true }), contactOutcomeFactory.build()],
-    })
-    cy.task('stubGetContactOutcomes', { contactOutcomes })
-
-    // Given I am on the attendance outcome page for an appointment in the future
-    const appointmentInTheFuture = appointmentOutcomeFormFactory.build({
-      date: DateTimeFormats.getTodaysDatePlusDays(1).formattedDate,
-      isSensitive: undefined,
-    })
-
-    cy.task('stubGetAppointmentForm', appointmentInTheFuture)
-    const page = AttendanceOutcomePage.visit(this.appointment)
-
-    // And I complete the form with an outcome that is attended
-    const attendedOutcomeCode = contactOutcomes.contactOutcomes.filter((o: ContactOutcomeDto) => o.attended)[0].code
-    page.completeForm(attendedOutcomeCode)
-
-    // When I submit the form
-    page.clickSubmit()
-
-    // Then I see the attendance outcome page with errors
-    page.shouldShowErrorSummary('attendanceOutcome', 'The outcome entered must be: acceptable absence')
-  })
-
-  // Scenario: Validating updating a future appointment with an enforceable outcome
+  // Scenario: Validating updating a future appointment with an unattended, unenforceable outcome
   it('validates updating a future appointment with an enforceable outcome', function test() {
     const contactOutcomes = contactOutcomesFactory.build({
-      contactOutcomes: [contactOutcomeFactory.build({ enforceable: true }), contactOutcomeFactory.build()],
+      contactOutcomes: [
+        contactOutcomeFactory.build({ enforceable: false, attended: false }),
+        contactOutcomeFactory.build(),
+      ],
     })
     cy.task('stubGetContactOutcomes', { contactOutcomes })
 
@@ -145,16 +114,15 @@ context('Attendance outcome', () => {
     cy.task('stubGetAppointmentForm', appointmentInTheFuture)
     const page = AttendanceOutcomePage.visit(this.appointment)
 
-    // And I complete the form with an outcome that is enforceable
-    const enforceableOutcomeCode = contactOutcomes.contactOutcomes.filter((o: ContactOutcomeDto) => o.enforceable)[0]
-      .code
-    page.completeForm(enforceableOutcomeCode)
+    // And I complete the form with an outcome that is not attended and not enforceable
+    page.completeForm(contactOutcomes.contactOutcomes[0].code)
 
+    cy.task('stubSaveAppointmentForm')
     // When I submit the form
     page.clickSubmit()
 
-    // Then I see the attendance outcome page with errors
-    page.shouldShowErrorSummary('attendanceOutcome', 'The outcome entered must be: acceptable absence')
+    // Then I see the confirm details page
+    Page.verifyOnPage(ConfirmDetailsPage, this.appointment)
   })
 
   // Scenario: Completing the attendance outcome page (attended)

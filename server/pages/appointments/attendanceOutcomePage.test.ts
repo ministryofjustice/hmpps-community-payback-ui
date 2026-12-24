@@ -444,6 +444,55 @@ describe('AttendanceOutcomePage', () => {
 
         expect(result.items).toEqual(expectedItems)
       })
+
+      it.each([
+        [DateTimeFormats.getTodaysDatePlusDays(1).formattedDate, '09:00', () => {}],
+        [
+          DateTimeFormats.getTodaysDatePlusDays(0).formattedDate,
+          '12:01',
+          () => {
+            jest
+              .useFakeTimers()
+              .setSystemTime(new Date(`${DateTimeFormats.getTodaysDatePlusDays(0).formattedDate}T${'12:00'}`))
+          },
+        ],
+      ])(
+        'should not include attended or enforceable contact outcomes if appointment is in the future %s %s',
+        (date, time, setTime) => {
+          const form = appointmentOutcomeFormFactory.build({
+            startTime: time,
+            date,
+          })
+
+          setTime()
+
+          const attendedOutcome = contactOutcomeFactory.build({ attended: true, enforceable: false })
+          const enforceableOutcome = contactOutcomeFactory.build({ attended: false, enforceable: true })
+          const acceptableAbsenceOutcome = contactOutcomeFactory.build({ attended: false, enforceable: false })
+
+          const page = new AttendanceOutcomePage()
+
+          const result = page.viewData(
+            appointment,
+            form,
+            [attendedOutcome, enforceableOutcome, acceptableAbsenceOutcome],
+            {} as AttendanceOutcomeBody,
+            true,
+          )
+
+          const expectedItems = [
+            {
+              text: acceptableAbsenceOutcome.name,
+              value: acceptableAbsenceOutcome.code,
+              checked: false,
+            },
+          ]
+
+          expect(result.items).toEqual(expectedItems)
+
+          jest.clearAllTimers()
+        },
+      )
     })
   })
 
