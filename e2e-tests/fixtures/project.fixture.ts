@@ -34,7 +34,8 @@ export default async ({ page, team, placementType }: ProjectFixtureSetup): Promi
     if (placementType === 'ete') {
       return { name: 'ETE Automated Test Bucket', code: 'N56ETEAUT' }
     }
-    if (projectCache[placementType]) {
+    const existingProject = projectCache[placementType]
+    if (existingProject) {
       /*
        * If a project has been created for this run of tests
        * return the test from memory
@@ -45,8 +46,8 @@ export default async ({ page, team, placementType }: ProjectFixtureSetup): Promi
        * saved from the previous test
        */
 
-      return base.step(`Using project from cache: ${projectCache[placementType].name}`, async () => {
-        return projectCache[placementType]
+      return base.step(`Using project from cache: ${existingProject.name}`, async () => {
+        return existingProject
       })
     }
     const project = await base.step(`Creating fresh project`, async () => {
@@ -63,8 +64,8 @@ export default async ({ page, team, placementType }: ProjectFixtureSetup): Promi
       })
     })
 
-    await base.step(`Caching project: ${project.projectName}`, async () => {
-      projectCache[placementType] = {
+    return base.step(`Caching project: ${project.projectName}`, async () => {
+      const cachedProject: Project = {
         name: project.projectName,
         code: project.projectCode,
         // strictNullChecks-todo -- From initial strictNullChecks audit
@@ -75,11 +76,10 @@ export default async ({ page, team, placementType }: ProjectFixtureSetup): Promi
             }
           : undefined,
       }
+      projectCache[placementType] = cachedProject
+      return cachedProject
     })
-
-    return projectCache[placementType]
   })
 
-  // strictNullChecks-todo -- From initial strictNullChecks audit
   return projectFixture
 }
