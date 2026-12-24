@@ -407,8 +407,7 @@ describe('NotesUtils', () => {
 
     it.each([false, undefined, null])(
       'should include form sensitive value if appointment sensitive value is not true',
-      // strictNullChecks-todo -- From initial strictNullChecks audit
-      (appointmentIsSensitive?: boolean) => {
+      (appointmentIsSensitive?: boolean | null) => {
         const form = courseCompletionFormFactory.build({ isSensitive: 'yes' })
         const result = NotesUtils.requestBody(form, appointmentIsSensitive)
         expect(result.sensitive).toBe(true)

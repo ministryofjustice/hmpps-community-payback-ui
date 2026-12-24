@@ -1,3 +1,5 @@
+import { createMock } from '@golevelup/ts-jest'
+import type { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import IncentivesSchemeClient from '../data/incentivesSchemeClient'
 import IncentivesSchemeService from './incentivesSchemeService'
 import incentivesSchemeDetailsFactory from '../testutils/factories/incentivesSchemeDetailsFactory'
@@ -6,8 +8,9 @@ import incentivesSchemeMetadataFactory from '../testutils/factories/incentivesSc
 jest.mock('../data/incentivesSchemeClient')
 
 describe('IncentivesSchemeService', () => {
-  // strictNullChecks-todo -- From initial strictNullChecks audit
-  const incentivesSchemeClient = new IncentivesSchemeClient(null) as jest.Mocked<IncentivesSchemeClient>
+  const incentivesSchemeClient = new IncentivesSchemeClient(
+    createMock<AuthenticationClient>(),
+  ) as jest.Mocked<IncentivesSchemeClient>
   let incentivesSchemeService: IncentivesSchemeService
 
   beforeEach(() => {

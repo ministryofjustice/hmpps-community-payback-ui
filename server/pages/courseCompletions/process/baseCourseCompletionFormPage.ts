@@ -5,7 +5,7 @@ import { CourseCompletionForm } from '../../../services/forms/courseCompletionFo
 import { pathWithQuery } from '../../../utils/utils'
 import { CourseCompletionPageInput } from '../../courseCompletionIndexPage'
 import PageWithValidation from '../../pageWithValidation'
-import pathMap, { CourseCompletionPage } from './pathMap'
+import pathMap, { CourseCompletionPage, NavigationPaths } from './pathMap'
 
 interface Person {
   name: string
@@ -31,7 +31,8 @@ export default abstract class BaseCourseCompletionFormPage<TBody> extends PageWi
   }
 
   nextPath(courseCompletionId: string, formId?: string): string {
-    const nextPage = pathMap[this.page].next
+    const navigationPaths: NavigationPaths = pathMap[this.page]
+    const nextPage = navigationPaths.next
     if (nextPage) {
       return this.pathWithFormId(paths.courseCompletions.process({ id: courseCompletionId, page: nextPage }), formId)
     }
@@ -62,16 +63,16 @@ export default abstract class BaseCourseCompletionFormPage<TBody> extends PageWi
     formId?: string
     originalSearch?: CourseCompletionPageInput
   }): string {
-    const backPage = pathMap[this.page].back
+    const navigationPaths: NavigationPaths = pathMap[this.page]
+    const backPage = navigationPaths.back
 
     if (backPage) {
       const backPath = this.pathWithFormId(
         paths.courseCompletions.process({ id: courseCompletionId, page: backPage }),
         formId,
       )
-      if (pathMap[this.page].backQuery) {
-        // strictNullChecks-todo -- From initial strictNullChecks audit
-        return pathWithQuery(backPath, { backQuery: pathMap[this.page].backQuery })
+      if (navigationPaths.backQuery) {
+        return pathWithQuery(backPath, { backQuery: navigationPaths.backQuery })
       }
 
       return backPath

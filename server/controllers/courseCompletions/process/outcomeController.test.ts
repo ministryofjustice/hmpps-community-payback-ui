@@ -13,7 +13,7 @@ import unpaidWorkDetailsFactory from '../../../testutils/factories/unpaidWorkDet
 import offenderFullFactory from '../../../testutils/factories/offenderFullFactory'
 import appointmentFactory from '../../../testutils/factories/appointmentFactory'
 import NotesUtils from '../../../utils/components/notesUtils'
-import { GovUkSummaryListItem, YesOrNo } from '../../../@types/user-defined'
+import { GovUkSummaryListItem } from '../../../@types/user-defined'
 import AppointmentService from '../../../services/appointmentService'
 
 describe('OutcomeController', () => {
@@ -119,7 +119,7 @@ describe('OutcomeController', () => {
       ]
       jest.spyOn(GovukFrontendDateInput, 'getDateItemsFromStructuredDate').mockReturnValue(dateItems)
       const isSensitiveItem = [{ text: 'Yes', value: 'yes', checked: true }]
-      const notesItems = { isSensitiveItem, notes: form.notes, showIsSensitiveQuestion: true }
+      const notesItems = { isSensitiveItem, notes: form.notes }
       jest.spyOn(NotesUtils, 'questionItems').mockReturnValue(notesItems)
 
       const viewData = {
@@ -296,7 +296,6 @@ describe('OutcomeController', () => {
       const notesItems = {
         notes: 'some',
         isSensitiveItem,
-        showIsSensitiveQuestion: true,
       }
       jest.spyOn(NotesUtils, 'questionItems').mockReturnValue(notesItems)
 
@@ -364,9 +363,6 @@ describe('OutcomeController', () => {
       const notesItems = {
         notes,
         isSensitiveItem,
-        showIsSensitiveQuestion: true,
-        // strictNullChecks-todo -- From initial strictNullChecks audit
-        isSensitiveValue: undefined as YesOrNo,
       }
       jest.spyOn(NotesUtils, 'questionItems').mockReturnValue(notesItems)
 

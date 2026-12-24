@@ -1,3 +1,5 @@
+import { createMock } from '@golevelup/ts-jest'
+import type { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import ProjectClient from '../data/projectClient'
 import ProjectService from './projectService'
 import projectFactory from '../testutils/factories/projectFactory'
@@ -6,8 +8,7 @@ import pagedModelProjectOutcomeSummaryFactory from '../testutils/factories/paged
 jest.mock('../data/projectClient')
 
 describe('ProjectService', () => {
-  // strictNullChecks-todo -- From initial strictNullChecks audit
-  const projectClient = new ProjectClient(null) as jest.Mocked<ProjectClient>
+  const projectClient = new ProjectClient(createMock<AuthenticationClient>()) as jest.Mocked<ProjectClient>
   let projectService: ProjectService
 
   beforeEach(() => {

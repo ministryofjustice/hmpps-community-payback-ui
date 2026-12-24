@@ -1,3 +1,5 @@
+import { createMock } from '@golevelup/ts-jest'
+import type { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import FormClient from '../../data/formClient'
 import { CourseCompletionPageInput } from '../../pages/courseCompletionIndexPage'
 import courseCompletionFormFactory from '../../testutils/factories/courseCompletionFormFactory'
@@ -13,8 +15,7 @@ jest.mock('crypto', () => {
 })
 
 describe('CourseCompletionFormService', () => {
-  // strictNullChecks-todo -- From initial strictNullChecks audit
-  const formClient = new FormClient(null) as jest.Mocked<FormClient>
+  const formClient = new FormClient(createMock<AuthenticationClient>()) as jest.Mocked<FormClient>
   let courseCompletionFormService: CourseCompletionFormService
 
   beforeEach(() => {

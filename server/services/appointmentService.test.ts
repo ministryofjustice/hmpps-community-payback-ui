@@ -1,3 +1,5 @@
+import { createMock } from '@golevelup/ts-jest'
+import type { AuthenticationClient } from '@ministryofjustice/hmpps-auth-clients'
 import { GetAppointmentTasksRequest } from '../@types/user-defined'
 import AppointmentClient, { GetAppointmentsRequest } from '../data/appointmentClient'
 import appointmentFactory from '../testutils/factories/appointmentFactory'
@@ -14,8 +16,7 @@ import appointmentDocumentFactory from '../testutils/factories/appointmentDocume
 jest.mock('../data/appointmentClient')
 
 describe('AppointmentService', () => {
-  // strictNullChecks-todo -- From initial strictNullChecks audit
-  const appointmentClient = new AppointmentClient(null) as jest.Mocked<AppointmentClient>
+  const appointmentClient = new AppointmentClient(createMock<AuthenticationClient>()) as jest.Mocked<AppointmentClient>
   let appointmentService: AppointmentService
 
   beforeEach(() => {

@@ -9,9 +9,9 @@ export type CourseCompletionPage =
   | 'confirm'
   | 'unableToCreditTime'
 
-type NavigationPaths = { back?: CourseCompletionPage; next?: CourseCompletionPage; backQuery?: string }
+export type NavigationPaths = { back?: CourseCompletionPage; next?: CourseCompletionPage; backQuery?: string }
 
-const pathMap: Record<CourseCompletionPage, NavigationPaths> = {
+const pathMap = {
   crn: { next: 'person' },
   person: { back: 'crn', next: 'history' },
   history: { back: 'person', next: 'requirement' },
@@ -21,6 +21,6 @@ const pathMap: Record<CourseCompletionPage, NavigationPaths> = {
   outcome: { back: 'appointments', next: 'confirm', backQuery: 'fromOutcome' },
   confirm: { back: 'outcome' },
   unableToCreditTime: {},
-}
+} satisfies Record<CourseCompletionPage, NavigationPaths>
 
 export default pathMap

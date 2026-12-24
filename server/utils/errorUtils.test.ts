@@ -307,8 +307,7 @@ describe('errorUtils', () => {
       },
     )
 
-    // strictNullChecks-todo -- From initial strictNullChecks audit
-    it.each([500, undefined])('throws error when responseStatus is %s', (responseStatus: number) => {
+    it.each([500, undefined])('throws error when responseStatus is %s', (responseStatus?: number) => {
       const error = Object.assign(new SanitisedError<ErrorResponse>(), {
         responseStatus,
         data: errorResponseFactory.build({ errors: [issue('An error')], status: responseStatus }),
