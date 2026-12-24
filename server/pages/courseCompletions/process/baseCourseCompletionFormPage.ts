@@ -62,16 +62,16 @@ export default abstract class BaseCourseCompletionFormPage<TBody> extends PageWi
     formId?: string
     originalSearch?: CourseCompletionPageInput
   }): string {
-    const backPage = pathMap[this.page].back
+    const navigationPaths = pathMap[this.page]
+    const backPage = navigationPaths.back
 
     if (backPage) {
       const backPath = this.pathWithFormId(
         paths.courseCompletions.process({ id: courseCompletionId, page: backPage }),
         formId,
       )
-      if (pathMap[this.page].backQuery) {
-        // strictNullChecks-todo -- From initial strictNullChecks audit
-        return pathWithQuery(backPath, { backQuery: pathMap[this.page].backQuery })
+      if (navigationPaths.backQuery) {
+        return pathWithQuery(backPath, { backQuery: navigationPaths.backQuery })
       }
 
       return backPath
