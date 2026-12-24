@@ -11,7 +11,7 @@ import ConfirmPage from './confirmPage'
 import pathMap from './pathMap'
 import DateTimeFormats from '../../../utils/dateTimeUtils'
 import GovUkRadioGroup from '../../../forms/GovUkRadioGroup'
-import { YesOrNo } from '../../../@types/user-defined'
+import { GovUkSummaryListItem, YesOrNo } from '../../../@types/user-defined'
 
 describe('ConfirmPage', () => {
   const pageName = 'confirm'
@@ -176,14 +176,13 @@ describe('ConfirmPage', () => {
         }
 
         const result = page.personItems({ courseCompletionId, form, formId, unpaidWorkDetails })
-        const personItems = [
+        const personItems: GovUkSummaryListItem[] = [
           {
             key: {
               text: 'CRN',
             },
             value: {
-              // strictNullChecks-todo -- From initial strictNullChecks audit
-              text: undefined as string,
+              text: undefined,
             },
             actions: {
               items: [
@@ -336,13 +335,12 @@ describe('ConfirmPage', () => {
 
           const result = page.appointmentItems({ courseCompletionId, form, formId, canChangeAppointment: false })
 
-          const teamItem = {
+          const teamItem: GovUkSummaryListItem = {
             key: {
               text: 'Project team',
             },
             value: {
-              // strictNullChecks-todo -- From initial strictNullChecks audit
-              text: undefined as string,
+              text: undefined,
             },
             actions: {
               items: [
@@ -356,13 +354,12 @@ describe('ConfirmPage', () => {
               ],
             },
           }
-          const projectItem = {
+          const projectItem: GovUkSummaryListItem = {
             key: {
               text: 'Project',
             },
             value: {
-              // strictNullChecks-todo -- From initial strictNullChecks audit
-              text: undefined as string,
+              text: undefined,
             },
             actions: {
               items: [
@@ -401,13 +398,12 @@ describe('ConfirmPage', () => {
             canChangeAppointment: false,
           })
 
-          const teamItem = {
+          const teamItem: GovUkSummaryListItem = {
             key: {
               text: 'Project team',
             },
             value: {
-              // strictNullChecks-todo -- From initial strictNullChecks audit
-              text: undefined as string,
+              text: undefined,
             },
             actions: {
               items: [
@@ -421,13 +417,12 @@ describe('ConfirmPage', () => {
               ],
             },
           }
-          const projectItem = {
+          const projectItem: GovUkSummaryListItem = {
             key: {
               text: 'Project',
             },
             value: {
-              // strictNullChecks-todo -- From initial strictNullChecks audit
-              text: undefined as string,
+              text: undefined,
             },
             actions: {
               items: [
@@ -658,13 +653,12 @@ describe('ConfirmPage', () => {
 
         const result = page.appointmentItems({ courseCompletionId, form, formId, canChangeAppointment: false })
 
-        const creditedTimeItem = {
+        const creditedTimeItem: GovUkSummaryListItem = {
           key: {
             text: 'Credited time',
           },
           value: {
-            // strictNullChecks-todo -- From initial strictNullChecks audit
-            text: undefined as string,
+            text: undefined,
           },
           actions: {
             items: [
@@ -729,13 +723,12 @@ describe('ConfirmPage', () => {
 
         const result = page.appointmentItems({ courseCompletionId, form, formId, canChangeAppointment: false })
 
-        const appointmentDateItem = {
+        const appointmentDateItem: GovUkSummaryListItem = {
           key: {
             text: 'Appointment date',
           },
           value: {
-            // strictNullChecks-todo -- From initial strictNullChecks audit
-            text: undefined as string,
+            text: undefined,
           },
           actions: {
             items: [
@@ -908,14 +901,13 @@ describe('ConfirmPage', () => {
           canChangeAppointment: false,
         })
 
-        const appointmentItems = [
+        const appointmentItems: GovUkSummaryListItem[] = [
           {
             key: {
               text: 'Project team',
             },
             value: {
-              // strictNullChecks-todo -- From initial strictNullChecks audit
-              text: undefined as string,
+              text: undefined,
             },
             actions: {
               items: [
@@ -934,8 +926,7 @@ describe('ConfirmPage', () => {
               text: 'Project',
             },
             value: {
-              // strictNullChecks-todo -- From initial strictNullChecks audit
-              text: undefined as string,
+              text: undefined,
             },
             actions: {
               items: [
@@ -954,8 +945,7 @@ describe('ConfirmPage', () => {
               text: 'Credited time',
             },
             value: {
-              // strictNullChecks-todo -- From initial strictNullChecks audit
-              text: undefined as string,
+              text: undefined,
             },
             actions: {
               items: [
@@ -974,8 +964,7 @@ describe('ConfirmPage', () => {
               text: 'Appointment date',
             },
             value: {
-              // strictNullChecks-todo -- From initial strictNullChecks audit
-              text: undefined as string,
+              text: undefined,
             },
             actions: {
               items: [
@@ -994,8 +983,7 @@ describe('ConfirmPage', () => {
               text: 'Notes',
             },
             value: {
-              // strictNullChecks-todo -- From initial strictNullChecks audit
-              html: undefined as string,
+              html: undefined,
             },
             actions: {
               items: [
@@ -1097,13 +1085,12 @@ describe('ConfirmPage', () => {
 
         const result = page.appointmentItems({ courseCompletionId, form, formId, canChangeAppointment: false })
 
-        const notesItem = {
+        const notesItem: GovUkSummaryListItem = {
           key: {
             text: 'Notes',
           },
           value: {
-            // strictNullChecks-todo -- From initial strictNullChecks audit
-            html: undefined as string,
+            html: undefined,
           },
           actions: {
             items: [
