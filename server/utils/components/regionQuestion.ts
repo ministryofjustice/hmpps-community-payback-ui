@@ -3,7 +3,7 @@ import { GovUkSelectOption, ValidationErrors } from '../../@types/user-defined'
 import GovUkSelectInput from '../../forms/GovUkSelectInput'
 
 export type RegionQuestionBody = {
-  provider: string
+  provider?: string
 }
 
 export type RegionQuestionViewData = {
