@@ -1,7 +1,7 @@
-{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/character-count/macro.njk" import govukCharacterCount %}
 {% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
 
-{{ govukTextarea({
+{{ govukCharacterCount({
   name: "notes",
   id: "notes",
   value: notes,
@@ -13,7 +13,8 @@
     text: "Notes (optional)",
     classes: "govuk-label--m",
     isPageHeading: false
-  }
+  },
+  maxlength: 4000
 }) }}
 {% if isSensitiveItem | length %}
   {{ govukCheckboxes({
