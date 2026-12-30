@@ -40,6 +40,8 @@
   {% endfor %}
 {% endif %}
 
+{% include "../partials/warningAlert.njk" %}
+
 {% call pageHeader({ title: session.projectName, caption: session.projectCode | urldecode | safe }) %}
   {% if bulkUpdatePath %}
     {{ govukButton({

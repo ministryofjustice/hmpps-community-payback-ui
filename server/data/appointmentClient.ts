@@ -4,6 +4,7 @@ import logger from '../../logger'
 import paths from '../paths/api'
 import { AppointmentDto } from '../@types/shared/models/AppointmentDto'
 import {
+  ApiResponseUnit,
   AppointmentDocumentsDto,
   CreateAppointmentDto,
   CreatedAppointmentDto,
@@ -58,9 +59,12 @@ export default class AppointmentClient extends RestClient {
     projectCode: string,
     data: UpdateAppointmentDto,
     confirmWarnings?: boolean,
-  ): Promise<void> {
+  ): Promise<ApiResponseUnit> {
     const path = paths.appointments.outcome({ projectCode, appointmentId: data.deliusId.toString() })
-    return this.put({ path, data, query: confirmWarningsQuery(confirmWarnings) }, asSystem(username))
+    return (await this.put(
+      { path, data, query: confirmWarningsQuery(confirmWarnings) },
+      asSystem(username),
+    )) as ApiResponseUnit
   }
 
   bulkUpdate(

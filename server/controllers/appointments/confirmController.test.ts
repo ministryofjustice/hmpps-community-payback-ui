@@ -3,6 +3,7 @@ import type { NextFunction, Request, Response } from 'express'
 import { SanitisedError } from '@ministryofjustice/hmpps-rest-client'
 import { NotFound } from 'http-errors'
 import ConfirmPage from '../../pages/appointments/confirmPage'
+import { ApiResponseUnit } from '../../@types/shared'
 import ConfirmController from './confirmController'
 import AppointmentService from '../../services/appointmentService'
 import appointmentFactory from '../../testutils/factories/appointmentFactory'
@@ -764,6 +765,36 @@ describe('ConfirmController', () => {
         expect(request.flash).toHaveBeenCalledWith('success', 'Attendance recorded')
       })
 
+      it('flashes a warning when the appointment is saved but travel time was not added', async () => {
+        mockPageInstance.exitForm.mockReturnValue('next')
+        jest.spyOn(AlertPractitionerQuestion, 'isAlertSelected').mockReturnValue(true)
+        const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
+        const project = projectFactory.build()
+        const appointment = appointmentFactory.build({ version: appointmentVersion })
+        const form = appointmentOutcomeFormFactory.build({
+          contactOutcome: contactOutcomeFactory.build({ attended: true }),
+          deliusVersion: formAppointmentVersion,
+          project: { code: project.projectCode },
+        })
+
+        projectService.getProject.mockResolvedValue(project)
+        appointmentService.getAppointment.mockResolvedValue(appointment)
+        appointmentFormService.getForm.mockResolvedValue(form)
+        appointmentService.saveAppointment.mockResolvedValue({
+          success: true,
+          warnings: [{ field: '', code: 'TRAVEL_TIME_EXCEEDS_REMAINING_REQUIREMENT_TIME', data: {} }],
+        } as ApiResponseUnit)
+
+        const requestHandler = confirmController.submitUpdate()
+        await requestHandler(request, response, next)
+
+        expect(request.flash).toHaveBeenCalledWith('success', 'Attendance recorded')
+        expect(request.flash).toHaveBeenCalledWith('warning', [
+          'Travel time was not added because it is more than the hours left on the requirement',
+        ])
+        expect(response.redirect).toHaveBeenCalledWith('next')
+      })
+
       it('should add a session link to the success message if project has changed', async () => {
         const nextPath = 'next'
         mockPageInstance.exitForm.mockReturnValue(nextPath)
@@ -1271,6 +1302,42 @@ describe('ConfirmController', () => {
           'user-name',
         )
         expect(response.redirect).toHaveBeenCalledWith(nextPath)
+      })
+
+      it('flashes a warning once when travel time was not added for some of the appointments', async () => {
+        mockPageInstance.exitForm.mockReturnValue('next')
+        jest.spyOn(AlertPractitionerQuestion, 'isAlertSelected').mockReturnValue(true)
+        const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
+        const appointments = appointmentFactory.buildList(3, { version: appointmentVersion })
+        const form = appointmentOutcomeFormFactory.build({
+          contactOutcome: contactOutcomeFactory.build({ attended: true }),
+          deliusVersion: formAppointmentVersion,
+          appointments: appointments.map(appointment => ({ id: appointment.id, deliusVersion: appointmentVersion })),
+        })
+
+        appointmentService.getAppointment.mockResolvedValue(appointments[0])
+        appointmentFormService.getForm.mockResolvedValue(form)
+        appointmentService.saveAppointments.mockResolvedValue({
+          results: [
+            updateAppointmentOutcomeResultFactory.build({
+              result: 'SUCCESS',
+              warningCodes: ['TRAVEL_TIME_EXCEEDS_REMAINING_REQUIREMENT_TIME'],
+            }),
+            updateAppointmentOutcomeResultFactory.build({
+              result: 'SUCCESS',
+              warningCodes: ['TRAVEL_TIME_EXCEEDS_REMAINING_REQUIREMENT_TIME'],
+            }),
+            updateAppointmentOutcomeResultFactory.build({ result: 'SUCCESS' }),
+          ],
+        })
+
+        const requestHandler = confirmController.submitUpdate()
+        await requestHandler(bulkRequest, response, next)
+
+        expect(bulkRequest.flash).toHaveBeenCalledWith('success', expect.stringContaining('Attendance recorded'))
+        expect(bulkRequest.flash).toHaveBeenCalledWith('warning', [
+          'Travel time was not added because it is more than the hours left on the requirement',
+        ])
       })
 
       it('should include attendance data when didAttend is true', async () => {

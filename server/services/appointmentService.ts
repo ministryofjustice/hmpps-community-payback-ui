@@ -1,4 +1,5 @@
 import {
+  ApiResponseUnit,
   AppointmentDocumentDto,
   AppointmentDto,
   CreateAppointmentDto,
@@ -36,7 +37,7 @@ export default class AppointmentService {
     appointmentData: UpdateAppointmentDto,
     username: string,
     confirmWarnings?: boolean,
-  ): Promise<void> {
+  ): Promise<ApiResponseUnit> {
     return this.appointmentClient.save(username, projectCode, appointmentData, confirmWarnings)
   }
 

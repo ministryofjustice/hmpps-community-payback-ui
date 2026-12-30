@@ -10,6 +10,7 @@ import {
   getApiIssueMessages,
   generateErrorTextList,
   getErrorStatus,
+  flashPostSaveWarnings,
   hasConfirmedWarnings,
 } from './errorUtils'
 import { ApiResponseIssue, ErrorResponse } from '../@types/shared'
@@ -157,6 +158,51 @@ describe('errorUtils', () => {
       [undefined, false],
     ])('returns the confirmed state for body %j', (body, expected) => {
       expect(hasConfirmedWarnings(createMock<Request>({ body }))).toBe(expected)
+    })
+  })
+
+  describe('flashPostSaveWarnings', () => {
+    const issue = (code: string): ApiResponseIssue => ({ field: '', code, data: {} })
+
+    it('flashes a warning for each travel time issue', () => {
+      const request = createMock<Request>()
+
+      flashPostSaveWarnings(request, [
+        issue('TRAVEL_TIME_EXCEEDS_REMAINING_REQUIREMENT_TIME'),
+        issue('AUTOMATED_TRAVEL_TIME_FAILED'),
+      ])
+
+      expect(request.flash).toHaveBeenCalledWith('warning', [
+        'Travel time was not added because it is more than the hours left on the requirement',
+        'Travel time could not be added. Add it manually if it is needed',
+      ])
+    })
+
+    it('flashes a repeated issue once', () => {
+      const request = createMock<Request>()
+
+      flashPostSaveWarnings(request, [issue('AUTOMATED_TRAVEL_TIME_FAILED'), issue('AUTOMATED_TRAVEL_TIME_FAILED')])
+
+      expect(request.flash).toHaveBeenCalledTimes(1)
+      expect(request.flash).toHaveBeenCalledWith('warning', [
+        'Travel time could not be added. Add it manually if it is needed',
+      ])
+    })
+
+    it('ignores other issues, such as warnings the user has already confirmed', () => {
+      const request = createMock<Request>()
+
+      flashPostSaveWarnings(request, [issue('CREDITED_TIME_EXCEEDS_REMAINING_REQUIREMENT_TIME')])
+
+      expect(request.flash).not.toHaveBeenCalled()
+    })
+
+    it.each([[undefined], [[]]])('does nothing when there are no issues (%j)', issues => {
+      const request = createMock<Request>()
+
+      flashPostSaveWarnings(request, issues)
+
+      expect(request.flash).not.toHaveBeenCalled()
     })
   })
 
