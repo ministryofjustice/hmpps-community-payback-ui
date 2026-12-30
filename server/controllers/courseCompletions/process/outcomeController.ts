@@ -15,6 +15,7 @@ import OffenderService from '../../../services/offenderService'
 import NotesUtils from '../../../utils/components/notesUtils'
 import AppointmentService from '../../../services/appointmentService'
 import { EteCourseCompletionEventDto } from '../../../@types/shared'
+import DateTimeFormats from '../../../utils/dateTimeUtils'
 
 type ViewData = {
   dateItems: Array<GovUkFrontendDateInputItem>
@@ -55,10 +56,16 @@ export default class OutcomeController extends BaseController<OutcomePage> {
       hours: this.getPropertyValue({ propertyName: 'hours', req, formData: formData.timeToCredit ?? {} }),
       minutes: this.getPropertyValue({ propertyName: 'minutes', req, formData: formData.timeToCredit ?? {} }),
     }
+
+    const completionDate = DateTimeFormats.isoToDateObj(courseCompletion.completionDateTime)
+    const completionDay = completionDate.getDate()
+    const completionMonth = completionDate.getMonth() + 1
+    const completionYear = completionDate.getFullYear()
+
     const date = {
-      day: this.getPropertyValue({ propertyName: 'date-day', req, formData }),
-      month: this.getPropertyValue({ propertyName: 'date-month', req, formData }),
-      year: this.getPropertyValue({ propertyName: 'date-year', req, formData }),
+      day: this.getPropertyValue({ propertyName: 'date-day', req, formData }) || completionDay,
+      month: this.getPropertyValue({ propertyName: 'date-month', req, formData }) || completionMonth,
+      year: this.getPropertyValue({ propertyName: 'date-year', req, formData }) || completionYear,
     }
     const hasDateError = (errors as ValidationErrors<OutcomePageBody>)['date-day'] !== undefined
     const dateItems = GovukFrontendDateInput.getDateItemsFromStructuredDate(date, hasDateError)
