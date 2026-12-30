@@ -13,7 +13,7 @@ import {
   IAppointmentFormPageController,
 } from '../../@types/user-defined'
 import ProjectService from '../../services/projectService'
-import { catchApiValidationErrorOrPropagate, hasConfirmedWarnings } from '../../utils/errorUtils'
+import { catchApiValidationErrorOrPropagate, flashPostSaveWarnings, hasConfirmedWarnings } from '../../utils/errorUtils'
 import NotesUtils from '../../utils/components/notesUtils'
 import getAppointmentOrSession from '../shared/getAppointmentOrSession'
 import SessionService from '../../services/sessionService'
@@ -290,7 +290,7 @@ export default class ConfirmController implements IAppointmentFormPageController
         const { confirmWarnings, warningCodesAsErrors } = this.excessHoursWarningHandling(_req)
 
         try {
-          await this.appointmentService.saveAppointment(
+          const saved = await this.appointmentService.saveAppointment(
             appointment.projectCode,
             payload,
             res.locals.user.username,
@@ -310,6 +310,7 @@ export default class ConfirmController implements IAppointmentFormPageController
           }
 
           _req.flash('success', message)
+          flashPostSaveWarnings(_req, saved?.warnings)
           return res.redirect(page.exitForm(appointment, project.projectType.group, form))
         } catch (error) {
           return catchApiValidationErrorOrPropagate(
@@ -391,6 +392,13 @@ export default class ConfirmController implements IAppointmentFormPageController
               'Some information could not be bulk updated. Update the missing attendance outcomes individually',
             )
           }
+
+          flashPostSaveWarnings(
+            _req,
+            result.results.flatMap(({ warningCodes = [] }) =>
+              warningCodes.map(code => ({ code, field: '', data: {} })),
+            ),
+          )
 
           return res.redirect(page.exitForm(appointmentOrSessionParams, project.projectType.group, form))
         } catch (error) {

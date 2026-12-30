@@ -99,6 +99,20 @@ describe('appointmentClient', () => {
       expect(response).toBeTruthy()
     })
 
+    it('should return the warnings the API sent with a successful update', async () => {
+      const appointmentData = updateAppointmentOutcomeFactory.build({ deliusId: 1001 })
+      const appointment = appointmentFactory.build()
+      const warnings = [{ field: '', code: 'AUTOMATED_TRAVEL_TIME_FAILED', data: {} }]
+
+      nock(config.apis.communityPaybackApi.url)
+        .put(paths.appointments.outcome({ appointmentId: '1001', projectCode: appointment.projectCode }))
+        .reply(200, { success: true, warnings })
+
+      const response = await appointmentClient.save('some-user-name', appointment.projectCode, appointmentData)
+
+      expect(response.warnings).toEqual(warnings)
+    })
+
     it('should send confirmWarnings when warnings have been confirmed', async () => {
       const appointmentData = updateAppointmentOutcomeFactory.build({ deliusId: 1001 })
       const appointment = appointmentFactory.build()

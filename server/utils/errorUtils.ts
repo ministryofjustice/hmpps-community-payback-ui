@@ -62,6 +62,18 @@ export const getApiIssueMessages = (issues: Array<ApiResponseIssue> = []): Array
 
 export const hasConfirmedWarnings = (request: Request): boolean => request.body?.confirmWarnings === 'true'
 
+// Issues the API returns with a successful update because the appointment is saved even though travel time wasn't added
+export const postSaveWarningCodes = ['TRAVEL_TIME_EXCEEDS_REMAINING_REQUIREMENT_TIME', 'AUTOMATED_TRAVEL_TIME_FAILED']
+
+export const flashPostSaveWarnings = (request: Request, issues: Array<ApiResponseIssue> = []): void => {
+  const messages = getApiIssueMessages(issues.filter(issue => postSaveWarningCodes.includes(issue.code)))
+  const uniqueMessages = [...new Set(messages)]
+
+  if (uniqueMessages.length) {
+    request.flash('warning', uniqueMessages)
+  }
+}
+
 export const catchApiValidationErrorOrPropagate = (
   request: Request,
   response: Response,

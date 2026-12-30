@@ -12,6 +12,11 @@ export const apiIssueMessageTemplates: Record<string, string> = {
   },
   CREDITED_ETE_TIME_EXCEEDS_REMAINING_ETE_TIME:
     'Credited time of {timeToCredit} exceeds the remaining allowed ETE time of {remainingEteTime}',
+  // Returned with a successful update, because the appointment is saved even when travel time can't be added
+  TRAVEL_TIME_EXCEEDS_REMAINING_REQUIREMENT_TIME:
+    'Travel time was not added because it is more than the hours left on the requirement',
+  AUTOMATED_TRAVEL_TIME_FAILED:
+    'Travel time could not be updated. Check the travel time adjustment and correct it manually if needed',
   UNKNOWN_PROJECT_CODE: "Project not found for ID '{code}'",
   COULD_NOT_FIND_UNPAID_WORK_DETAILS:
     'Cannot find unpaid work details for CRN {crn} and event number {deliusEventNumber}',
