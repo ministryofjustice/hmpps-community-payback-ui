@@ -36,7 +36,11 @@ describe('apiIssueMessage', () => {
       {},
       'Travel time was not added because it is more than the hours left on the requirement',
     ],
-    ['AUTOMATED_TRAVEL_TIME_FAILED', {}, 'Travel time could not be added. Add it manually if it is needed'],
+    [
+      'AUTOMATED_TRAVEL_TIME_FAILED',
+      {},
+      'Travel time could not be updated. Check the travel time adjustment and correct it manually if needed',
+    ],
     ['UNKNOWN_PROJECT_CODE', { code: 'PC01' }, "Project not found for ID 'PC01'"],
     [
       'COULD_NOT_FIND_UNPAID_WORK_DETAILS',

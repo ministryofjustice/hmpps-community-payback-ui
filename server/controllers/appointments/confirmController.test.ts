@@ -795,6 +795,36 @@ describe('ConfirmController', () => {
         expect(response.redirect).toHaveBeenCalledWith('next')
       })
 
+      it('flashes a warning and redirects to the original path when travel time was not added', async () => {
+        const originalPath = '/appointments/person-appointments'
+        mockPageInstance.exitForm.mockReturnValue(originalPath)
+        jest.spyOn(AlertPractitionerQuestion, 'isAlertSelected').mockReturnValue(true)
+        const response = createMock<Response>({ locals: { user: { username: 'user-name' } } })
+        const project = projectFactory.build()
+        const appointment = appointmentFactory.build({ version: appointmentVersion })
+        const form = appointmentOutcomeFormFactory.build({
+          contactOutcome: contactOutcomeFactory.build({ attended: true }),
+          deliusVersion: formAppointmentVersion,
+          project: { code: project.projectCode },
+          originalPath,
+        })
+
+        projectService.getProject.mockResolvedValue(project)
+        appointmentService.getAppointment.mockResolvedValue(appointment)
+        appointmentFormService.getForm.mockResolvedValue(form)
+        appointmentService.saveAppointment.mockResolvedValue({
+          success: true,
+          warnings: [{ field: '', code: 'TRAVEL_TIME_EXCEEDS_REMAINING_REQUIREMENT_TIME', data: {} }],
+        } as ApiResponseUnit)
+
+        await confirmController.submitUpdate()(request, response, next)
+
+        expect(request.flash).toHaveBeenCalledWith('warning', [
+          'Travel time was not added because it is more than the hours left on the requirement',
+        ])
+        expect(response.redirect).toHaveBeenCalledWith(originalPath)
+      })
+
       it('should add a session link to the success message if project has changed', async () => {
         const nextPath = 'next'
         mockPageInstance.exitForm.mockReturnValue(nextPath)

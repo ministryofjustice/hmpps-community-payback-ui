@@ -174,7 +174,7 @@ describe('errorUtils', () => {
 
       expect(request.flash).toHaveBeenCalledWith('warning', [
         'Travel time was not added because it is more than the hours left on the requirement',
-        'Travel time could not be added. Add it manually if it is needed',
+        'Travel time could not be updated. Check the travel time adjustment and correct it manually if needed',
       ])
     })
 
@@ -185,7 +185,7 @@ describe('errorUtils', () => {
 
       expect(request.flash).toHaveBeenCalledTimes(1)
       expect(request.flash).toHaveBeenCalledWith('warning', [
-        'Travel time could not be added. Add it manually if it is needed',
+        'Travel time could not be updated. Check the travel time adjustment and correct it manually if needed',
       ])
     })
 
