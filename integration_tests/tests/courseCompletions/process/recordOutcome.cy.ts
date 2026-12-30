@@ -130,6 +130,7 @@ context('Outcome Page', () => {
 
     //  When I complete the form
     page.timeInput.enterTime()
+    page.clearAppointmentDate()
     page.enterAppointmentDate('15', '03', '2026')
     page.notesQuestions.completeForm()
     page.clickSubmit()
@@ -144,6 +145,7 @@ context('Outcome Page', () => {
 
     //  Given I am on the form page
     const page = OutcomePage.visit(courseCompletion)
+    page.clearAppointmentDate()
 
     //  When I submit an invalid form
     // And I enter notes
