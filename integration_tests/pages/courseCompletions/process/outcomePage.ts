@@ -41,6 +41,10 @@ export default class OutcomePage extends BaseCourseCompletionsPage {
     this.dateInput.enterDates(day, month, year)
   }
 
+  clearAppointmentDate() {
+    this.dateInput.clear()
+  }
+
   shouldShowErrors() {
     this.timeInput.shouldShowMissingValueError()
     this.shouldShowErrorSummary('date-day', 'Appointment date must include a day, month and year')

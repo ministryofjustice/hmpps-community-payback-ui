@@ -15,6 +15,7 @@ import appointmentFactory from '../../../testutils/factories/appointmentFactory'
 import NotesUtils from '../../../utils/components/notesUtils'
 import { GovUkSummaryListItem } from '../../../@types/user-defined'
 import AppointmentService from '../../../services/appointmentService'
+import DateTimeFormats from '../../../utils/dateTimeUtils'
 
 describe('OutcomeController', () => {
   const username = 'username'
@@ -159,6 +160,29 @@ describe('OutcomeController', () => {
       expect(NotesUtils.questionItems).toHaveBeenCalledWith({}, form, undefined)
     })
 
+    it('returns date values from course completion itself if values are not in form', async () => {
+      const formId = '12'
+      formService.getForm.mockResolvedValue({})
+      const request = createMock<Request>({ params: { id: '1' }, query: { form: formId }, body: {} })
+
+      const requestHandler = outcomeController.show()
+      await requestHandler(request, response, next)
+
+      const completionDate = DateTimeFormats.isoToDateObj(courseCompletion.completionDateTime)
+      const day = completionDate.getDate()
+      const month = completionDate.getMonth() + 1
+      const year = completionDate.getFullYear()
+
+      expect(GovukFrontendDateInput.getDateItemsFromStructuredDate).toHaveBeenLastCalledWith(
+        {
+          day,
+          month,
+          year,
+        },
+        false,
+      )
+    })
+
     it('fetches appointment if form has appointmentIdToUpdate', async () => {
       const appointmentId = 123
       const projectCode = 'PROJECT123'
@@ -254,8 +278,6 @@ describe('OutcomeController', () => {
       })
       expect(formService.getForm).toHaveBeenCalledTimes(1)
       expect(CourseCompletionUtils.formattedCourseDetails).toHaveBeenCalledWith(courseCompletion)
-
-      expect(GovukFrontendDateInput.getDateItemsFromStructuredDate).toHaveBeenLastCalledWith({}, false)
       expect(offenderService.getOffenderSummary).toHaveBeenCalledWith({ username, crn })
       expect(page.requirementDetailsItems).toHaveBeenCalledWith(unpaidWorkDetails, deliusEventNumber)
     })
