@@ -84,6 +84,8 @@ jobs:
         if: steps.crns.outputs.has_crns == 'true' && !inputs.dry_run
         env:
           DELETE_OFFENDER_CRNS_FILE: ${{ runner.temp }}/crns.txt
+          # The shared test fixture reads this at import time, but deleting offenders doesn't use the ETE API
+          ETE_EXTERNAL_API_ENABLED: 'FALSE'
           DELIUS_USERNAME: ${{ secrets.DELIUS_USERNAME }}
           DELIUS_PASSWORD: ${{ secrets.DELIUS_PASSWORD }}
           DELIUS_URL: ${{ vars.DELIUS_URL }}
